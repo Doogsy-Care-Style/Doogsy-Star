@@ -441,7 +441,8 @@ body.gest header::after{display:none}
         <div class="f"><label class="l" for="oBill">Dirección de facturación</label><input id="oBill" placeholder="La misma que la de envío"></div>
       </div>
       <label class="chk"><input type="checkbox" id="okPay"><span id="okPayTxt">Autorizo a Doogsy a cobrar la cuota mensual de mi plan Cliente Star en mi tarjeta durante la suscripción anual (12 meses).</span></label>
-      <label class="chk"><input type="checkbox" id="okData"><span>Acepto que Doogsy use mis datos para gestionar la suscripción y me envíe avisos por WhatsApp sobre el pienso, la desparasitación y el Seresto.</span></label>
+      <label class="chk"><input type="checkbox" id="okTerms"><span>He leído y acepto las <a href="condiciones.html" data-legal="condiciones.html">Condiciones del Cliente Star</a>.</span></label>
+      <label class="chk"><input type="checkbox" id="okData"><span>Acepto que Doogsy use mis datos para gestionar la suscripción y me envíe avisos por WhatsApp sobre sus servicios, según la <a href="privacidad.html" data-legal="privacidad.html">política de privacidad</a>.</span></label>
       <p class="warn" id="err4" hidden></p>
       <div class="nav"><button class="s" id="b6" type="button">Atrás</button><button class="p cta" id="save" type="button">Iniciar mi suscripción</button></div>
     </div>
@@ -470,7 +471,8 @@ body.gest header::after{display:none}
     <h2>Resumen</h2>
     <p class="lead" id="dashSub"></p>
     <div class="kpis" id="kpis"></div>
-    <div id="dashStripeW" hidden><h3>Cambios pendientes en Stripe</h3><p class="hint" style="margin-top:-4px">Cuotas revisadas que hay que cambiar en Stripe. Claude te avisa cada mañana y lo aplica cuando le des la orden; también puedes marcarlo tú aquí.</p><ul class="lst" id="dashStripe"></ul></div>
+    <div id="bkW" hidden class="card" style="margin:14px 0;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1.5px solid var(--warn)"><span style="flex:1;min-width:220px"><b>Copia de seguridad</b><br><span class="hint" id="bkTxt"></span></span><button class="p" type="button" id="bkGo2">Descargar copia</button></div>
+    <div id="dashStripeW" hidden><h3>Cambios pendientes en Stripe</h3><p class="hint" style="margin-top:-4px">Cambios de cuota, pausas y bajas que hay que pasar a Stripe. Pulsa «Aplicar en Stripe» y la app lo hace sola; si lo cambias tú a mano en Stripe, pulsa «Ya está hecho».</p><ul class="lst" id="dashStripe"></ul></div>
     <h3>Próximos envíos de pienso · 14 días</h3>
     <ul class="lst" id="dashShip"></ul>
     <h3>Pagos pendientes de activar</h3>
@@ -484,7 +486,7 @@ body.gest header::after{display:none}
   <div class="card">
     <h2>Clientes</h2>
     <p class="lead">Ordenados por el próximo envío de pienso. En rojo, los que hay que mandar esta semana.</p>
-    <div class="toolbar"><input id="q" type="search" placeholder="Buscar perro, dueño o teléfono" aria-label="Buscar"><select id="qPay" aria-label="Filtrar por pago" style="max-width:200px"><option value="">Todos los pagos</option><option value="pendiente">Pago pendiente</option><option value="activo">Pago activo</option></select><button class="s" id="csv" type="button">Exportar Excel (CSV)</button><span class="hint" id="mrr"></span></div>
+    <div class="toolbar"><input id="q" type="search" placeholder="Buscar perro, dueño o teléfono" aria-label="Buscar"><select id="qPay" aria-label="Filtrar por pago" style="max-width:200px"><option value="">Todos los pagos</option><option value="pendiente">Pago pendiente</option><option value="activo">Pago activo</option><option value="impago">Impago</option><option value="pausa">En pausa</option><option value="baja">De baja</option></select><button class="s" id="csv" type="button">Exportar Excel (CSV)</button><span class="hint" id="mrr"></span></div>
     <div class="card editor" id="editor" hidden></div>
     <div class="scroll"><table class="list stack">
       <thead><tr><th>Perro</th><th>Dueño/a</th><th>Envío a</th><th>Plan</th><th class="n">Cuota</th><th>Pago</th><th class="n">Próximo envío</th><th></th></tr></thead>
@@ -514,6 +516,9 @@ body.gest header::after{display:none}
     <h3>Pago con tarjeta</h3>
     <p class="hint">Pega aquí el enlace de pago de tu pasarela (por ejemplo, un enlace de pago de Stripe o el de tu TPV). Se mostrará al cliente al terminar el alta y se enviará en el aviso de pago. Si es de Stripe, se rellena solo el email del cliente.</p>
     <input id="payLink" type="url" placeholder="https://..." style="margin-top:8px">
+    <h3>Copia de seguridad</h3>
+    <p class="hint">Descarga un archivo con todos los clientes, su historial y los ajustes. Guárdalo en tu ordenador o en tu nube. Si algún día se pierde algo, con este archivo se puede recuperar todo.</p>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><button class="s" id="bkGo" type="button">Descargar copia completa</button><span class="hint" id="bkLast"></span></div>
     <h3 id="pinH3">PIN del panel de gestión</h3>
     <p class="hint" id="pinHelp">Si pones un PIN, el panel de gestión lo pedirá antes de abrirse. Así, en la tablet de la tienda, ningún cliente puede ver los datos de los demás. En el ordenador de gestión puedes marcar «Recordar en este equipo». Déjalo vacío y pulsa Guardar PIN para quitarlo.</p>
     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input id="pinNew" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Nuevo PIN (4 a 8 cifras)" style="flex:1;min-width:160px"><button class="s" id="pinSave" type="button">Guardar PIN</button><button class="s" id="pinForget" type="button">Bloquear este equipo</button></div>
@@ -537,6 +542,7 @@ body.gest header::after{display:none}
 </main>
 <div class="toast" id="toast" role="status"></div>
 
+<dialog id="legal" style="width:min(820px,96vw);height:min(88vh,900px);padding:0;border:0;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.35)"><div style="display:flex;flex-direction:column;height:100%"><div style="display:flex;justify-content:flex-end;padding:8px;border-bottom:1px solid var(--line)"><button class="p" type="button" id="legalX">Cerrar</button></div><iframe id="legalF" title="Condiciones" style="flex:1;border:0;width:100%"></iframe></div></dialog>
 <div id="lock" hidden style="position:fixed;inset:0;z-index:999;background:var(--bg);display:grid;place-items:center;padding:24px"><form id="lockF" class="card" style="max-width:360px;width:100%;padding:28px;display:grid;gap:12px;text-align:center;background:var(--card)"><h2 style="margin:0">Panel de gestión</h2><p class="hint" id="lockTxt" style="margin:0">Introduce tu email y contraseña para continuar.</p><input id="lockMail" type="email" autocomplete="username" placeholder="Email" style="text-align:center"><input id="lockPin" type="password" autocomplete="current-password" placeholder="Contraseña" style="text-align:center"><label class="chk" id="lockRemW" hidden style="justify-self:center"><input type="checkbox" id="lockRem"><span>Recordar en este equipo</span></label><p id="lockErr" style="color:var(--warn);margin:0;min-height:1.2em"></p><button class="p" type="submit">Entrar</button><button class="s" type="button" id="lockBack">Volver al alta de clientes</button></form></div>
 <script>
 {
@@ -918,7 +924,9 @@ $('n4').addEventListener('click',()=>{go(6);$('okPayTxt').textContent=`Autorizo 
 $('b6').addEventListener('click',()=>go(4));
 const OWN=['oName','oLast','oTel','oMail','oAddr','oCity','oCp','oProv','oNotes','oNif','oBill'];
 OWN.forEach(id=>$(id).addEventListener('input',()=>$(id).classList.remove('bad')));
-['okPay','okData'].forEach(id=>$(id).addEventListener('change',()=>{if($('okPay').checked&&$('okData').checked)$('err4').hidden=true}));
+['okPay','okData','okTerms'].forEach(id=>$(id).addEventListener('change',()=>{if($('okPay').checked&&$('okData').checked&&$('okTerms').checked)$('err4').hidden=true}));
+document.addEventListener('click',e=>{const a=e.target.closest('[data-legal]');if(!a)return;e.preventDefault();$('legalF').src=a.dataset.legal;try{$('legal').showModal()}catch(x){location.href=a.dataset.legal}});
+$('legalX').addEventListener('click',()=>{$('legal').close();$('legalF').src='about:blank'});
 let saving=false,lastSum='';
 $('save').addEventListener('click',async()=>{
   if(saving)return;
@@ -926,14 +934,14 @@ $('save').addEventListener('click',async()=>{
   miss.forEach(id=>$(id).classList.add('bad'));
   if(miss.length){$('err4').hidden=false;$('err4').textContent='Faltan tus datos: nombre, apellidos, teléfono, email y dirección completa.';return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('oMail').value.trim())){$('oMail').classList.add('bad');$('err4').hidden=false;$('err4').textContent='Revisa el email: ahí te llegan los recibos de la tarjeta.';return}
-  if(!$('okPay').checked||!$('okData').checked){$('err4').hidden=false;$('err4').textContent='Para empezar necesitamos que marques las dos casillas de autorización.';return}
+  if(!$('okPay').checked||!$('okData').checked||!$('okTerms').checked){$('err4').hidden=false;$('err4').textContent='Para empezar necesitamos que marques las tres casillas.';return}
   $('err4').hidden=true;
   const r=calc();
   const s={dog:r.name,kg:r.kg,years:r.years,act:r.a.name,
     ...(S.feed&&S.v?{brand:S.v.brandName,varId:S.v.id,variety:S.v.name,kcalKg:r.kk,bag:r.bag,bagPrice:r.bagPrice,grams:r.grams,days:r.days,freqOwn:!!S.freq,recDays:r.recDays}:{brand:'',varId:'',variety:'',kcalKg:0,bag:0,bagPrice:0,grams:0,days:0}),feed:!!(S.feed&&S.v),
     ...(r.diet?{goal:r.diet.goal,diet:{goal:r.diet.goal,kg0:r.diet.kg0,gD:r.diet.gD,gM:r.diet.gM,weeks:r.diet.weeks,from:$('start').value||iso(day0())},weights:[{d:iso(day0()),kg:r.kg}]}:{}),
     plan:r.plan.id,planName:r.plan.name,baths:r.baths,coat:S.coat,bathPrice:r.bPrice,birthday:$('bday').value||'',cuota:r.cuota,annual:r.cuota*12,suelto:Math.round(r.suelto*100)/100,
-    health:S.health.map(id=>HEALTH.find(x=>x.id===id).name),start:$('start').value||iso(day0()),lastDw:$('lastDw').value||'',serDate:$('serDate').value||iso(day0()),vacDate:$('vacDate').value||'',bathFreq:0,sent:{},pay:'pendiente',consent:{cobro:new Date().toISOString(),datos:new Date().toISOString()},
+    health:S.health.map(id=>HEALTH.find(x=>x.id===id).name),start:$('start').value||iso(day0()),lastDw:$('lastDw').value||'',serDate:$('serDate').value||iso(day0()),vacDate:$('vacDate').value||'',bathFreq:0,sent:{},pay:'pendiente',consent:{cobro:new Date().toISOString(),datos:new Date().toISOString(),condiciones:'v1-2026-12',condicionesAt:new Date().toISOString()},
     owner:{name:$('oName').value.trim(),last:$('oLast').value.trim(),tel:$('oTel').value.trim(),mail:$('oMail').value.trim(),addr:$('oAddr').value.trim(),city:$('oCity').value.trim(),cp:$('oCp').value.trim(),prov:$('oProv').value.trim(),nif:$('oNif').value.trim().toUpperCase(),bill:$('oBill').value.trim(),notes:$('oNotes').value.trim()},
     created:new Date().toISOString()};
   saving=true;$('save').disabled=true;
@@ -957,7 +965,7 @@ ${hasFeed(s)?'Próximo envío':'Próximo servicio'}: ${fmtDL(nextShip(s))}
 Dueño/a: ${o.name} ${o.last} · ${o.tel}${o.mail?' · '+o.mail:''}
 Dirección: ${o.addr}, ${o.cp} ${o.city}${o.prov?' ('+o.prov+')':''}${o.notes?'\nNotas: '+o.notes:''}`}
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastSum);toast('Resumen copiado')}catch(e){toast('No se pudo copiar')}});
-$('again').addEventListener('click',()=>{['dog','kg','years',...OWN].forEach(id=>$(id).value='');$('start').value=iso(day0());Object.assign(S,{act:null,brand:null,v:null,bag:null,health:[],plan:'plus',coat:null,feed:undefined,freq:null,goal:0});$('goal').value='';renderCoat();$('bday').value='';renderHealth();$('okPay').checked=false;$('okData').checked=false;$('lastDw').value='';$('vacDate').value='';$('serDate').value=iso(day0());renderAct();renderStage();go(1)});
+$('again').addEventListener('click',()=>{['dog','kg','years',...OWN].forEach(id=>$(id).value='');$('start').value=iso(day0());Object.assign(S,{act:null,brand:null,v:null,bag:null,health:[],plan:'plus',coat:null,feed:undefined,freq:null,goal:0});$('goal').value='';renderCoat();$('bday').value='';renderHealth();$('okPay').checked=false;$('okData').checked=false;$('okTerms').checked=false;$('lastDw').value='';$('vacDate').value='';$('serDate').value=iso(day0());renderAct();renderStage();go(1)});
 
 
 /* ---------- Bienvenida (vista cliente, sin precios) ---------- */
@@ -1192,7 +1200,7 @@ $('pdf').addEventListener('click',async()=>{
 });
 
 /* ---------- Avisos ---------- */
-const AVT={peso:'Pesaje',pago:'Pago',pienso:'Pienso',desp:'Desparasitación',seresto:'Seresto',vacuna:'Vacuna',bano:'Baño',cumple:'Cumpleaños',revision:'Revisión de cuota'};
+const AVT={impago:'Impago',peso:'Pesaje',pago:'Pago',pienso:'Pienso',desp:'Desparasitación',seresto:'Seresto',vacuna:'Vacuna',bano:'Baño',cumple:'Cumpleaños',revision:'Revisión de cuota'};
 let avF='todos';
 const feedEp=s=>s.ep||0;
 function feedShift(s,k){return (s.post||[]).filter(x=>x.k<=k&&(x.ep||0)===feedEp(s)).reduce((a,x)=>a+(+x.d||0),0)}
@@ -1203,7 +1211,9 @@ function revDue(s){const from=s.revFrom?dt(s.revFrom):dt(s.start||iso(day0()));c
 function revProposal(s){const v=varById(s.varId);const ps=(s.post||[]).filter(x=>(x.ep||0)===feedEp(s));const K=Math.max(1,...ps.map(x=>+x.k||1));const realDays=Math.round((feedDate(s,K)-dt(s.start))/864e5/K);const g=Math.max(5,Math.round((+s.bag||0)*1000/realDays/5)*5);
   const r=calcFor({plan:s.plan,coat:s.coat,kg:+s.kg,years:+s.years,act:s.act,v,bag:+s.bag,gramsOv:g});return {g,days:r.days,cuota:r.cuota,annual:r.cuota*12,suelto:r.suelto}}
 function allEvents(s,from,to){
+  if(isBaja(s))return [];
   const ev=[],st=dt(s.start);
+  if(s.pay==='impago')ev.push({t:'impago',d:s.payFailAt?new Date(s.payFailAt):day0(),lead:0,key:'impago_'+(s.payFailAt||'x')});
   if(s.pay==='pendiente'){const c=s.created?new Date(s.created):day0();c.setHours(12,0,0,0);ev.push({t:'pago',d:c<from?day0():c,lead:0,key:'pago_alta'})}
   if(hasFeed(s))for(let k=1;k<400;k++){const d=feedDate(s,k);if(d>to)break;ev.push({t:'pienso',d,lead:5,k,key:'pienso_e'+feedEp(s)+'_'+k})}
   if(hasFeed(s)&&((+s.saldo||0)>0||(s.post||[]).some(x=>(x.ep||0)===feedEp(s)))){const rv=revDue(s);if(rv.pd>0)ev.push({t:'revision',d:rv.due,lead:0,key:'rev_'+(s.revFrom||s.start)})}
@@ -1215,7 +1225,8 @@ function allEvents(s,from,to){
   if(s.birthday){const b=dt(s.birthday);for(let y=from.getFullYear();y<=to.getFullYear();y++){const d=new Date(y,b.getMonth(),b.getDate(),12);ev.push({t:'cumple',d,lead:3})}}
   if(s.diet&&!s.diet.reached){const pd=P('pesoDias')||21,b0=dt(s.diet.from||s.start);for(let k=1;k<60;k++){const d=addD(b0,pd*k);if(d>to)break;ev.push({t:'peso',d,lead:3,key:'peso_'+k})}}
   if(s.bathFreq>0){let b=s.bathDate?dt(s.bathDate):addD(st,s.bathFreq*7);for(let k=0;k<400&&b<=to;k++){ev.push({t:'bano',d:new Date(b),lead:2});b=addD(b,s.bathFreq*7)}}
-  return ev.filter(e=>addD(e.d,-e.lead)<=to&&e.d>=from).map(e=>({...e,key:e.key||(e.t+'_'+iso(e.d))}));
+  const pz=s.status==='pausa'&&s.pause?[dt(s.pause.from),s.pause.to?dt(s.pause.to):addD(day0(),3650)]:null;
+  return ev.filter(e=>addD(e.d,-e.lead)<=to&&e.d>=from&&!(pz&&e.t!=='impago'&&e.d>=pz[0]&&e.d<=pz[1])).map(e=>({...e,key:e.key||(e.t+'_'+iso(e.d))}));
 }
 const DEF_BDAY='un regalo sorpresa en su próxima visita';
 function msg(s,e){const o=s.owner||{},n=o.name||'',dg=s.dog,f=fmtDL(e.d);
@@ -1225,6 +1236,7 @@ function msg(s,e){const o=s.owner||{},n=o.name||'',dg=s.dog,f=fmtDL(e.d);
   if(e.t==='seresto')return `¡Hola ${n}! El ${f} a ${dg} le toca renovar su collar Seresto, incluido en su plan Cliente Star. Te lo tenemos preparado en la tienda.`;
   if(e.t==='revision'){const pr=revProposal(s),sal=+s.saldo||0,first=Math.max(0,pr.cuota-sal);return `¡Hola ${n}! Hemos revisado el consumo de ${dg}: cada saco le dura unos ${pr.days} días, más de lo que calculamos. Por eso su cuota Cliente Star baja de ${eur(+s.cuota)} a ${eur(pr.cuota)} al mes.${sal>0?` Además, tienes ${eur(sal)} de saldo a favor por el pienso que no ha consumido: te lo descontamos en el próximo cobro, que será de ${eur(first)}.`:''} ¡Gracias por ser Cliente Star!`}
   if(e.t==='vacuna')return `¡Hola ${n}! Hacia el ${f} le toca a ${dg} su vacuna anual. Como Cliente Star tiene un ${P('vetDisc')} % de descuento en vacunas y consultas veterinarias. ¿Te reservamos cita?`;
+  if(e.t==='impago'){const L=payLinkFor(s);return `¡Hola ${n}! Te escribimos de Doogsy: no hemos podido cobrar la cuota Cliente Star de ${dg} en tu tarjeta. ¿Puedes revisarla? Si la has cambiado, puedes actualizarla en el enlace del email de Stripe${L?' o aquí: '+L:''}. Mientras tanto los servicios del plan quedan en pausa. ¡Gracias!`}
   if(e.t==='peso'){const w=(s.weights||[]).slice(-1)[0];return `¡Hola ${n}! Toca pesar a ${dg} para ver cómo va su plan para adelgazar 🐾. Pasad por Doogsy cuando os venga bien estos días (si tiene baño cerca, lo pesamos entonces). Su objetivo: ${kgS(s.diet.goal)}${w?`, y en el último pesaje estaba en ${kgS(w.kg)}`:''}. ¡Vamos a por ello!`}
   if(e.t==='cumple')return `¡Hola ${n}! El ${f} es el cumpleaños de ${dg}. Desde Doogsy queremos celebrarlo con ${cfg.bday||DEF_BDAY}. ¡Te esperamos!`;
   if(+s.baths)return `¡Hola ${n}! A ${dg} le toca su baño incluido en su plan ${s.planName||'Star'} hacia el ${f}.${hasCut(s.coat)?` Si quieres, aprovechamos para cortarle el pelo con tu ${P('cutDisc')} % de descuento Cliente Star.`:''} ¿Te reservamos hora? Contéstanos con el día que te venga mejor.`;
@@ -1241,7 +1253,7 @@ function renderPend(t){const P2=[];subs.forEach(s=>{if(!s.start)return;allEvents
 function renderAv(){
   const t=day0(),lead=Math.max(0,Math.round(P('avisoDias'))),last=addD(t,13);
   if(document.activeElement!==$('avDias'))$('avDias').value=lead;$('avDias').disabled=!editable();
-  $('avFilter').innerHTML=['todos','pago','pienso','peso','revision','desp','seresto','vacuna','bano','cumple'].map(k=>`<button type="button" class="pick" data-avf="${k}" aria-pressed="${avF===k}">${k==='todos'?'Todos':AVT[k]}</button>`).join('');
+  $('avFilter').innerHTML=['todos','pago','impago','pienso','peso','revision','desp','seresto','vacuna','bano','cumple'].map(k=>`<button type="button" class="pick" data-avf="${k}" aria-pressed="${avF===k}">${k==='todos'?'Todos':AVT[k]}</button>`).join('');
   const items=[];
   subs.forEach(s=>{if(!s.start)return;allEvents(s,addD(t,-14),addD(last,lead)).forEach(e=>{const sent=(s.sent||{})[e.key];if(sent&&sent.at)return;if(avF!=='todos'&&e.t!==avF)return;
     let sd=e.t==='pago'?new Date(e.d):addD(e.d,-lead);sd.setHours(t.getHours(),t.getMinutes(),0,0);if(sd>last)return;items.push({s,e,sd,late:sd<t})})});
@@ -1258,15 +1270,29 @@ function renderAv(){
 }
 $('avDias').addEventListener('change',()=>{if(!editable())return;const v=Math.round(num($('avDias').value));if(isFinite(v)&&v>=0&&v<=30){cfg.p.avisoDias=v;queueSave();renderAv()}else $('avDias').value=P('avisoDias')});
 $('avFilter').addEventListener('click',e=>{const b=e.target.closest('[data-avf]');if(!b)return;avF=b.dataset.avf;renderAv()});
-$('dashStripe').addEventListener('click',async e=>{const b=e.target.closest('[data-spdone]');if(!b||!editable())return;const s=subs.find(x=>x.id===b.dataset.spdone);if(!s)return;try{await updSub(s,{stripe:{...s.stripe,done:true,doneAt:new Date().toISOString()}});toast('Marcado como aplicado en Stripe')}catch(err){toast('No se pudo guardar')}});
+$('dashStripe').addEventListener('click',async e=>{
+  const g=e.target.closest('[data-spgo]'),b=e.target.closest('[data-spdone]');if(!(g||b)||!editable())return;
+  const [id,k]=(g||b).dataset[g?'spgo':'spdone'].split('|'),s=subs.find(x=>x.id===id);if(!s)return;
+  if(b){try{await updSub(s,k==='cuota'?{stripe:{...s.stripe,done:true,doneAt:new Date().toISOString()}}:{stripeAct:{...s.stripeAct,done:true,doneAt:new Date().toISOString()}});toast('Marcado como hecho')}catch(err){toast('No se pudo guardar')}return}
+  g.disabled=true;g.textContent='Aplicando…';
+  try{const {data,error}=await sb.functions.invoke('stripe-admin',{body:{id,kind:k}});if(error){let m='';try{m=(await error.context.json()).error}catch(x){}throw new Error(m||error.message)}toast(data&&data.msg||'Aplicado en Stripe');db.reload()}
+  catch(err){g.disabled=false;g.textContent='Aplicar en Stripe';toast('Stripe: '+(err&&err.message||'no se pudo aplicar'))}
+});
 $('editor').addEventListener('click',async e=>{const dn=e.target.closest('[data-done]');if(!dn||!editable())return;const s=subs.find(x=>x.id===dn.dataset.done);if(!s)return;const k=dn.dataset.key,now=new Date().toISOString();
-  const up={done:{...(s.done||{}),[k]:{at:now}}};if(!((s.sent||{})[k]||{}).at)up.sent={...(s.sent||{}),[k]:{at:now,direct:true}};
+  const up={done:{...(s.done||{}),[k]:{at:now}}};if(/^bano_/.test(k)&&!(s.uses||[]).some(u=>u.key===k))up.uses=[...(s.uses||[]),{t:'bano',d:iso(day0()),key:k}];if(!((s.sent||{})[k]||{}).at)up.sent={...(s.sent||{}),[k]:{at:now,direct:true}};
   try{await updSub(s,up);const ul=dn.closest('.hist');if(ul)ul.outerHTML=histHTML({...s,...up});toast('Marcado como hecho ✓')}catch(err){toast('No se pudo guardar')}});
+function subYear(s){const c=s.created?new Date(s.created):dt(s.start);c.setHours(12,0,0,0);const t=day0();let y=new Date(c);while(true){const n=new Date(y);n.setFullYear(n.getFullYear()+1);if(n>t)break;y=n}return y}
+function usesNow(s){const y=subYear(s),U=(s.uses||[]).filter(u=>dt(u.d)>=y);return {from:y,bano:U.filter(u=>u.t==='bano').length,auto:U.filter(u=>u.t==='auto').length,nb:+s.baths||0,na:Math.round(P('autoN'))}}
+function usesTxt(s){const u=usesNow(s),w=(a,n)=>n&&n-a<=1;return `<span class="${w(u.bano,u.nb)||w(u.auto,u.na)?'soon':'hint'}">Baños ${u.bano}/${u.nb} · Autoservicios ${u.auto}/${u.na}</span>`}
+const isBaja=s=>s.status==='baja';
+const isPausa=s=>s.status==='pausa'&&!!s.pause&&(!s.pause.to||dt(s.pause.to)>=day0());
+const vivos=()=>subs.filter(s=>!isBaja(s));
+function stTag(s){return isBaja(s)?'<span class="soon">De baja</span>':isPausa(s)?`<span class="soon">En pausa${s.pause.to?' hasta '+fmtD(dt(s.pause.to)):''}</span>`:''}
 async function updSub(s,up){if(db){await db.collection('subs').doc(s.id).update(up)}else{Object.assign(s,up);ls.set('doogsy_star',subs);renderAv();if(typeof renderDash==='function')renderDash()}}
 $('avList').addEventListener('click',async e=>{
   const c=e.target.closest('[data-copym]');if(c){try{await navigator.clipboard.writeText(c.dataset.copym);toast('Texto copiado')}catch(err){toast('No se pudo copiar')}return}
   const dn=e.target.closest('[data-done]');if(dn){if(!editable())return;const s=subs.find(x=>x.id===dn.dataset.done);if(!s)return;const k=dn.dataset.key,now=new Date().toISOString();
-    const up={done:{...(s.done||{}),[k]:{at:now}}};if(!((s.sent||{})[k]||{}).at)up.sent={...(s.sent||{}),[k]:{at:now,direct:true}};
+    const up={done:{...(s.done||{}),[k]:{at:now}}};if(/^bano_/.test(k)&&!(s.uses||[]).some(u=>u.key===k))up.uses=[...(s.uses||[]),{t:'bano',d:iso(day0()),key:k}];if(!((s.sent||{})[k]||{}).at)up.sent={...(s.sent||{}),[k]:{at:now,direct:true}};
     try{await updSub(s,up);toast('Marcado como hecho ✓')}catch(err){toast('No se pudo guardar')}return}
   const po=e.target.closest('[data-post]');if(po){if(!editable())return;const [id,k]=po.dataset.post.split('|');const s=subs.find(x=>x.id===id);if(!s)return;
     const d=+(po.parentElement.querySelector('select').value)||7,cr=Math.round(d/s.days*feedUnit(s)*100)/100;
@@ -1331,20 +1357,25 @@ function calcFor(o){
 const varById=id=>{for(const b of BRANDS){const v=b.vars.find(x=>x.id===id);if(v)return {...v,brandName:b.name,brandId:b.id}}return null};
 
 /* ---------- Gestión: resumen ---------- */
+const ACT_L={pause:'Pausar los cobros',resume:'Reanudar los cobros',cancel:'Cancelar la suscripción (al final del mes pagado)',reactivate:'Reactivar la suscripción'};
+function stripePend(){const L=[];subs.forEach(s=>{if(s.stripe&&!s.stripe.done){const x=s.stripe,first=Math.max(0,x.cuota-(+x.saldo||0));L.push({s,k:'cuota',at:x.at,txt:`Cuota ${eur(x.old)} → ${eur(x.cuota)}${x.saldo>0?` · saldo ${eur(x.saldo)} → próximo cobro ${eur(first)}`:''}`})}
+  if(s.stripeAct&&!s.stripeAct.done){const x=s.stripeAct;L.push({s,k:'act',at:x.at,txt:ACT_L[x.type]+(x.type==='pause'&&x.until?' hasta el '+fmtD(dt(x.until)):'')})}});return L.sort((a,b)=>new Date(a.at)-new Date(b.at))}
 function renderDash(){
-  const sp=subs.filter(s=>s.stripe&&!s.stripe.done);$('dashStripeW').hidden=!sp.length;
-  $('dashStripe').innerHTML=sp.map(s=>{const x=s.stripe,first=Math.max(0,x.cuota-(+x.saldo||0));return `<li class="r3"><span class="rt" style="text-align:left">${fmtD(new Date(x.at))}</span><div><b>${esc(s.dog)} · ${esc((s.owner||{}).name||'')} ${esc((s.owner||{}).last||'')}</b><span>Cuota ${eur(x.old)} → ${eur(x.cuota)}${x.saldo>0?` · saldo ${eur(x.saldo)} → próximo cobro ${eur(first)}`:''} · ${esc((s.owner||{}).mail||'sin email')}</span></div><button class="g" type="button" data-spdone="${esc(s.id)}">Hecho</button></li>`}).join('');
+  const sp=stripePend();$('dashStripeW').hidden=!sp.length;
+  $('dashStripe').innerHTML=sp.map(({s,k,at,txt})=>`<li class="r3"><span class="rt" style="text-align:left">${fmtD(new Date(at))}</span><div><b>${esc(s.dog)} · ${esc((s.owner||{}).name||'')} ${esc((s.owner||{}).last||'')}</b><span>${esc(txt)} · ${esc((s.owner||{}).mail||'sin email')}</span></div><span class="rt" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${sb?`<button class="s" type="button" data-spgo="${esc(s.id)}|${k}">Aplicar en Stripe</button>`:''}<button class="g" type="button" data-spdone="${esc(s.id)}|${k}">Ya está hecho</button></span></li>`).join('');
+  const V=vivos();
+  {const lb=cfg.lastBackup?new Date(cfg.lastBackup):null,old=!lb||(Date.now()-lb)>7*864e5;$('bkW').hidden=!(old&&V.length);if(old)$('bkTxt').textContent=lb?`La última copia de seguridad es del ${fmtD(lb)}. Conviene hacer una cada semana.`:'Aún no has descargado ninguna copia de seguridad de tus clientes.'}
   const t=day0(),in7=addD(t,7),in14=addD(t,14);
-  const act=subs.filter(s=>s.pay==='activo'),pend=subs.filter(s=>s.pay!=='activo');
-  const mrr=subs.reduce((a,s)=>a+(+s.cuota||0),0),mrrA=act.reduce((a,s)=>a+(+s.cuota||0),0);
-  const ships=[];subs.forEach(s=>{if(!s.start)return;allEvents(s,t,in14).filter(e=>e.t==='pienso').forEach(e=>ships.push({s,e}))});ships.sort((a,b)=>a.e.d-b.e.d);
-  let av=0;subs.forEach(s=>{if(!s.start)return;allEvents(s,addD(t,-14),in7).forEach(e=>{const x=(s.sent||{})[e.key];if(!(x&&x.at))av++})});
-  $('dashSub').textContent=subs.length?`${fmtDL(t).replace(/^./,c=>c.toUpperCase())}`:'Aún no hay Clientes Star. Comparte el enlace del alta con tus clientes.';
-  const K=[['Clientes Star',subs.length,`${act.length} con pago activo`],['Ingresos al mes',eur(mrr),`${eur(mrrA)} ya cobrables`],['Ingresos al año',eur(mrr*12),'si todos siguen 12 meses'],['Envíos esta semana',ships.filter(x=>x.e.d<=in7).length,'sacos de pienso'],['Avisos pendientes',av,'para los próximos 7 días']];
+  const act=V.filter(s=>s.pay==='activo'),pend=V.filter(s=>s.pay!=='activo');
+  const mrr=V.reduce((a,s)=>a+(+s.cuota||0),0),mrrA=act.reduce((a,s)=>a+(+s.cuota||0),0);
+  const ships=[];V.forEach(s=>{if(!s.start)return;allEvents(s,t,in14).filter(e=>e.t==='pienso').forEach(e=>ships.push({s,e}))});ships.sort((a,b)=>a.e.d-b.e.d);
+  let av=0;V.forEach(s=>{if(!s.start)return;allEvents(s,addD(t,-14),in7).forEach(e=>{const x=(s.sent||{})[e.key];if(!(x&&x.at))av++})});
+  $('dashSub').textContent=V.length?`${fmtDL(t).replace(/^./,c=>c.toUpperCase())}`:'Aún no hay Clientes Star. Comparte el enlace del alta con tus clientes.';
+  const K=[['Clientes Star',V.length,`${act.length} con pago activo`],['Ingresos al mes',eur(mrr),`${eur(mrrA)} ya cobrables`],['Ingresos al año',eur(mrr*12),'si todos siguen 12 meses'],['Envíos esta semana',ships.filter(x=>x.e.d<=in7).length,'sacos de pienso'],['Avisos pendientes',av,'para los próximos 7 días']];
   $('kpis').innerHTML=K.map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
   $('dashShip').innerHTML=ships.length?ships.slice(0,12).map(({s,e})=>`<li class="r3"><span class="rt" style="text-align:left">${fmtD(e.d)}</span><div><b>${esc(s.dog)} · ${esc(s.owner?.name||'')} ${esc(s.owner?.last||'')}</b><span>${esc(s.brand)} ${esc(s.variety)} · saco de ${esc(s.bag)} kg</span></div><span class="rt">${(s.sent||{})[e.key]?.choice==='tienda'?'Recoge en tienda':(s.sent||{})[e.key]?.choice==='casa'?'Envío a casa':'Sin confirmar'}</span></li>`).join(''):'<li><span></span><span class="hint">No hay envíos en los próximos 14 días.</span></li>';
   $('dashPay').innerHTML=pend.length?pend.map(s=>`<li class="r3"><span class="rt" style="text-align:left">${s.created?fmtD(new Date(s.created)):''}</span><div><b>${esc(s.dog)} · ${esc(s.owner?.name||'')} ${esc(s.owner?.last||'')}</b><span>${esc(s.owner?.tel||'')} · ${esc(s.owner?.mail||'')}</span></div><span class="rt">${eur(+s.cuota||0)}/mes</span></li>`).join(''):'<li><span></span><span class="hint">Todos los pagos están activos.</span></li>';
-  const cnt={};subs.forEach(s=>{const k=s.brand+' '+s.variety;cnt[k]=(cnt[k]||0)+1});
+  const cnt={};V.forEach(s=>{const k=s.brand+' '+s.variety;cnt[k]=(cnt[k]||0)+1});
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
   $('dashTop').innerHTML=top.length?top.map(([k,n])=>`<li class="r3"><span class="rt" style="text-align:left">${n} ${n>1?'clientes':'cliente'}</span><div><b>${esc(k)}</b></div><span></span></li>`).join(''):'<li><span></span><span class="hint">Sin datos todavía.</span></li>';
 }
@@ -1362,9 +1393,10 @@ function renderEditor(){
   <div class="f"><label class="l" for="eVar">Pienso</label><select id="eVar"><option value="" ${s.varId?"":"selected"}>Sin pienso</option>${opts}</select></div><div class="f"><label class="l" for="eBag">Saco</label><select id="eBag"></select></div></div><div class="ed3"><div class="f"><label class="l" for="eFreq">Envío cada (días)</label><input id="eFreq" type="number" min="7" max="180" placeholder="Recomendado" value="${s.freqOwn?esc(s.days):""}"><p class="hint">Vacío = lo recomendado según su ración.</p></div></div>
   <h3>Fechas</h3><div class="ed3">${F('eStart','Inicio del saco actual',s.start,'date')}${F('eDw','Última desparasitación',s.lastDw,'date')}${F('eSer','Collar Seresto',s.serDate,'date')}</div><div class="ed3">${F('eVac','Última vacuna anual',s.vacDate||'','date')}</div>
   <h3>Plan</h3><div class="ed3"><div class="f"><label class="l" for="ePlan">Plan</label><select id="ePlan">${PLANS.map(pl=>`<option value="${pl.id}" ${pl.id===(s.plan||'star')?'selected':''}>${pl.name}${pl.n()?' · '+pl.n()+' baños':''}</option>`).join('')}</select></div><div class="f"><label class="l" for="eCoat">Pelo</label><select id="eCoat">${COATS.map(c=>`<option value="${c.id}" ${c.id===(s.coat||'corto')?'selected':''}>${c.name}</option>`).join('')}</select></div>${F('eBday','Cumpleaños',s.birthday,'date')}</div>
-  <h3>Cuota y pago</h3><div class="ed3">${F('eCuota','Cuota mensual (€)',s.cuota,'number')}<div class="f"><label class="l" for="ePay">Pago</label><select id="ePay"><option value="pendiente" ${s.pay!=='activo'?'selected':''}>Pendiente</option><option value="activo" ${s.pay==='activo'?'selected':''}>Activo</option></select></div><div class="f"><label class="l">&nbsp;</label><button class="s" id="eRecalc" type="button" style="width:100%">Recalcular cuota</button></div></div><div class="f"><label class="l" for="ePayLink">Enlace de pago de este cliente (Stripe)</label><input id="ePayLink" type="url" placeholder="https://buy.stripe.com/..." value="${esc(s.payLink||'')}"><small style="color:var(--muted)">Si lo dejas vacío se usa el enlace general de Ajustes.</small></div>
+  <h3>Cuota y pago</h3><div class="ed3">${F('eCuota','Cuota mensual (€)',s.cuota,'number')}<div class="f"><label class="l" for="ePay">Pago</label><select id="ePay"><option value="pendiente" ${s.pay!=='activo'?'selected':''}>Pendiente</option><option value="activo" ${s.pay==='activo'?'selected':''}>Activo</option><option value="impago" ${s.pay==='impago'?'selected':''}>Impago</option><option value="cancelada" ${s.pay==='cancelada'?'selected':''}>Cancelada</option></select></div><div class="f"><label class="l">&nbsp;</label><button class="s" id="eRecalc" type="button" style="width:100%">Recalcular cuota</button></div></div><div class="f"><label class="l" for="ePayLink">Enlace de pago de este cliente (Stripe)</label><input id="ePayLink" type="url" placeholder="https://buy.stripe.com/..." value="${esc(s.payLink||'')}"><small style="color:var(--muted)">Si lo dejas vacío se usa el enlace general de Ajustes.</small></div>
   <p class="hint" id="eInfo"></p>
   <h3>Saldo a favor y consumo</h3><div class="ed3">${F('eSaldo','Saldo a favor (€)',(+s.saldo||0).toFixed(2),'number')}<div class="f" style="grid-column:span 2"><span class="l">Envíos pospuestos</span><p class="hint" style="margin:4px 0 0">${(s.post||[]).length?(s.post||[]).slice(-6).map(x=>`${fmtD(new Date(x.at))}: +${x.d} días (+${eur(x.cr||0)})`).join(' · '):'Ninguno todavía'}</p></div></div>
+  ${usesEdHTML(s)}${statusEdHTML(s)}
   ${s.diet?dietEdHTML(s):''}
   <h3>Historial de servicios</h3>${histHTML(s)}
   ${s.stripe&&!s.stripe.done?`<p class="hint" style="color:var(--warn)">Pendiente en Stripe: cuota ${eur(s.stripe.old)} → ${eur(s.stripe.cuota)}${s.stripe.saldo>0?` y descontar ${eur(s.stripe.saldo)} de saldo en el próximo cobro`:''}.</p>`:''}
@@ -1377,12 +1409,33 @@ function renderEditor(){
   $('eRecalc').addEventListener('click',()=>{const r=edCalc();$('eCuota').value=r.cuota.toFixed(2);$('eInfo').textContent=`${r.grams} g/día · saco cada ${r.days} días · cuota recalculada ${eur(r.cuota)}`});
   $('eClose').addEventListener('click',()=>{editId=null;E.hidden=true});
   if(s.diet)$('eWAdd').addEventListener('click',()=>addWeight(s));
+  E.querySelectorAll('[data-use]').forEach(b=>b.addEventListener('click',()=>addUse(s,b.dataset.use)));
+  E.querySelectorAll('[data-stx]').forEach(b=>b.addEventListener('click',()=>setStatus(s,b.dataset.stx,b)));
   $('eSave').addEventListener('click',saveEditor);
 }
 function dietEdHTML(s){const D=s.diet,W=s.weights||[],now=D.reached?D.gM:(D.gNow||D.gD),last=W.slice(-1)[0];
   return `<h3>Plan para adelgazar</h3><p style="margin:0 0 8px">Objetivo <b>${kgS(D.goal)}</b> · empezó con ${kgS(D.kg0)}${last?` · último pesaje <b>${kgS(last.kg)}</b> (${fmtD(dt(last.d))})`:''}<br>${D.reached?`<b style="color:var(--brand-d)">¡Objetivo conseguido!</b> Ración de mantenimiento: <b>${D.gM} g/día</b>`:`Ración ahora: <b>${now} g/día</b> · al llegar al objetivo: ${D.gM} g/día`}</p>
   <p class="hint" style="margin:0 0 8px">${W.length?W.slice(-8).map(w=>`${fmtD(dt(w.d))}: ${kgS(w.kg)}`).join(' · '):'Sin pesajes todavía.'}</p>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="eW" type="number" inputmode="decimal" step="0.1" min="1" max="100" placeholder="Peso de hoy (kg)" style="width:170px"><button class="s" id="eWAdd" type="button">Registrar pesaje</button></div><p class="hint" id="eWInfo"></p>`}
+function usesEdHTML(s){const u=usesNow(s),L=(s.uses||[]).filter(x=>dt(x.d)>=u.from).slice(-8).reverse();
+  return `<h3>Servicios usados este año</h3><p style="margin:0 0 8px">Desde el ${fmtD(u.from)} · <b>Baños ${u.bano} de ${u.nb}</b> · <b>Autoservicios ${u.auto} de ${u.na}</b>${u.nb&&u.bano>=u.nb?' · <span class="soon">baños agotados</span>':u.nb&&u.nb-u.bano===1?' · <span class="soon">le queda 1 baño</span>':''}${u.na&&u.auto>=u.na?' · <span class="soon">autoservicios agotados</span>':''}</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="s" type="button" data-use="bano">+ Baño usado</button><button class="s" type="button" data-use="auto">+ Autoservicio usado</button>${L.length?'<button class="g" type="button" data-use="undo">Deshacer el último</button>':''}</div>
+  <p class="hint">${L.length?L.map(x=>`${fmtD(dt(x.d))}: ${x.t==='bano'?'baño':'autoservicio'}`).join(' · '):'Aún no ha usado ninguno este año.'}. Al marcar como hecho un aviso de baño, se cuenta solo.</p>`}
+async function addUse(s,t){let U=[...(s.uses||[])];
+  if(t==='undo'){const y=subYear(s);for(let i=U.length-1;i>=0;i--){if(dt(U[i].d)>=y){U.splice(i,1);break}}}
+  else{const u=usesNow(s),lim=t==='bano'?u.nb:u.na,used=t==='bano'?u.bano:u.auto;if(used>=lim){toast(`Ya ha usado los ${lim} ${t==='bano'?'baños':'autoservicios'} de este año`);return}U.push({t,d:iso(day0())})}
+  try{await updSub(s,{uses:U});toast(t==='undo'?'Quitado':'Apuntado');renderEditor();if(!$('vList').hidden)renderSubs()}catch(e){toast('No se pudo guardar')}}
+function statusEdHTML(s){const p=isPausa(s),b=isBaja(s);
+  return `<h3>Estado</h3><p style="margin:0 0 8px">${b?`<b>De baja</b> desde el ${fmtD(new Date(s.baja.at))}${s.baja.motivo?' · '+esc(s.baja.motivo):''}`:p?`<b>En pausa</b> desde el ${fmtD(dt(s.pause.from))}${s.pause.to?' hasta el '+fmtD(dt(s.pause.to)):''}. No se mandan avisos en ese tiempo.`:'<b>Activo</b>'}</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${b?'<button class="s" type="button" data-stx="reactivar">Reactivar</button>':p?'<button class="s" type="button" data-stx="reanudar">Reanudar ya</button>':`<label class="hint" style="display:flex;gap:6px;align-items:center">Pausar hasta <input id="ePzTo" type="date" style="width:auto"></label><button class="s" type="button" data-stx="pausar">Pausar</button><input id="eBajaM" placeholder="Motivo de la baja (opcional)" style="flex:1;min-width:180px"><button class="s" type="button" data-stx="baja">Dar de baja</button>`}</div>
+  <p class="hint">${b?'Sigue guardado con todo su historial.':'La baja guarda el historial; no se borra nada. Los cambios quedan pendientes de aplicar en Stripe, en el Resumen.'}</p>`}
+let stArm=null;
+async function setStatus(s,x,btn){const now=new Date().toISOString();let up;
+  if(x==='pausar'){const to=$('ePzTo').value;if(!to||dt(to)<=day0()){toast('Elige hasta qué día');return}up={status:'pausa',pause:{from:iso(day0()),to},stripeAct:{type:'pause',until:to,at:now,done:false}}}
+  else if(x==='reanudar'){up={status:'activo',pause:{...s.pause,to:iso(addD(day0(),-1))},stripeAct:{type:'resume',at:now,done:false}}}
+  else if(x==='baja'){if(stArm!==s.id){stArm=s.id;btn.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{if(stArm===s.id){stArm=null;btn.textContent='Dar de baja'}},4000);return}stArm=null;up={status:'baja',baja:{at:now,motivo:($('eBajaM').value||'').trim().slice(0,200)},stripeAct:{type:'cancel',at:now,done:false}}}
+  else if(x==='reactivar'){up={status:'activo',baja:null,stripeAct:{type:'reactivate',at:now,done:false}}}
+  try{await updSub(s,up);toast('Estado guardado');renderEditor();if(!$('vList').hidden)renderSubs();if(typeof renderDash==='function')renderDash()}catch(e){toast('No se pudo guardar')}}
 async function addWeight(s){const kg=num($('eW').value);if(!(kg>0&&kg<=100)){toast('Escribe el peso en kg');return}
   const D={...s.diet},W=[...(s.weights||[]),{d:iso(day0()),kg}],v=varById(s.varId),st=stageOf(s.years||0),a=ACT.find(x=>x.name===s.act||x.id===s.act)||ACT[0];
   let txt;if(kg<=D.goal){D.reached=iso(day0());txt=`¡Objetivo conseguido! A partir de ahora, ${D.gM} g al día para mantenerse.`}
@@ -1417,17 +1470,18 @@ $('csv').addEventListener('click',async()=>{
 
 /* ---------- Listado ---------- */
 function renderSubs(){
+  const ALL=subs;
   const q=$('q').value.trim().toLowerCase(),t=day0();
-  const qp=$('qPay').value;const rows=subs.map(s=>({s,n:nextShip(s)})).filter(({s})=>(!qp||(s.pay||'pendiente')===qp)).filter(({s})=>!q||[s.dog,s.owner?.name,s.owner?.last,s.owner?.tel,s.owner?.city].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.n-b.n);
-  const total=subs.reduce((a,s)=>a+(+s.cuota||0),0);
-  $('mrr').textContent=subs.length?`${subs.length} clientes · ${eur(total)} al mes`:'';
+  const qp=$('qPay').value;const rows=subs.map(s=>({s,n:nextShip(s)})).filter(({s})=>qp==='baja'?isBaja(s):qp==='pausa'?isPausa(s):!isBaja(s)&&(!qp||(s.pay||'pendiente')===qp)).filter(({s})=>!q||[s.dog,s.owner?.name,s.owner?.last,s.owner?.tel,s.owner?.city].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.n-b.n);
+  const V=vivos(),total=V.filter(s=>!isPausa(s)).reduce((a,s)=>a+(+s.cuota||0),0);
+  $('mrr').textContent=V.length?`${V.length} clientes · ${eur(total)} al mes`:'';
   if(!rows.length){$('subs').innerHTML=`<tr><td colspan="8" class="hint">${subs.length?'Nada coincide con la búsqueda.':'Aún no hay Clientes Star. Da de alta el primero en «Nueva alta».'}</td></tr>`;return}
   $('subs').innerHTML=rows.map(({s,n})=>{const left=Math.round((n-t)/864e5),o=s.owner||{};const tag=left<=7?` <span class="soon">${left<=0?'hoy':'en '+left+' d'}</span>`:'';
     return `<tr><td><b>${esc(s.dog)}</b><br><span class="hint">${esc(s.kg)} kg</span></td>
     <td>${esc(o.name)} ${esc(o.last)}<br><span class="hint">${esc(o.tel)}</span></td>
     <td>${esc(o.addr)}<br><span class="hint">${esc(o.cp)} ${esc(o.city)}</span></td>
-    <td><b>${esc(s.planName||'Star')}</b>${+s.baths?' · '+esc(s.baths)+' baños':''}${s.coat?' · '+esc((COATS.find(c=>c.id===s.coat)||{}).name||''):''}<br>${hasFeed(s)?`${esc(s.brand)} ${esc(s.variety)} · ${esc(s.bag)} kg<br><span class="hint">${esc(s.grams)} g/día · cada ${esc(s.days)} días</span>`:'<span class="hint">Sin pienso</span>'}</td>
-    <td class="n"><b>${eur(+s.cuota||0)}</b></td><td>${s.pay==='activo'?'<span style="color:var(--brand-d);font-weight:600">Activo</span>':'<span class="soon">Pendiente</span>'}<br><button class="g" type="button" data-pay="${esc(s.id)}">${s.pay==='activo'?'Marcar pendiente':'Marcar activo'}</button></td><td class="n">${fmtD(n)}${tag}</td>
+    <td>${stTag(s)?stTag(s)+'<br>':''}<b>${esc(s.planName||'Star')}</b>${+s.baths?' · '+esc(s.baths)+' baños':''}${s.coat?' · '+esc((COATS.find(c=>c.id===s.coat)||{}).name||''):''}<br>${usesTxt(s)}<br>${hasFeed(s)?`${esc(s.brand)} ${esc(s.variety)} · ${esc(s.bag)} kg<br><span class="hint">${esc(s.grams)} g/día · cada ${esc(s.days)} días</span>`:'<span class="hint">Sin pienso</span>'}</td>
+    <td class="n"><b>${eur(+s.cuota||0)}</b></td><td>${s.pay==='activo'?'<span style="color:var(--brand-d);font-weight:600">Activo</span>':s.pay==='impago'?'<span class="soon" style="color:var(--warn)">Impago</span>':s.pay==='cancelada'?'<span class="soon">Cancelada</span>':'<span class="soon">Pendiente</span>'}<br><button class="g" type="button" data-pay="${esc(s.id)}">${s.pay==='activo'?'Marcar pendiente':'Marcar activo'}</button></td><td class="n">${fmtD(n)}${tag}</td>
     <td class="n"><button class="g" type="button" data-ed="${esc(s.id)}">Editar</button><button class="g" type="button" data-bd="${esc(s.id)}">${openBd===s.id?'Ocultar':'Desglose'}</button><button class="g" type="button" data-copy="${esc(s.id)}">Copiar</button><button class="g" type="button" data-del="${esc(s.id)}">Borrar</button></td></tr>${openBd===s.id?breakdownRow(s):''}`}).join('');
 }
 $('q').addEventListener('input',renderSubs);$('qPay').addEventListener('change',renderSubs);
@@ -1452,7 +1506,13 @@ $('subs').addEventListener('click',async e=>{
 const editable=()=>db?canEdit:true;
 $('pinSave').addEventListener('click',async()=>{if(!editable())return toast('Solo el equipo de gestión puede cambiar el PIN');const v=$('pinNew').value.trim();if(v&&!/^\d{4,8}$/.test(v))return toast('El PIN debe tener de 4 a 8 cifras');cfg.pinH=v?await sha(v):'';try{if(cfg.pinH)localStorage.setItem(remKey,cfg.pinH);else localStorage.removeItem(remKey)}catch(e){}unlocked=true;$('pinNew').value='';try{await saveCfg();toast(v?'PIN guardado':'PIN quitado')}catch(e){toast('No se pudo guardar')}renderCfg()});
 $('pinForget').addEventListener('click',async()=>{if(sb){await sb.auth.signOut();toast('Sesión cerrada');return}try{localStorage.removeItem(remKey)}catch(e){}unlocked=false;toast('Equipo bloqueado');route()});
-function renderCfg(){if(sb){$('pinNew').hidden=$('pinSave').hidden=true;$('pinForget').textContent='Cerrar sesión';$('pinH3').textContent='Acceso al panel de gestión';$('pinHelp').textContent='El panel de gestión pide tu email y contraseña. En el ordenador de gestión la sesión se queda abierta; en la tablet de la tienda no inicies sesión, o ciérrala al terminar.';}
+async function backup(){if(!editable()){toast('Inicia sesión para descargar la copia');return}
+  const data={app:'Cliente Star Doogsy',fecha:new Date().toISOString(),clientes:subs,ajustes:{kcal:cfg.kcal,price:cfg.price,img:cfg.img,p:cfg.p,payLink:cfg.payLink||'',links:cfg.links||{},bday:cfg.bday||''}};
+  const name=`Copia Cliente Star ${iso(day0())}.json`,blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+  try{if(dl)await dl.save({filename:name,data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+    cfg.lastBackup=new Date().toISOString();await saveCfg();toast('Copia descargada');if(!$('vCfg').hidden)renderCfg();if(!$('vDash').hidden)renderDash()}catch(e){toast('No se pudo descargar la copia')}}
+$('bkGo').addEventListener('click',backup);$('bkGo2').addEventListener('click',backup);
+function renderCfg(){$('bkLast').textContent=cfg.lastBackup?'Última copia: '+fmtD(new Date(cfg.lastBackup)):'Aún no has hecho ninguna copia.';if(sb){$('pinNew').hidden=$('pinSave').hidden=true;$('pinForget').textContent='Cerrar sesión';$('pinH3').textContent='Acceso al panel de gestión';$('pinHelp').textContent='El panel de gestión pide tu email y contraseña. En el ordenador de gestión la sesión se queda abierta; en la tablet de la tienda no inicies sesión, o ciérrala al terminar.';}
   $('pinState').textContent=sb?(sess?'Sesión iniciada como '+(sess.user&&sess.user.email||''):'Sin sesión'):cfg.pinH?('PIN activado'+(remembered()?' · este equipo está recordado':'')):'Sin PIN: cualquiera que abra #gestion verá el panel.';
   $('bdayTxt').value=cfg.bday||DEF_BDAY;$('bdayTxt').disabled=!editable();
   $('payLink').value=cfg.payLink||'';$('payLink').disabled=!editable();
@@ -1467,7 +1527,7 @@ function renderCfg(){if(sb){$('pinNew').hidden=$('pinSave').hidden=true;$('pinFo
       ${v.bags.map(([k,,c])=>`<label>${kgS(k)} € <input type="number" step="0.01" min="0" value="${priceOf(v,k)||''}" placeholder="—" data-pr="${v.id}|${k}" ${dis}>${!(priceOf(v,k)>0)?'<span class="soon">sin precio · no se ve en el alta</span>':c&&!cfg.price[v.id+'|'+k]?'<span class="soon">a confirmar</span>':''}</label>`).join('')}</div>
       ${ed?`<label class="up">Foto<input type="file" accept="image/*" data-up="${v.id}"></label>`:'<span></span>'}</div>`).join('')}`).join('');
 }
-async function saveCfg(){if(db)await db.doc('config/main').set({kcal:cfg.kcal,price:cfg.price,img:cfg.img,p:cfg.p,payLink:cfg.payLink||'',links:cfg.links||{},pinH:cfg.pinH||'',bday:cfg.bday||''});else if(!ls.set('doogsy_star_cfg',cfg))throw new Error('local')}
+async function saveCfg(){if(db)await db.doc('config/main').set({kcal:cfg.kcal,price:cfg.price,img:cfg.img,p:cfg.p,payLink:cfg.payLink||'',links:cfg.links||{},pinH:cfg.pinH||'',bday:cfg.bday||'',lastBackup:cfg.lastBackup||''});else if(!ls.set('doogsy_star_cfg',cfg))throw new Error('local')}
 let cT=null;
 function queueSave(){clearTimeout(cT);cT=setTimeout(async()=>{try{await saveCfg();toast('Ajustes guardados')}catch(e){toast('No se pudo guardar')}},500)}
 const cfgChange=async e=>{
@@ -1529,7 +1589,7 @@ function makeDb(sb){
     subs=snap.docs.map(d=>({...d.data(),id:d.id})).filter(s=>s.cuota!==undefined);renderSubs();if(!$('vAv').hidden)renderAv();if(!$('vDash').hidden)renderDash();if(editId)renderEditor();
   },err=>{clearTimeout(timer);$('listStatus').textContent='No se pudieron cargar los clientes.'});
   db.doc('config/main').onSnapshot(snap=>{
-    const d=snap.exists?snap.data():{};cfg={kcal:{...(d.kcal||{})},price:{...(d.price||{})},img:{...(d.img||{})},p:{...(d.p||{})},payLink:typeof d.payLink==='string'?d.payLink:'',links:(d.links&&typeof d.links==='object')?{...d.links}:{},pinH:typeof d.pinH==='string'?d.pinH:'',bday:typeof d.bday==='string'?d.bday:''};
+    const d=snap.exists?snap.data():{};cfg={kcal:{...(d.kcal||{})},price:{...(d.price||{})},img:{...(d.img||{})},p:{...(d.p||{})},payLink:typeof d.payLink==='string'?d.payLink:'',links:(d.links&&typeof d.links==='object')?{...d.links}:{},pinH:typeof d.pinH==='string'?d.pinH:'',bday:typeof d.bday==='string'?d.bday:'',lastBackup:typeof d.lastBackup==='string'?d.lastBackup:''};
     renderBrands();if(!$('s2').hidden)renderVars();if(!$('s4').hidden)renderQuote();if(!$('vCfg').hidden||!$('vCat').hidden)renderCfg();cfgReady=true;route();
   },()=>{cfgReady=true;route()});
 })();
