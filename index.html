@@ -552,11 +552,11 @@ const BRANDS = [
  {id:'gosbi',name:'Gosbi Grain Free',sub:'Exclusive Grain Free · sin cereales',logo:'img/logo-gosbi.jpg',bg:'#010101',desc:'Receta mediterránea sin cereales con pescado, cordero y pato frescos. Con glucosamina y condroitina para las articulaciones y prebióticos para la digestión.',vars:[
   {id:'gb-puppy',name:'Puppy Medium Fish with Lamb',kcal:3962,st:'puppy',img:1,bags:[[0.5,6.6],[3,27.9],[12,79.9]]},
   {id:'gb-toy-fish',name:'Adult Toy Fish',kcal:3900,st:'adult',img:1,bags:[[0.5,6.6],[2,20.7],[7,51.9]]},
-  {id:'gb-toy-duck',name:'Adult Toy Duck',kcal:3833,st:'adult',img:1,bags:[[0.5,6.6],[2,20.7],[7,51.9]]},
+  {id:'gb-toy-duck',name:'Adult Toy Duck',kcal:3833,st:'adult',img:1,tabLow:[[1,20],[1.5,30],[2,40],[2.5,50],[3,60],[4,70],[5,80],[6,100],[7,110],[8,120],[9,130],[10,140]],tab:[[1,30],[1.5,40],[2,50],[2.5,60],[3,70],[4,80],[5,100],[6,110],[7,120],[8,140],[9,150],[10,160]],tabHigh:[[1,35],[1.5,45],[2,55],[2.5,65],[3,75],[4,90],[5,110],[6,130],[7,140],[8,160],[9,170],[10,180]],bags:[[0.5,6.6],[2,20.7],[7,51.9]]},
   {id:'gb-mini-lamb',name:'Adult Mini Fish with Lamb',kcal:3860,st:'adult',img:1,tab:[[1,24],[2,41],[3,56],[4,68],[5,80],[6,91],[7,101],[8,112],[9,122],[10,132]],bags:[[0.5,6.6],[2,20.7],[7,51.9]]},
-  {id:'gb-mini-light',name:'Adult Mini Light',kcal:3182,st:'light',img:1,bags:[[0.5,6.6],[2,20.7],[7,51.9]]},
-  {id:'gb-med-fish',name:'Adult Medium Fish',kcal:3900,st:'adult',img:1,bags:[[3,27.9],[12,79.9]]},
-  {id:'gb-med-duck',name:'Adult Medium Duck',kcal:3833,st:'adult',img:1,bags:[[0.5,6.6],[3,27.9],[12,79.9]]},
+  {id:'gb-mini-light',name:'Adult Mini Light',kcal:3182,st:'light',img:1,tabLow:[[1,25],[1.5,35],[2,40],[2.5,50],[3,60],[4,70],[5,80],[6,100],[7,110],[8,120],[9,130],[10,140]],tab:[[1,30],[1.5,40],[2,50],[2.5,60],[3,70],[4,80],[5,100],[6,110],[7,130],[8,140],[9,160],[10,170]],bags:[[0.5,6.6],[2,20.7],[7,51.9]]},
+  {id:'gb-med-fish',name:'Adult Medium Fish',kcal:3900,st:'adult',img:1,tabLow:[[5,80],[10,135],[15,180],[20,225],[25,270],[30,300],[35,340],[40,380],[45,410],[50,450],[60,510],[70,580],[80,640],[90,700]],tab:[[5,105],[10,175],[15,240],[20,295],[25,350],[30,400],[35,450],[40,500],[45,540],[50,590],[60,670],[70,760],[80,840],[90,910]],tabHigh:[[5,125],[10,210],[15,290],[20,350],[25,420],[30,480],[35,540],[40,600],[45,650],[50,710],[60,810],[70,910],[80,1000],[90,1100]],bags:[[3,27.9],[12,79.9]]},
+  {id:'gb-med-duck',name:'Adult Medium Duck',kcal:3833,st:'adult',img:1,tabLow:[[10,140],[15,190],[20,230],[25,280],[30,320],[35,360],[40,390],[45,430],[50,470],[60,530],[70,600]],tab:[[10,160],[15,220],[20,270],[25,320],[30,370],[35,410],[40,460],[45,500],[50,540],[60,620],[70,690]],tabHigh:[[10,180],[15,250],[20,310],[25,360],[30,420],[35,470],[40,520],[45,570],[50,610],[60,700],[70,790]],bags:[[0.5,6.6],[3,27.9],[12,79.9]]},
   {id:'gb-med-light',name:'Adult Medium Light',kcal:3182,st:'light',img:1,bags:[[3,27.9],[12,76.35]]},
   {id:'gb-senior',name:'Senior Medium with Turkey',kcal:3635,st:'senior',img:1,bags:[[3,27.9],[12,76.35]]},
   {id:'gb-junior',name:'Junior Fish',kcal:3900,st:'puppy',img:1,bags:[[3,27.9],[12,79.9]]},
@@ -764,7 +764,7 @@ const brandLogo=b=>imgUrl(b.id)||b.logo||'';
 /* ---------- Cálculos ---------- */
 function stageOf(y){ if(y<1) return {id:'p',name:'Cachorro (menos de 1 año)',f:2.5,cat:'puppy'}; if(y>=7) return {id:'senior',name:'Senior (7 años o más)',cat:'senior'}; return {id:'adult',name:'Adulto',cat:'adult'}; }
 function dog(){ const kg=num($('kg').value)||0, ys=$('years').value, y=parseInt(ys)||0; return {name:$('dog').value.trim(),kg,years:y,hasAge:ys!=='',st:stageOf(y)}; }
-function tabG(v,kg){const t=v.tab;if(!t||!(kg>0))return 0;const e=x=>Math.pow(x,.75);
+function tabG(v,kg,t){t=t||v.tab;if(!t||!(kg>0))return 0;const e=x=>Math.pow(x,.75);
   if(kg<=t[0][0])return t[0][1]*e(kg)/e(t[0][0]);const L=t[t.length-1];if(kg>=L[0])return L[1]*e(kg)/e(L[0]);
   for(let i=1;i<t.length;i++){const a=t[i-1],b=t[i];if(kg<=b[0]){const r=(e(kg)-e(a[0]))/(e(b[0])-e(a[0]));return a[1]+(b[1]-a[1])*r}}return 0}
 function gramsOf(v,kg,cat,base,kcal,kk){if(v&&v.tab&&cat!=='puppy'){return Math.round(tabG(v,kg)*base/(v.tb||1.6)/5)*5}return Math.round(kcal/(kk/1000)/5)*5}
@@ -775,10 +775,12 @@ const RER=w=>70*Math.pow(w,.75);
 // que es lo que usan las tablas de Primal Spirit (110) y Bravery (113).
 // Ajustes sobre la base (editables en Ajustes): tranquilo −10 %, activo +10 %, senior con pienso de adulto −10 %,
 // esterilizado −10 % (no con pienso light, cuya tabla ya es para control de peso). Cachorros: 2,5 × RER.
-function adjF(cat,a,ster,v){const pc=x=>1+(P(x)||0)/100;let f=a&&a.id==='alta'?pc('actAlta'):pc('actBaja');
+function adjF(cat,a,ster,v,noAct){const pc=x=>1+(P(x)||0)/100;let f=noAct?1:(a&&a.id==='alta'?pc('actAlta'):pc('actBaja'));
   if(cat==='senior'&&v&&v.st!=='senior')f*=pc('seniorAdj');if(ster&&!(v&&v.st==='light'))f*=pc('esterAdj');return f}
 function rationRaw(v,w,cat,a,ster){if(!v||!(w>0))return 0;const kk=kcalOf(v);
   if(cat==='puppy')return RER(w)*2.5/kk*1000;
+  // Si el saco trae columnas por actividad: tranquilo = «baja actividad», activo = «actividad moderada/normal».
+  if(v.tabLow){const alta=a&&a.id==='alta';return tabG(v,w,alta?v.tab:v.tabLow)*adjF(cat,a,ster,v,true)}
   const base=v.tab?tabG(v,w):RER(w)*110/70/kk*1000;return base*adjF(cat,a,ster,v)}
 const r5=x=>Math.round(x/5)*5;
 function rationG(v,w,cat,a,ster){return r5(rationRaw(v,w,cat,a,ster))}
