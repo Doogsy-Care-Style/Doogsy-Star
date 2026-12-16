@@ -56,6 +56,7 @@ textarea{min-height:70px;resize:vertical}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 45%,transparent);outline-offset:1px;border-color:var(--brand)}
 .bad{border-color:var(--warn)!important}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.diet{margin-top:12px;padding:16px;border-radius:16px;background:var(--sand);border:1.5px solid var(--line)}.diet .dh{font-weight:700;margin:0 0 10px}.diet ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}.diet li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}.diet .g{font:700 22px/1 var(--disp,inherit);color:var(--brand-d);white-space:nowrap;min-width:84px}.diet small{display:block;color:var(--muted)}.diet .ft{margin:10px 0 0;font-size:14px;color:var(--muted)}
 .pick{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--field);border:1.5px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;min-height:60px}
 .pick b{display:block;font-size:16px;line-height:1.25}
 .pick small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
@@ -334,12 +335,13 @@ body.gest header::after{display:none}
       <div class="f"><label class="l" for="years">Edad (años)</label><input id="years" type="number" inputmode="numeric" min="0" max="25" placeholder="Ej.: 4"><p class="hint" id="stage">Pon 0 si tiene menos de un año.</p></div>
     </div>
     <label class="l">¿Qué vida lleva?</label>
-    <div class="grid tall" id="act"></div>
+    <div class="grid tall" id="act" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
     <label class="l" style="margin-top:20px">Tipo de pelo</label>
     <div class="grid" id="coat1" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
     <label class="l" style="margin-top:20px">¿Sufre de algo?</label>
     <div class="chips" id="health"></div>
     <p class="hint" id="healthHint">Marca todo lo que tenga, o nada si está sano. Así te recomendamos el pienso que mejor le va.</p>
+    <div id="goalBox" hidden style="margin-top:14px;padding:16px;border:1.5px solid var(--line);border-radius:16px;background:var(--sand)"><label class="l" for="goal">¿A qué peso queréis que llegue?</label><div style="display:flex;align-items:center;gap:10px"><input id="goal" type="number" inputmode="decimal" min="1" max="100" step="0.5" placeholder="Ej.: 40" style="width:130px;text-align:center"><span>kg</span></div><p class="hint" id="goalHint" style="margin-bottom:0">Le haremos un plan para que adelgace poco a poco y después se mantenga en ese peso.</p></div>
     <div class="nav"><span></span><button class="p" id="n1" type="button">Siguiente</button></div>
   </div>
 
@@ -364,6 +366,7 @@ body.gest header::after{display:none}
           <label class="l" style="margin-top:12px">Tamaño del saco</label>
           <div class="chips" id="bags"></div>
           <p class="hint" id="bagHint"></p>
+          <div id="dietBox" class="diet" hidden></div>
           <div id="freqBox"><label class="l" style="margin-top:14px">¿Cada cuánto quieres recibirlo?</label>
             <div class="chips" id="fqChips"></div>
             <div id="fqCustom" hidden style="margin-top:8px"><div style="display:flex;align-items:center;gap:10px"><span>Cada</span><input id="fqDays" type="number" inputmode="numeric" min="7" max="180" step="1" style="width:90px;text-align:center"><span>días</span></div>
@@ -613,10 +616,8 @@ const BRANDS = [
   {id:'ps-salmon',name:'Iberian Salmon',kcal:3537,st:'adult',img:1,bags:[[1,null],[12,null]]}]}
 ];
 const ACT = [
- {id:'baja',name:'Poco activo',hint:'Paseos cortos, mucho sofá o esterilizado.',adult:1.4,senior:1.2},
- {id:'normal',name:'Normal',hint:'1–2 horas de paseo y juego al día.',adult:1.6,senior:1.4},
- {id:'alta',name:'Muy activo',hint:'Corre y juega mucho, sale al campo.',adult:2.0,senior:1.6},
- {id:'extra',name:'Deporte / trabajo',hint:'Caza, agility, canicross…',adult:3.0,senior:2.0}
+ {id:'baja',name:'Tranquilo',hint:'Pasa casi todo el día sentado o tumbado.',adult:1.4,senior:1.2},
+ {id:'alta',name:'Activo',hint:'Se mueve mucho: corre, juega y pasea bastante.',adult:1.8,senior:1.5}
 ];
 
 /* Ficha nutricional (fuentes: webs de las marcas y tiendas; null = no publicado) */
@@ -692,7 +693,7 @@ const INFO={
 'ps-rebel':{p:26,f:14,fi:2,sz:'all',t:['cold','sens'],d:'Prensado en frío con 45 % pollo y 20 % pescado frescos. Sin gluten.'}
 };
 const TAGL={gf:'Sin cereales',mono:'Una sola proteína',fish:'Omega 3',joint2:'Glucosamina extra',joint:'Glucosamina',sens:'Digestivo',light:'Light',senior:'Senior',lowgrain:'Bajo en cereales',cold:'Prensado en frío',wheat:'Con cereales'};
-const HEALTH=[{id:'peso',name:'Sobrepeso o esterilizado'},{id:'piel',name:'Piel o pelo delicado'},{id:'alergia',name:'Alergias o intolerancias'},{id:'digest',name:'Digestión delicada'},{id:'artic',name:'Articulaciones'},{id:'otra',name:'Otra enfermedad'}];
+const HEALTH=[{id:'peso',name:'Sobrepeso'},{id:'ester',name:'Esterilizado'},{id:'piel',name:'Piel o pelo delicado'},{id:'alergia',name:'Alergias o intolerancias'},{id:'digest',name:'Digestión delicada'},{id:'artic',name:'Articulaciones'},{id:'otra',name:'Otra enfermedad'}];
 function score(v){
   const d=dog(),I=INFO[v.id]||{t:[],sz:'all'},t=I.t,H=S.health,why=[];let s=0;
   const want=d.kg<=5?['toy','mini']:d.kg<=10?['mini','toy']:['med','ml'];
@@ -700,7 +701,7 @@ function score(v){
   const cat=d.st.cat;
   if(cat==='puppy'){if(v.st==='puppy'){s+=5;why.push('Para cachorros')}else s-=8}
   else{if(v.st==='puppy')s-=8;if(cat==='senior'){if(v.st==='senior'){s+=4;why.push('Para perros mayores')}}else if(v.st==='senior')s-=2}
-  if(H.includes('peso')){if(v.st==='light'){s+=6;why.push('Controla el peso')}else if((I.f||0)>=17)s-=1}else if(v.st==='light')s-=1;
+  if(H.includes('peso')){if(v.st==='light'){s+=6;why.push('Ayuda a perder peso')}else if((I.f||0)>=17)s-=2}else if(H.includes('ester')){if(v.st==='light'){s+=3;why.push('Controla el peso')}}else if(v.st==='light')s-=1;
   if(H.includes('piel')&&t.includes('fish')){s+=3;why.push('Omega 3 para piel y pelo')}
   if(H.includes('alergia')){if(t.includes('mono')){s+=3;why.push('Una sola proteína')}if(t.includes('gf')){s+=2;why.push('Sin cereales')}if(t.includes('wheat'))s-=6}
   if(H.includes('digest')){if(t.includes('sens')){s+=3;why.push('Fácil de digerir')}if(t.includes('wheat'))s-=2}
@@ -720,10 +721,10 @@ const bathPrice=(kg,coat)=>(BATH[coat]||BATH.corto)[sizeIdx(kg)];
 const bathEvery=n=>n>=12?'cada mes':n>=9?'cada 5-6 semanas':n>0?'cada '+Math.round(12/n)+' meses':'';
 const hasFeed=s=>!!(s&&s.varId&&+s.days>0);
 const ST_LABEL={puppy:'Cachorro',adult:'Adulto',senior:'Senior',light:'Light / control de peso'};
-const DEF_P={bathsStar:4,bathsPlus:6,bathsPremium:9,feedDisc:10,bathPlanDisc:30,cutDisc:50,groomDisc:20,vetDisc:20,deworm:10,dewormYear:4,seresto:40,serestoMonths:8,gift:5,dewormPVP:20,dewormDisc:0,autoN:4,autoPVP:20,cutsYear:4,vacPVP:50,avisoDias:5};
+const DEF_P={bathsStar:4,bathsPlus:6,bathsPremium:9,feedDisc:10,bathPlanDisc:30,cutDisc:50,groomDisc:20,vetDisc:20,deworm:10,dewormYear:4,seresto:40,serestoMonths:8,gift:5,dewormPVP:20,dewormDisc:0,autoN:4,autoPVP:20,cutsYear:4,vacPVP:50,avisoDias:5,pesoDias:21};
 const CUT_PVP=[30,35,40,45];const cutPrice=(kg,coat)=>CUT_PVP[sizeIdx(kg)]+(coat==='rizado'?5:0);
 const dwFree=()=>P('dewormDisc')>=100;
-const P_LABEL={bathsStar:'Baños al año · Star',cutsYear:'Ahorro estimado: cortes al año (pelo no corto)',vacPVP:'Ahorro estimado: precio de la vacuna anual',dewormDisc:'Desparasitación: % de descuento en la cuota',autoN:'Autoservicios de regalo al año',autoPVP:'Autoservicio: precio de venta (para el ahorro)',dewormPVP:'Desparasitación: precio de venta (para el ahorro)',avisoDias:'Avisos: días de antelación',bathsPlus:'Star Plus: baños incluidos al año',bathsPremium:'Star Premium: baños incluidos al año',feedDisc:'Descuento en pienso (%)',bathPlanDisc:'Descuento en los baños incluidos en la cuota (%)',cutDisc:'Descuento en cortes de pelo (%)',groomDisc:'Descuento en baños extra y otros servicios (%)',vetDisc:'Descuento en vacunas y consultas veterinarias (%)',deworm:'Desparasitación interna (€)',dewormYear:'Desparasitaciones al año',seresto:'Collar Seresto (€ cada uno)',serestoMonths:'Seresto: cambiar cada (meses)',gift:'Regalo con cada envío (€)'};
+const P_LABEL={pesoDias:'Dieta: pesaje cada (días)',bathsStar:'Baños al año · Star',cutsYear:'Ahorro estimado: cortes al año (pelo no corto)',vacPVP:'Ahorro estimado: precio de la vacuna anual',dewormDisc:'Desparasitación: % de descuento en la cuota',autoN:'Autoservicios de regalo al año',autoPVP:'Autoservicio: precio de venta (para el ahorro)',dewormPVP:'Desparasitación: precio de venta (para el ahorro)',avisoDias:'Avisos: días de antelación',bathsPlus:'Star Plus: baños incluidos al año',bathsPremium:'Star Premium: baños incluidos al año',feedDisc:'Descuento en pienso (%)',bathPlanDisc:'Descuento en los baños incluidos en la cuota (%)',cutDisc:'Descuento en cortes de pelo (%)',groomDisc:'Descuento en baños extra y otros servicios (%)',vetDisc:'Descuento en vacunas y consultas veterinarias (%)',deworm:'Desparasitación interna (€)',dewormYear:'Desparasitaciones al año',seresto:'Collar Seresto (€ cada uno)',serestoMonths:'Seresto: cambiar cada (meses)',gift:'Regalo con cada envío (€)'};
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -741,7 +742,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 let db=null,assets=null,canEdit=false;
 let cfg={kcal:{},price:{},img:{},p:{}};
 let subs=[];
-const S={act:null,brand:null,v:null,bag:null,health:[],plan:'plus',coat:null};
+const S={act:null,brand:null,v:null,bag:null,health:[],plan:'plus',coat:null,goal:0};
 $('start').value=iso(day0());$('serDate').value=iso(day0());
 
 const P=k=>{const v=num(cfg.p[k]);return isFinite(v)?v:DEF_P[k]};
@@ -761,12 +762,20 @@ function tabG(v,kg){const t=v.tab;if(!t||!(kg>0))return 0;const e=x=>Math.pow(x,
   if(kg<=t[0][0])return t[0][1]*e(kg)/e(t[0][0]);const L=t[t.length-1];if(kg>=L[0])return L[1]*e(kg)/e(L[0]);
   for(let i=1;i<t.length;i++){const a=t[i-1],b=t[i];if(kg<=b[0]){const r=(e(kg)-e(a[0]))/(e(b[0])-e(a[0]));return a[1]+(b[1]-a[1])*r}}return 0}
 function gramsOf(v,kg,cat,base,kcal,kk){if(v&&v.tab&&cat!=='puppy'){return Math.round(tabG(v,kg)*base/(v.tb||1.6)/5)*5}return Math.round(kcal/(kk/1000)/5)*5}
+const DIET_W=0.01;
+function dietPlan(v,kg,goal,cat,a){const base=cat==='senior'?a.senior:a.adult,lf=v.st==='light'?0.75:1,kk=kcalOf(v);
+  const gAt=w=>gramsOf(v,w,cat,base,70*Math.pow(w,.75)*base*lf,kk);
+  const kNow=gAt(kg)*kk/1000,rer=70*Math.pow(goal,.75),dK=Math.max(kNow-DIET_W*kg*7700/7,rer);
+  const gD=Math.round(dK/kk*1000/5)*5,gM=gAt(goal),weeks=Math.max(1,Math.ceil(Math.log(goal/kg)/Math.log(1-DIET_W)));
+  const W=Math.min(52,weeks);return {goal,kg0:kg,gD,gM,weeks,avg:Math.round((gD*W+gM*(52-W))/52/5)*5}}
+const dietOn=()=>{const d=dog();return S.health.includes('peso')&&S.goal>0&&S.goal<d.kg&&S.goal>=d.kg*0.75&&d.st.cat!=='puppy'};
 function calc(planId){
   const d=dog(), a=ACT.find(x=>x.id===S.act)||ACT[1], v=S.feed?S.v:null;
   const factor=(d.st.cat==='puppy'?d.st.f:(d.st.cat==='senior'?a.senior:a.adult))*(v&&v.st==='light'&&d.st.cat!=='puppy'?0.75:1);
   const kcal=70*Math.pow(d.kg,0.75)*factor, kk=v?kcalOf(v):3800;
   const base=d.st.cat==='puppy'?d.st.f:(d.st.cat==='senior'?a.senior:a.adult);
   let grams=v&&d.kg>0?gramsOf(v,d.kg,d.st.cat,base,kcal,kk):0;
+  const diet=v&&grams&&dietOn()?dietPlan(v,d.kg,S.goal,d.st.cat,a):null;if(diet)grams=diet.avg;
   const bag=S.bag||(v?(bagsAv(v).length?bagsAv(v):v.bags).slice(-1)[0][0]:12), bagPrice=v?priceOf(v,bag):0;
   const recDays=grams?Math.max(1,Math.floor(bag*1000/grams)):0,days=recDays&&S.freq?S.freq:recDays,recGrams=grams;
   if(recDays&&S.freq)grams=Math.round(bag*1000/days/5)*5;
@@ -777,7 +786,7 @@ function calc(planId){
   const annual=feed+deworm+seresto+gifts+bath;
   const cuota=Math.ceil(annual/12-0.9)+0.9;
   const suelto=feedFull+P('dewormPVP')*P('dewormYear')+P('autoN')*P('autoPVP')+seresto+gifts+bathFull;
-  return {...d,a,factor,kcal,kk,grams,recGrams,recDays,bag,bagPrice,days,ships,feedFull,feed,deworm,seresto,gifts,plan,baths,bPrice,bathFull,bath,annual,cuota,suelto,ahorro:suelto-cuota*12};
+  return {...d,a,factor,kcal,kk,diet,grams,recGrams,recDays,bag,bagPrice,days,ships,feedFull,feed,deworm,seresto,gifts,plan,baths,bPrice,bathFull,bath,annual,cuota,suelto,ahorro:suelto-cuota*12};
 }
 function nextShip(s){if(!hasFeed(s)){const ne=nextEvents(s).map(x=>x[1]).sort((a,b)=>a-b);return ne[0]||day0()}const t=day0();let d=new Date(s.start+'T12:00:00');d.setDate(d.getDate()+s.days-3);let g=0;while(d<t&&g++<500)d.setDate(d.getDate()+s.days);return d}
 
@@ -786,12 +795,18 @@ function renderCoat(){$('coat1').innerHTML=COATS.map(c=>`<button type="button" c
 $('coat1').addEventListener('click',e=>{const b=e.target.closest('[data-coat]');if(!b)return;S.coat=b.dataset.coat;renderCoat()});
 function renderHealth(){$('health').innerHTML=[{id:'',name:'Está sano'},...HEALTH].map(x=>`<button type="button" class="pick" data-h="${x.id}" aria-pressed="${x.id?S.health.includes(x.id):!S.health.length}">${x.name}</button>`).join('');
   $('healthHint').textContent=S.health.includes('otra')?'Si tiene una enfermedad de riñón, hígado, corazón, diabetes o problemas urinarios, necesita una dieta veterinaria: consultadlo con su veterinario antes de elegir pienso.':'Marca todo lo que tenga, o nada si está sano. Así te recomendamos el pienso que mejor le va.';
-  $('healthHint').classList.toggle('warn',S.health.includes('otra'))}
+  $('healthHint').classList.toggle('warn',S.health.includes('otra'));renderGoal()}
+function goalCheck(){const d=dog(),g=S.goal;if(!S.health.includes('peso'))return {ok:true};if(d.hasAge&&d.st.cat==='puppy')return {ok:true,puppy:true};if(!(g>0))return {ok:false,m:'Escribe el peso al que queréis que llegue.'};if(d.kg>0&&g>=d.kg)return {ok:false,m:'El peso objetivo tiene que ser menor que su peso actual ('+kgS(d.kg)+').'};if(d.kg>0&&g<d.kg*0.75)return {ok:false,m:'Es bajar más del 25 % de su peso. Para eso, consultadlo antes con su veterinario.'};return {ok:true,big:d.kg>0&&g<d.kg*0.85}}
+function renderGoal(){const on=S.health.includes('peso'),c=goalCheck();$('goalBox').hidden=!on;if(!on)return;const h=$('goalHint');h.classList.remove('warn');
+  if(c.puppy){h.textContent='Es cachorro: está creciendo y no debe hacer dieta sin que lo vea su veterinario.';h.classList.add('warn');return}
+  if(!c.ok&&S.goal>0){h.textContent=c.m;h.classList.add('warn');return}
+  h.textContent=c.big?'Es una bajada importante: le haremos un plan poco a poco. Recomendamos que lo vea también su veterinario.':'Le haremos un plan para que adelgace poco a poco y después se mantenga en ese peso.'}
+$('goal').addEventListener('input',()=>{S.goal=num($('goal').value)||0;$('goal').classList.remove('bad');renderGoal()});
 $('health').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const id=b.dataset.h;if(!id)S.health=[];else S.health=S.health.includes(id)?S.health.filter(x=>x!==id):[...S.health,id];renderHealth()});
 function renderAct(){$('act').innerHTML=ACT.map(a=>`<button type="button" class="pick" data-act="${a.id}" aria-pressed="${S.act===a.id}"><b>${a.name}</b><small>${a.hint}</small></button>`).join('')}
 function renderStage(){const d=dog();$('stage').textContent=d.hasAge?d.st.name:'Pon 0 si tiene menos de un año.'}
 $('act').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;S.act=b.dataset.act;renderAct()});
-['years','kg','dog'].forEach(id=>$(id).addEventListener('input',()=>{$(id).classList.remove('bad');renderStage()}));
+['years','kg','dog'].forEach(id=>$(id).addEventListener('input',()=>{$(id).classList.remove('bad');renderStage();renderGoal()}));
 $('n1').addEventListener('click',()=>{
   const d=dog();let miss=false;
   if(!d.name){$('dog').classList.add('bad');miss=true}
@@ -800,6 +815,7 @@ $('n1').addEventListener('click',()=>{
   if(miss){toast('Completa nombre, peso y edad');return}
   if(!S.act){toast('Elige qué vida lleva');return}
   if(!S.coat){toast('Elige su tipo de pelo');return}
+  {const c=goalCheck();if(!c.ok){$('goal').classList.add('bad');toast(c.m);return}}
   go(2);
 });
 
@@ -823,6 +839,10 @@ function renderVars(){
   $('vars').innerHTML=b.vars.filter(varAv).map(v=>`<button type="button" class="pick" data-var="${v.id}" aria-pressed="${!!(S.v&&S.v.id===v.id)}"><span class="vth">${varImg({...v,brandName:b.name})}</span><span><b>${esc(v.name)}</b><small>${ST_LABEL[v.st]} · desde ${eur(Math.min(...v.bags.map(x=>priceOf(v,x[0]))))}</small>${topIds().includes(v.id)?'<span class="tag">Recomendado</span>':v.st===cat?'<span class="tag">Para su edad</span>':''}</span></button>`).join('');
   renderSel();
 }
+function dietHTML(D,name,bag,days){const n=esc(name||'Tu perro');return `<p class="dh">Plan para que ${n} adelgace de forma saludable</p><ol>
+  <li><span class="g">${D.gD} g</span><span><b>Al día, para adelgazar</b><small>De ${kgS(D.kg0)} a ${kgS(D.goal)}: unas ${D.weeks} semanas, perdiendo alrededor del 1 % de su peso a la semana.</small></span></li>
+  <li><span class="g">${D.gM} g</span><span><b>Al día, al llegar a ${kgS(D.goal)}</b><small>La ración para que se mantenga en su peso ideal.</small></span></li></ol>
+  <p class="ft">Le pesamos gratis en la tienda cada ${Math.round(P('pesoDias')/7)} semanas y ajustamos la ración según cómo vaya.${bag&&days?` Con este plan, el saco de ${kgS(bag)} le dura unos ${days} días de media.`:''}</p>`}
 function renderSel(){
   const v=S.v;$('selBox').hidden=!v;if(!v)return;
   $('selImg').innerHTML=varImg(v);
@@ -836,7 +856,8 @@ function renderSel(){
   const BA=bagsAv(v);if(!BA.some(x=>x[0]===S.bag))S.bag=BA.length?BA[BA.length-1][0]:v.bags[v.bags.length-1][0];
   $('bags').innerHTML=BA.map(([k])=>{const p=priceOf(v,k);return `<button type="button" class="pick" data-bag="${k}" aria-pressed="${S.bag===k}">${kgS(k)}<small>${eur(p)} · ${eur(p/k)}/kg</small></button>`}).join('');
   const r=calc();
-  $('bagHint').textContent=r.recGrams?`Con ${r.recGrams} g al día, que es la ración recomendada, el saco de ${kgS(r.bag)} le dura ${r.recDays} días.`:'';
+  $('bagHint').textContent=r.diet?'':r.recGrams?`Con ${r.recGrams} g al día, que es la ración recomendada, el saco de ${kgS(r.bag)} le dura ${r.recDays} días.`:'';
+  $('dietBox').hidden=!r.diet;if(r.diet)$('dietBox').innerHTML=dietHTML(r.diet,r.name,r.bag,r.recDays);
   $('fqChips').innerHTML=`<button type="button" class="pick" data-fq="rec" aria-pressed="${!S.freq}">Lo recomendado<small>Cada ${r.recDays} días</small></button><button type="button" class="pick" data-fq="own" aria-pressed="${!!S.freq}">Lo elijo yo<small>${S.freq?`Cada ${S.freq} días · unos ${r.grams} g/día`:'Si le das otras comidas'}</small></button>`;
   $('fqCustom').hidden=!S.freq;if(S.freq&&document.activeElement!==$('fqDays'))$('fqDays').value=S.freq;
 }
@@ -854,9 +875,9 @@ $('feedQ').addEventListener('click',e=>{const b=e.target.closest('[data-feed]');
 function renderQuote(){
   const r=calc(),v=S.v;
   $('hTitle').textContent=`${r.name}, este es tu plan`;
-  $('who').textContent=`${kgS(r.kg)} · ${r.st.name.toLowerCase()} · ${r.a.name.toLowerCase()}`;
+  $('who').textContent=`${kgS(r.kg)} · ${r.st.name.toLowerCase()} · ${r.a.name.toLowerCase()}${r.diet?' · objetivo '+kgS(r.diet.goal):''}`;
   $('feedline').hidden=!(S.feed&&v);if(S.feed&&v){const src=varImgSrc(v)||brandLogo(BRANDS.find(b=>b.id===v.brandId)||{});
-  $('feedline').innerHTML=`<div class="ph">${src?`<img src="${esc(src)}" alt="">`:bagSvg(v.brandName)}</div><div><b>${esc(v.brandName)} ${esc(v.name)}</b><span>${S.freq?`Un saco de ${kgS(r.bag)} cada ${r.days} días, como has elegido (unos ${r.grams} g al día)`:`${r.grams} g al día · un saco de ${kgS(r.bag)} cada ${r.days} días`}, en casa o en tienda</span></div>`;}
+  $('feedline').innerHTML=`<div class="ph">${src?`<img src="${esc(src)}" alt="">`:bagSvg(v.brandName)}</div><div><b>${esc(v.brandName)} ${esc(v.name)}</b><span>${r.diet?`Dieta: ${r.diet.gD} g al día hasta llegar a ${kgS(r.diet.goal)}, después ${r.diet.gM} g al día · un saco de ${kgS(r.bag)} cada ${r.days} días`:S.freq?`Un saco de ${kgS(r.bag)} cada ${r.days} días, como has elegido (unos ${r.grams} g al día)`:`${r.grams} g al día · un saco de ${kgS(r.bag)} cada ${r.days} días`}, en casa o en tienda</span></div>`;}
   const D=[...(S.feed?[[P('feedDisc'),'En el pienso','En cada saco de tu suscripción']]:[]),...(hasCut(S.coat)?[[P('cutDisc'),'En cortes de pelo','Cada vez que le cortemos el pelo']]:[]),[P('groomDisc'),'En baños extra y peluquería','Baños fuera de tu plan y otros servicios'],[P('vetDisc'),'En vacunas y consultas veterinarias','Para cuidar su salud todo el año']];
   $('disc').innerHTML=D.filter(d=>d[0]>0).map(([p,t,d])=>`<li><span class="k">−${p}%</span><div><b>${t}</b><span>${d}</span></div></li>`).join('');
   const n=Math.round(r.ships),ico=c=>`<span class="k"><img src="${iconURL(c,'#5C8982')}" alt=""></span>`;
@@ -865,7 +886,7 @@ function renderQuote(){
     ...(S.feed?[['bowl',`${n} envíos de pienso al año`,'A casa o listo en tienda, antes de que se acabe'],
     ['gift','Un regalo en cada envío','Pienso húmedo, juguete o snack']]:[]),
     ['bell','Avisos por WhatsApp',S.feed?'Pienso, desparasitación, Seresto y baños':'Baños, desparasitación, Seresto y vacunas'],
-    ...(S.feed?[['paw','Ración a su medida','Según su peso, edad y actividad']]:[])];
+    ...(S.feed?[r.diet?['paw','Plan para adelgazar',`Pesajes gratis cada ${Math.round(P('pesoDias')/7)} semanas y ración ajustada hasta llegar a ${kgS(r.diet.goal)}`]:['paw','Ración a su medida','Según su peso, edad y actividad']]:[])];
   if(r.baths)I.splice(2,0,['scissors',`${r.baths} baños al año incluidos`,`Baño completo ${bathEvery(r.baths)}, cuando le venga bien`]);
   $('incl').innerHTML=I.map(([c,t,d])=>`<li>${ico(c)}<div><b>${t}</b><span>${d}</span></div></li>`).join('');
   $('plans').innerHTML=PLANS.map(pl=>{const c=calc(pl.id).cuota,n=pl.n();return `<button type="button" class="pick pl" data-plan="${pl.id}" aria-pressed="${S.plan===pl.id}">${pl.id==='plus'?'<span class="tag">El más elegido</span>':''}<b>${pl.name}</b><small>${n?`${n} baños + ${P('autoN')} autoservicios al año`:'Sin baños incluidos'}</small><em>${eur(c)}<i>/mes</i></em></button>`}).join('');
@@ -910,6 +931,7 @@ $('save').addEventListener('click',async()=>{
   const r=calc();
   const s={dog:r.name,kg:r.kg,years:r.years,act:r.a.name,
     ...(S.feed&&S.v?{brand:S.v.brandName,varId:S.v.id,variety:S.v.name,kcalKg:r.kk,bag:r.bag,bagPrice:r.bagPrice,grams:r.grams,days:r.days,freqOwn:!!S.freq,recDays:r.recDays}:{brand:'',varId:'',variety:'',kcalKg:0,bag:0,bagPrice:0,grams:0,days:0}),feed:!!(S.feed&&S.v),
+    ...(r.diet?{goal:r.diet.goal,diet:{goal:r.diet.goal,kg0:r.diet.kg0,gD:r.diet.gD,gM:r.diet.gM,weeks:r.diet.weeks,from:$('start').value||iso(day0())},weights:[{d:iso(day0()),kg:r.kg}]}:{}),
     plan:r.plan.id,planName:r.plan.name,baths:r.baths,coat:S.coat,bathPrice:r.bPrice,birthday:$('bday').value||'',cuota:r.cuota,annual:r.cuota*12,suelto:Math.round(r.suelto*100)/100,
     health:S.health.map(id=>HEALTH.find(x=>x.id===id).name),start:$('start').value||iso(day0()),lastDw:$('lastDw').value||'',serDate:$('serDate').value||iso(day0()),vacDate:$('vacDate').value||'',bathFreq:0,sent:{},pay:'pendiente',consent:{cobro:new Date().toISOString(),datos:new Date().toISOString()},
     owner:{name:$('oName').value.trim(),last:$('oLast').value.trim(),tel:$('oTel').value.trim(),mail:$('oMail').value.trim(),addr:$('oAddr').value.trim(),city:$('oCity').value.trim(),cp:$('oCp').value.trim(),prov:$('oProv').value.trim(),nif:$('oNif').value.trim().toUpperCase(),bill:$('oBill').value.trim(),notes:$('oNotes').value.trim()},
@@ -927,7 +949,7 @@ ${s.dog} (${s.kg} kg, ${s.years} años)
 Cuota: ${eur(s.cuota)}/mes (${eur(s.annual)} al año)
 
 Incluye:
-${hasFeed(s)?`· Pienso ${s.brand} ${s.variety}, saco de ${s.bag} kg cada ${s.days} días (${s.grams} g/día)${P('feedDisc')>0?` con −${P('feedDisc')}%`:''}\n`:''}${+s.baths?`· ${s.baths} baños al año incluidos\n`:''}· Desparasitación interna${dwFree()?' de regalo':''} cada ${Math.round(12/P('dewormYear'))} meses${P('autoN')>0?` + ${P('autoN')} autoservicios de regalo al año`:''} + collar Seresto cada ${P('serestoMonths')} meses
+${hasFeed(s)?`· Pienso ${s.brand} ${s.variety}, saco de ${s.bag} kg cada ${s.days} días (${s.diet?`dieta: ${s.diet.gD} g/día hasta ${s.diet.goal} kg, después ${s.diet.gM} g/día`:`${s.grams} g/día`})${P('feedDisc')>0?` con −${P('feedDisc')}%`:''}\n`:''}${+s.baths?`· ${s.baths} baños al año incluidos\n`:''}· Desparasitación interna${dwFree()?' de regalo':''} cada ${Math.round(12/P('dewormYear'))} meses${P('autoN')>0?` + ${P('autoN')} autoservicios de regalo al año`:''} + collar Seresto cada ${P('serestoMonths')} meses
 ${hasFeed(s)?'· Regalo con cada envío de pienso\n':''}${hasCut(s.coat)?`· −${P('cutDisc')}% en cortes de pelo\n`:''}· −${P('groomDisc')}% en baños extra y peluquería
 · −${P('vetDisc')}% en vacunas y consultas veterinarias
 
@@ -935,7 +957,7 @@ ${hasFeed(s)?'Próximo envío':'Próximo servicio'}: ${fmtDL(nextShip(s))}
 Dueño/a: ${o.name} ${o.last} · ${o.tel}${o.mail?' · '+o.mail:''}
 Dirección: ${o.addr}, ${o.cp} ${o.city}${o.prov?' ('+o.prov+')':''}${o.notes?'\nNotas: '+o.notes:''}`}
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastSum);toast('Resumen copiado')}catch(e){toast('No se pudo copiar')}});
-$('again').addEventListener('click',()=>{['dog','kg','years',...OWN].forEach(id=>$(id).value='');$('start').value=iso(day0());Object.assign(S,{act:null,brand:null,v:null,bag:null,health:[],plan:'plus',coat:null,feed:undefined,freq:null});renderCoat();$('bday').value='';renderHealth();$('okPay').checked=false;$('okData').checked=false;$('lastDw').value='';$('vacDate').value='';$('serDate').value=iso(day0());renderAct();renderStage();go(1)});
+$('again').addEventListener('click',()=>{['dog','kg','years',...OWN].forEach(id=>$(id).value='');$('start').value=iso(day0());Object.assign(S,{act:null,brand:null,v:null,bag:null,health:[],plan:'plus',coat:null,feed:undefined,freq:null,goal:0});$('goal').value='';renderCoat();$('bday').value='';renderHealth();$('okPay').checked=false;$('okData').checked=false;$('lastDw').value='';$('vacDate').value='';$('serDate').value=iso(day0());renderAct();renderStage();go(1)});
 
 
 /* ---------- Bienvenida (vista cliente, sin precios) ---------- */
@@ -943,7 +965,7 @@ const addM=(d,m)=>{const x=new Date(d);x.setMonth(x.getMonth()+m);return x};
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const dt=s=>new Date(s+'T12:00:00');
 function benefits(s){const nb=+s.baths||0,F=P('feedDisc'),A=P('autoN');return [
- ...(hasFeed(s)?[['bowl','#5C8982','Su pienso '+s.brand,`${s.variety}: ${s.grams} g al día. Un saco nuevo cada ${s.days} días, en casa o listo en tienda, como prefiera.`]]:[]),
+ ...(hasFeed(s)?[['bowl','#5C8982','Su pienso '+s.brand,s.diet?`${s.variety}: ${s.diet.gD} g al día para adelgazar hasta ${kgS(s.diet.goal)} y después ${s.diet.gM} g al día para mantenerse. Le pesamos gratis en la tienda cada ${Math.round(P('pesoDias')/7)} semanas.`:`${s.variety}: ${s.grams} g al día. Un saco nuevo cada ${s.days} días, en casa o listo en tienda, como prefiera.`]]:[]),
  ...(F>0&&hasFeed(s)?[['pct','#D9B35F',F+'% de descuento en el pienso','Siempre, en cada saco de su suscripción.']]:[]),
  ['pill','#E8846B',P('dewormYear')+' desparasitaciones internas'+(dwFree()?' de regalo':''),`Una cada ${Math.round(12/P('dewormYear'))} meses, ${dwFree()?'totalmente gratis':'sin pagar nada más'}.`],
  ...(A>0?[['drop','#6FAFC4',A+' sesiones de autoservicio de regalo','Para bañarlo tú mismo en nuestro autolavado, cuando quieras.']]:[]),
@@ -1105,7 +1127,7 @@ async function buildPdf(s){
   if(hasFeed(s)){const v=allVarsFlat().find(x=>x.id===s.varId),br=BRANDS.find(b=>b.name===s.brand),src=(v&&varImgSrc(v))||(br&&brandLogo(br))||'';
   if(src)doc.addImage(await photoJpg(src,200,240),'JPEG',M,y+3,13,15.6);
   doc.addImage(await txt([{t:`${s.brand} ${s.variety}`,font:`600 54px ${SERIF}`,col:'#1E2326'}],W-2*M-18,7),'JPEG',M+17,y+4,W-2*M-18,7);
-  doc.setFontSize(9.5);doc.setTextColor(...MU);doc.text(`${s.grams} g al día · un saco de ${String(s.bag).replace('.',',')} kg cada ${s.days} días, en casa o listo en tienda`,M+17,y+15.5);}
+  doc.setFontSize(9.5);doc.setTextColor(...MU);doc.text(s.diet?`Dieta: ${s.diet.gD} g al día hasta ${String(s.diet.goal).replace('.',',')} kg, después ${s.diet.gM} g al día · un saco cada ${s.days} días`:`${s.grams} g al día · un saco de ${String(s.bag).replace('.',',')} kg cada ${s.days} días, en casa o listo en tienda`,M+17,y+15.5);}
   else{doc.addImage(await medal('scissors','gold'),'JPEG',M+1,y+4,12,12);
   doc.addImage(await txt([{t:`Plan ${s.planName||'Star'}`,font:`600 54px ${SERIF}`,col:'#1E2326'}],W-2*M-18,7),'JPEG',M+17,y+4,W-2*M-18,7);
   doc.setFontSize(9.5);doc.setTextColor(...MU);doc.text(`${+s.baths||0} baños al año incluidos (${bathEvery(+s.baths||0)}) + ${P('autoN')} sesiones de autoservicio de regalo`,M+17,y+15.5);}
@@ -1170,7 +1192,7 @@ $('pdf').addEventListener('click',async()=>{
 });
 
 /* ---------- Avisos ---------- */
-const AVT={pago:'Pago',pienso:'Pienso',desp:'Desparasitación',seresto:'Seresto',vacuna:'Vacuna',bano:'Baño',cumple:'Cumpleaños',revision:'Revisión de cuota'};
+const AVT={peso:'Pesaje',pago:'Pago',pienso:'Pienso',desp:'Desparasitación',seresto:'Seresto',vacuna:'Vacuna',bano:'Baño',cumple:'Cumpleaños',revision:'Revisión de cuota'};
 let avF='todos';
 const feedEp=s=>s.ep||0;
 function feedShift(s,k){return (s.post||[]).filter(x=>x.k<=k&&(x.ep||0)===feedEp(s)).reduce((a,x)=>a+(+x.d||0),0)}
@@ -1191,6 +1213,7 @@ function allEvents(s,from,to){
   if(s.vacDate){const vb=dt(s.vacDate);for(let k=1;k<60;k++){const d=addM(vb,12*k);if(d>to)break;ev.push({t:'vacuna',d,lead:7})}}
   const nb=+s.baths||0;if(nb){const mm=12/nb;for(let k=1;k<300;k++){const d=addM(st,Math.round(k*mm));if(d>to)break;ev.push({t:'bano',d,lead:5})}}
   if(s.birthday){const b=dt(s.birthday);for(let y=from.getFullYear();y<=to.getFullYear();y++){const d=new Date(y,b.getMonth(),b.getDate(),12);ev.push({t:'cumple',d,lead:3})}}
+  if(s.diet&&!s.diet.reached){const pd=P('pesoDias')||21,b0=dt(s.diet.from||s.start);for(let k=1;k<60;k++){const d=addD(b0,pd*k);if(d>to)break;ev.push({t:'peso',d,lead:3,key:'peso_'+k})}}
   if(s.bathFreq>0){let b=s.bathDate?dt(s.bathDate):addD(st,s.bathFreq*7);for(let k=0;k<400&&b<=to;k++){ev.push({t:'bano',d:new Date(b),lead:2});b=addD(b,s.bathFreq*7)}}
   return ev.filter(e=>addD(e.d,-e.lead)<=to&&e.d>=from).map(e=>({...e,key:e.key||(e.t+'_'+iso(e.d))}));
 }
@@ -1202,6 +1225,7 @@ function msg(s,e){const o=s.owner||{},n=o.name||'',dg=s.dog,f=fmtDL(e.d);
   if(e.t==='seresto')return `¡Hola ${n}! El ${f} a ${dg} le toca renovar su collar Seresto, incluido en su plan Cliente Star. Te lo tenemos preparado en la tienda.`;
   if(e.t==='revision'){const pr=revProposal(s),sal=+s.saldo||0,first=Math.max(0,pr.cuota-sal);return `¡Hola ${n}! Hemos revisado el consumo de ${dg}: cada saco le dura unos ${pr.days} días, más de lo que calculamos. Por eso su cuota Cliente Star baja de ${eur(+s.cuota)} a ${eur(pr.cuota)} al mes.${sal>0?` Además, tienes ${eur(sal)} de saldo a favor por el pienso que no ha consumido: te lo descontamos en el próximo cobro, que será de ${eur(first)}.`:''} ¡Gracias por ser Cliente Star!`}
   if(e.t==='vacuna')return `¡Hola ${n}! Hacia el ${f} le toca a ${dg} su vacuna anual. Como Cliente Star tiene un ${P('vetDisc')} % de descuento en vacunas y consultas veterinarias. ¿Te reservamos cita?`;
+  if(e.t==='peso'){const w=(s.weights||[]).slice(-1)[0];return `¡Hola ${n}! Toca pesar a ${dg} para ver cómo va su plan para adelgazar 🐾. Pasad por Doogsy cuando os venga bien estos días (si tiene baño cerca, lo pesamos entonces). Su objetivo: ${kgS(s.diet.goal)}${w?`, y en el último pesaje estaba en ${kgS(w.kg)}`:''}. ¡Vamos a por ello!`}
   if(e.t==='cumple')return `¡Hola ${n}! El ${f} es el cumpleaños de ${dg}. Desde Doogsy queremos celebrarlo con ${cfg.bday||DEF_BDAY}. ¡Te esperamos!`;
   if(+s.baths)return `¡Hola ${n}! A ${dg} le toca su baño incluido en su plan ${s.planName||'Star'} hacia el ${f}.${hasCut(s.coat)?` Si quieres, aprovechamos para cortarle el pelo con tu ${P('cutDisc')} % de descuento Cliente Star.`:''} ¿Te reservamos hora? Contéstanos con el día que te venga mejor.`;
   return `¡Hola ${n}! A ${dg} le toca baño el ${f}. Recuerda que como Cliente Star tienes un ${P('groomDisc')}% de descuento en el baño${hasCut(s.coat)?` y un ${P('cutDisc')}% en el corte`:''}. ¿Te reservamos hora?`}
@@ -1210,14 +1234,14 @@ function histHTML(s){if(!s.start)return '<p class="hint">Sin datos.</p>';const t
   if(!ev.length)return '<p class="hint">Todavía no hay servicios.</p>';
   return `<ul class="hist">${ev.map(e=>{const se=(s.sent||{})[e.key],dn=(s.done||{})[e.key],fut=e.d>t;const st=dn&&dn.at?`<em class="h-ok">✓ ${DONE_L[e.t]} el ${fmtD(new Date(dn.at))}</em>`:se&&se.at?`<em class="h-av">Avisado el ${fmtD(new Date(se.at))}</em>`:fut?`<em class="h-fu">Próximo</em>`:`<em class="h-no">Pendiente</em>`;
     return `<li><span><b>${AVT[e.t]}</b> · ${fmtD(e.d)}</span>${st}${!(dn&&dn.at)&&!fut?`<button class="g" type="button" data-done="${esc(s.id)}" data-key="${e.key}">Hecho ✓</button>`:''}</li>`}).join('')}</ul>`}
-const DONE_L={pienso:'Entregado',desp:'Hecho',seresto:'Puesto',vacuna:'Puesta',bano:'Hecho',cumple:'Regalo dado'};
+const DONE_L={peso:'Pesado',pienso:'Entregado',desp:'Hecho',seresto:'Puesto',vacuna:'Puesta',bano:'Hecho',cumple:'Regalo dado'};
 function renderPend(t){const P2=[];subs.forEach(s=>{if(!s.start)return;allEvents(s,addD(t,-60),addD(t,21)).forEach(e=>{if(!DONE_L[e.t])return;if(avF!=='todos'&&e.t!==avF)return;const se=(s.sent||{})[e.key],dn=(s.done||{})[e.key];if(se&&se.at&&!(dn&&dn.at))P2.push({s,e,se})})});
   P2.sort((a,b)=>a.e.d-b.e.d);if(!P2.length)return '';
   return `<div class="avday pend"><span>Avisados · falta confirmar que está hecho</span><small>${P2.length}</small></div>`+P2.map(({s,e,se})=>{const o=s.owner||{};return `<div class="av done-row"><div><span class="ty">${AVT[e.t]}</span> <b>${esc(s.dog)}</b> · ${esc(o.name)} ${esc(o.last||'')} <span class="tel">· ${esc(o.tel||'')}</span><br><small class="tel">Le tocaba el ${fmtD(e.d)} · avisado el ${fmtD(new Date(se.at))}${se.choice&&se.choice!=='aplicada'?' · '+(se.choice==='casa'?'a casa':'recoge en tienda'):''}</small></div><div class="acts"><button class="s ok" type="button" data-done="${esc(s.id)}" data-key="${e.key}">${DONE_L[e.t]} ✓</button></div></div>`}).join('')}
 function renderAv(){
   const t=day0(),lead=Math.max(0,Math.round(P('avisoDias'))),last=addD(t,13);
   if(document.activeElement!==$('avDias'))$('avDias').value=lead;$('avDias').disabled=!editable();
-  $('avFilter').innerHTML=['todos','pago','pienso','revision','desp','seresto','vacuna','bano','cumple'].map(k=>`<button type="button" class="pick" data-avf="${k}" aria-pressed="${avF===k}">${k==='todos'?'Todos':AVT[k]}</button>`).join('');
+  $('avFilter').innerHTML=['todos','pago','pienso','peso','revision','desp','seresto','vacuna','bano','cumple'].map(k=>`<button type="button" class="pick" data-avf="${k}" aria-pressed="${avF===k}">${k==='todos'?'Todos':AVT[k]}</button>`).join('');
   const items=[];
   subs.forEach(s=>{if(!s.start)return;allEvents(s,addD(t,-14),addD(last,lead)).forEach(e=>{const sent=(s.sent||{})[e.key];if(sent&&sent.at)return;if(avF!=='todos'&&e.t!==avF)return;
     let sd=e.t==='pago'?new Date(e.d):addD(e.d,-lead);sd.setHours(t.getHours(),t.getMinutes(),0,0);if(sd>last)return;items.push({s,e,sd,late:sd<t})})});
@@ -1297,7 +1321,7 @@ setInterval(()=>{if(document.body.classList.contains('gest')||!$('lock').hidden)
 function calcFor(o){
   const st=stageOf(o.years||0),a=ACT.find(x=>x.name===o.act||x.id===o.act)||ACT[1],v=o.v;
   const factor=(st.cat==='puppy'?st.f:(st.cat==='senior'?a.senior:a.adult))*(v&&v.st==='light'&&st.cat!=='puppy'?0.75:1);
-  const kcal=70*Math.pow(o.kg||0,0.75)*factor,kk=v?kcalOf(v):3800,base=st.cat==='puppy'?st.f:(st.cat==='senior'?a.senior:a.adult),grams=v?(o.gramsOv||(o.kg>0?gramsOf(v,o.kg,st.cat,base,kcal,kk):0)):0;
+  const kcal=70*Math.pow(o.kg||0,0.75)*factor,kk=v?kcalOf(v):3800,base=st.cat==='puppy'?st.f:(st.cat==='senior'?a.senior:a.adult),grams=v?(o.gramsOv||(o.kg>0?(o.goal>0&&o.goal<o.kg&&st.cat!=='puppy'?dietPlan(v,o.kg,o.goal,st.cat,a).avg:gramsOf(v,o.kg,st.cat,base,kcal,kk)):0)):0;
   const bag=o.bag||(v?v.bags[v.bags.length-1][0]:12),bagPrice=v?priceOf(v,bag):0,days=grams?(o.daysOv||Math.max(1,Math.floor(bag*1000/grams))):0,ships=days?365/days:0;
   const feedFull=ships*bagPrice,feed=feedFull*(1-P('feedDisc')/100),deworm=P('deworm')*P('dewormYear')*(1-P('dewormDisc')/100),seresto=P('seresto')*12/P('serestoMonths'),gifts=ships*P('gift');
   const baths=planOf(o.plan).n(),bp=bathPrice(o.kg||0,o.coat),bathFull=baths*bp,bath=bathFull*(1-P('bathPlanDisc')/100);
@@ -1341,6 +1365,7 @@ function renderEditor(){
   <h3>Cuota y pago</h3><div class="ed3">${F('eCuota','Cuota mensual (€)',s.cuota,'number')}<div class="f"><label class="l" for="ePay">Pago</label><select id="ePay"><option value="pendiente" ${s.pay!=='activo'?'selected':''}>Pendiente</option><option value="activo" ${s.pay==='activo'?'selected':''}>Activo</option></select></div><div class="f"><label class="l">&nbsp;</label><button class="s" id="eRecalc" type="button" style="width:100%">Recalcular cuota</button></div></div><div class="f"><label class="l" for="ePayLink">Enlace de pago de este cliente (Stripe)</label><input id="ePayLink" type="url" placeholder="https://buy.stripe.com/..." value="${esc(s.payLink||'')}"><small style="color:var(--muted)">Si lo dejas vacío se usa el enlace general de Ajustes.</small></div>
   <p class="hint" id="eInfo"></p>
   <h3>Saldo a favor y consumo</h3><div class="ed3">${F('eSaldo','Saldo a favor (€)',(+s.saldo||0).toFixed(2),'number')}<div class="f" style="grid-column:span 2"><span class="l">Envíos pospuestos</span><p class="hint" style="margin:4px 0 0">${(s.post||[]).length?(s.post||[]).slice(-6).map(x=>`${fmtD(new Date(x.at))}: +${x.d} días (+${eur(x.cr||0)})`).join(' · '):'Ninguno todavía'}</p></div></div>
+  ${s.diet?dietEdHTML(s):''}
   <h3>Historial de servicios</h3>${histHTML(s)}
   ${s.stripe&&!s.stripe.done?`<p class="hint" style="color:var(--warn)">Pendiente en Stripe: cuota ${eur(s.stripe.old)} → ${eur(s.stripe.cuota)}${s.stripe.saldo>0?` y descontar ${eur(s.stripe.saldo)} de saldo en el próximo cobro`:''}.</p>`:''}
   <h3>Dueño</h3><div class="ed3">${F('eName','Nombre',o.name)}${F('eLast','Apellidos',o.last)}${F('eTel','Teléfono',o.tel,'tel')}</div>
@@ -1351,9 +1376,21 @@ function renderEditor(){
   fillBags();$('eVar').addEventListener('change',fillBags);
   $('eRecalc').addEventListener('click',()=>{const r=edCalc();$('eCuota').value=r.cuota.toFixed(2);$('eInfo').textContent=`${r.grams} g/día · saco cada ${r.days} días · cuota recalculada ${eur(r.cuota)}`});
   $('eClose').addEventListener('click',()=>{editId=null;E.hidden=true});
+  if(s.diet)$('eWAdd').addEventListener('click',()=>addWeight(s));
   $('eSave').addEventListener('click',saveEditor);
 }
-const edCalc=()=>calcFor({plan:$('ePlan').value,coat:$('eCoat').value,kg:num($('eKg').value)||0,years:parseInt($('eYears').value)||0,act:$('eAct').value,v:varById($('eVar').value),bag:num($('eBag').value),daysOv:(n=>n>=7&&n<=180?n:0)(Math.round(num($('eFreq').value)||0))});
+function dietEdHTML(s){const D=s.diet,W=s.weights||[],now=D.reached?D.gM:(D.gNow||D.gD),last=W.slice(-1)[0];
+  return `<h3>Plan para adelgazar</h3><p style="margin:0 0 8px">Objetivo <b>${kgS(D.goal)}</b> · empezó con ${kgS(D.kg0)}${last?` · último pesaje <b>${kgS(last.kg)}</b> (${fmtD(dt(last.d))})`:''}<br>${D.reached?`<b style="color:var(--brand-d)">¡Objetivo conseguido!</b> Ración de mantenimiento: <b>${D.gM} g/día</b>`:`Ración ahora: <b>${now} g/día</b> · al llegar al objetivo: ${D.gM} g/día`}</p>
+  <p class="hint" style="margin:0 0 8px">${W.length?W.slice(-8).map(w=>`${fmtD(dt(w.d))}: ${kgS(w.kg)}`).join(' · '):'Sin pesajes todavía.'}</p>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="eW" type="number" inputmode="decimal" step="0.1" min="1" max="100" placeholder="Peso de hoy (kg)" style="width:170px"><button class="s" id="eWAdd" type="button">Registrar pesaje</button></div><p class="hint" id="eWInfo"></p>`}
+async function addWeight(s){const kg=num($('eW').value);if(!(kg>0&&kg<=100)){toast('Escribe el peso en kg');return}
+  const D={...s.diet},W=[...(s.weights||[]),{d:iso(day0()),kg}],v=varById(s.varId),st=stageOf(s.years||0),a=ACT.find(x=>x.name===s.act||x.id===s.act)||ACT[0];
+  let txt;if(kg<=D.goal){D.reached=iso(day0());txt=`¡Objetivo conseguido! A partir de ahora, ${D.gM} g al día para mantenerse.`}
+  else if(v){const prev=W.length>1?W[W.length-2]:null;const p=dietPlan(v,kg,D.goal,st.cat==='puppy'?'adult':st.cat,a);let g=p.gD;
+    if(prev){const days=Math.max(1,(dt(W[W.length-1].d)-dt(prev.d))/864e5),rate=(prev.kg-kg)/prev.kg/(days/7);if(days<7){}else if(rate>0.02)g+=Math.round(p.gD*0.1/5)*5;else if(rate<0.003)g=Math.max(Math.round(70*Math.pow(D.goal,.75)/kcalOf(v)*1000/5)*5,g-Math.round(p.gD*0.08/5)*5)}
+    D.gNow=g;txt=`Nueva ración: ${g} g al día${prev?` (${kgS(Math.round((prev.kg-kg)*10)/10)} menos desde el último pesaje)`:''}.`}
+  try{await updSub(s,{weights:W,kg,diet:D});$('eWInfo').textContent=txt;toast('Pesaje guardado');if(typeof renderEditor==='function')renderEditor()}catch(e){toast('No se pudo guardar')}}
+const edCalc=()=>calcFor({plan:$('ePlan').value,coat:$('eCoat').value,kg:num($('eKg').value)||0,years:parseInt($('eYears').value)||0,act:$('eAct').value,v:varById($('eVar').value),bag:num($('eBag').value),goal:(()=>{const s=subs.find(x=>x.id===editId);return s&&s.diet&&!s.diet.reached?s.diet.goal:0})(),daysOv:(n=>n>=7&&n<=180?n:0)(Math.round(num($('eFreq').value)||0))});
 async function saveEditor(){
   const s=subs.find(x=>x.id===editId);if(!s)return;const v=varById($('eVar').value),r=edCalc();
   const up={dog:$('eDog').value.trim()||s.dog,kg:num($('eKg').value)||s.kg,years:parseInt($('eYears').value)||0,act:$('eAct').value,
