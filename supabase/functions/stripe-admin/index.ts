@@ -1,6 +1,6 @@
 // Doogsy Star · aplica en Stripe los cambios que se aprueban en Gestión
 // (nueva cuota + saldo a favor, pausar, reanudar, cancelar o reactivar).
-// Solo funciona con la sesión de gestión iniciada («Enforce JWT verification» ACTIVADO).
+// Solo funciona con la sesión de gestión iniciada (lo comprueba la propia función).
 // Secretos necesarios: STRIPE_SECRET_KEY (clave restringida rk_live_…). Opcional: STRIPE_PRODUCT.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
