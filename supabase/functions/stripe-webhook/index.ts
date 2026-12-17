@@ -3,7 +3,7 @@
 // Secretos necesarios: STRIPE_WEBHOOK_SECRET (whsec_…).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const SECRET = Deno.env.get("STRIPE_WEBHOOK_SECRET") ?? "";
+const SECRET = (Deno.env.get("STRIPE_WEBHOOK_SECRET") ?? "").trim();
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const enc = new TextEncoder();
 
@@ -48,9 +48,9 @@ async function idByEmail(mail: string) {
 }
 
 Deno.serve(async (req) => {
-  if (req.method !== "POST") return new Response("ok");
+  if (req.method !== "POST") return new Response(JSON.stringify({ ok: true, secret: SECRET ? "configurado" : "FALTA STRIPE_WEBHOOK_SECRET" }), { headers: { "Content-Type": "application/json" } });
   const body = await req.text();
-  if (!(await verify(body, req.headers.get("stripe-signature")))) return new Response("firma no válida", { status: 400 });
+  if (!(await verify(body, req.headers.get("stripe-signature")))) { console.error("stripe-webhook: firma no válida", SECRET ? "(hay secreto)" : "(falta secreto)"); return new Response("firma no válida", { status: 400 }); }
   const ev = JSON.parse(body);
   const o = ev.data?.object ?? {};
   const now = new Date().toISOString();

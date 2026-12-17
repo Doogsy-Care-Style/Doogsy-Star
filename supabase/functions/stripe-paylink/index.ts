@@ -5,13 +5,13 @@
 // Permisos que necesita esa clave en Stripe: Products (lectura), Prices (escritura), Payment Links (escritura).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const STRIPE = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
+const STRIPE = (Deno.env.get("STRIPE_SECRET_KEY") ?? "").trim();
 const PRODUCT = Deno.env.get("STRIPE_PRODUCT") ?? "prod_VksyfnlQgzXjeH";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 const out = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
@@ -40,6 +40,14 @@ async function priceFor(cents: number) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method === "GET") {
+    // Diagnóstico: comprueba que la clave de Stripe funciona (no devuelve ningún dato secreto).
+    try {
+      if (!STRIPE) return out({ ok: false, error: "Falta STRIPE_SECRET_KEY" });
+      await stripe("GET", "prices", { limit: 1 });
+      return out({ ok: true, key: STRIPE.slice(0, 8) + "…", product: PRODUCT });
+    } catch (e) { return out({ ok: false, key: STRIPE.slice(0, 8) + "…", len: STRIPE.length, error: (e as Error).message }); }
+  }
   try {
     if (!STRIPE) return out({ error: "Falta la clave de Stripe en los secretos de Supabase" }, 500);
     const { id } = await req.json();
@@ -71,6 +79,7 @@ Deno.serve(async (req) => {
     await db.from("config").upsert({ id: "main", data: d });
     return out({ url: pl.url, cuota: key });
   } catch (e) {
+    console.error("stripe-paylink:", (e as Error).message);
     return out({ error: (e as Error).message }, 500);
   }
 });
