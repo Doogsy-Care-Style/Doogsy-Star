@@ -349,6 +349,7 @@ body.gest header::after{display:none}
     <div class="hh"><img class="hic" data-ic="bowl" data-col="#D9B35F" alt=""><h2>¿Añadimos su pienso?</h2></div>
     <p class="lead">Es opcional. Si lo añades, va incluido en tu cuota Star con un <span id="fdisc">10</span> % de descuento y te lo preparamos antes de que se le acabe, con un regalo en cada envío.</p>
     <div class="grid" id="feedQ" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:8px"><button type="button" class="pick" data-feed="1" aria-pressed="false"><b>Sí, añadir su pienso</b><small>Elige marca, variedad y saco</small></button><button type="button" class="pick" data-feed="0" aria-pressed="false"><b>No, sin pienso</b><small>Solo peluquería y cuidados</small></button></div>
+    <p class="hint" id="pupNote" hidden style="margin:0 0 10px">Los cachorros crecen muy rápido y su ración cambia cada pocas semanas, así que el pienso no se puede incluir en la suscripción hasta que cumpla un año. La peluquería y los cuidados sí.</p>
     <div id="feedBox" hidden>
     <div class="nat"><svg class="flag" viewBox="0 0 30 20" role="img" aria-label="Bandera de España"><rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/></svg><div><b>Fabricación nacional</b><span>Todos nuestros piensos son de fabricación nacional, seleccionados cuidadosamente para la salud de su mascota.</span></div></div>
     <div class="reco" id="reco"></div>
@@ -754,7 +755,7 @@ $('start').value=iso(day0());$('serDate').value=iso(day0());
 const P=k=>{const v=num(cfg.p[k]);return isFinite(v)?v:DEF_P[k]};
 const kcalOf=v=>num(cfg.kcal[v.id])||v.kcal;
 const priceOf=(v,kg)=>{const o=num(cfg.price[v.id+'|'+kg]);if(isFinite(o)&&o>0)return o;const b=v.bags.find(x=>x[0]===kg);return b&&b[1]?b[1]:0};
-const bagsAv=v=>v.bags.filter(([k])=>priceOf(v,k)>0);const varAv=v=>bagsAv(v).length>0;
+const bagsAv=v=>v.bags.filter(([k])=>priceOf(v,k)>0);const varAv=v=>v.st!=='puppy'&&bagsAv(v).length>0;
 const imgUrl=key=>{const x=cfg.img[key];if(x)return x.startsWith('data:')?x:'/_blob/'+x;return ''};
 const varImgSrc=v=>imgUrl(v.id)||(v.img?'img/'+v.id+'.jpg':'');
 const bagSvg=l=>`<svg viewBox="0 0 100 120" aria-hidden="true"><path d="M22 18h56l8 92a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#5C8982"/><path d="M22 18h56l-3 10H25z" fill="#3f6a63"/><rect x="26" y="46" width="48" height="38" rx="6" fill="#fff" opacity=".95"/><text x="50" y="68" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="10" font-weight="700" fill="#3f6a63">${esc(l).slice(0,10)}</text></svg>`;
@@ -899,7 +900,7 @@ $('vars').addEventListener('click',e=>{const b=e.target.closest('[data-var]');if
 $('bags').addEventListener('click',e=>{const b=e.target.closest('[data-bag]');if(!b)return;if(S.bag!==num(b.dataset.bag))S.freq=null;S.bag=num(b.dataset.bag);renderSel()});
 $('b2').addEventListener('click',()=>go(1));
 $('n2').addEventListener('click',()=>{if(S.feed===undefined){toast('Dinos si quieres añadir el pienso');return}if(S.feed&&!S.v){toast('Elige marca y variedad');return}go(4)});
-function renderFeedQ(){$('fdisc').textContent=P('feedDisc');document.querySelectorAll('#feedQ [data-feed]').forEach(b=>b.setAttribute('aria-pressed',S.feed===(b.dataset.feed==='1')));$('feedBox').hidden=!S.feed}
+function renderFeedQ(){const d=dog(),pup=d.hasAge&&d.st.cat==='puppy';if(pup&&S.feed){S.feed=false;S.v=null;S.bag=null}const yb=document.querySelector('#feedQ [data-feed="1"]');yb.disabled=pup;yb.style.opacity=pup?.4:'';$('pupNote').hidden=!pup;$('fdisc').textContent=P('feedDisc');document.querySelectorAll('#feedQ [data-feed]').forEach(b=>b.setAttribute('aria-pressed',S.feed===(b.dataset.feed==='1')));$('feedBox').hidden=!S.feed}
 $('feedQ').addEventListener('click',e=>{const b=e.target.closest('[data-feed]');if(!b)return;S.feed=b.dataset.feed==='1';renderFeedQ();if(S.feed)$('feedBox').scrollIntoView({behavior:'smooth',block:'start'})});
 
 /* ---------- Cuota ---------- */
@@ -1410,7 +1411,7 @@ let editId=null;
 function renderEditor(){
   const s=subs.find(x=>x.id===editId),E=$('editor');if(!s){E.hidden=true;editId=null;return}
   const o=s.owner||{},F=(id,l,v,t='text')=>`<div class="f"><label class="l" for="${id}">${l}</label><input id="${id}" type="${t}" value="${esc(v??'')}"></div>`;
-  const opts=BRANDS.map(b=>`<optgroup label="${esc(b.name)}">${b.vars.map(v=>`<option value="${v.id}" ${v.id===s.varId?'selected':''}>${esc(v.name)}</option>`).join('')}</optgroup>`).join('');
+  const opts=BRANDS.map(b=>`<optgroup label="${esc(b.name)}">${b.vars.filter(v=>v.st!=='puppy'||v.id===s.varId).map(v=>`<option value="${v.id}" ${v.id===s.varId?'selected':''}>${esc(v.name)}</option>`).join('')}</optgroup>`).join('');
   E.hidden=false;
   E.innerHTML=`<h3>Editar cliente</h3><h2 style="margin:0 0 12px">${esc(s.dog)} · ${esc(o.name)} ${esc(o.last)}</h2>
   <h3>Mascota y pienso</h3><div class="ed3">${F('eDog','Nombre',s.dog)}${F('eKg','Peso (kg)',s.kg,'number')}${F('eYears','Edad (años)',s.years,'number')}</div>
@@ -1551,7 +1552,7 @@ function renderCfg(){$('bkLast').textContent=cfg.lastBackup?'Última copia: '+fm
   $('params').innerHTML=Object.keys(DEF_P).map(k=>`<div><label class="l" for="p_${k}">${P_LABEL[k]}</label><input id="p_${k}" data-p="${k}" type="number" step="0.01" min="0" value="${P(k)}" ${dis}></div>`).join('');
   $('cfg').innerHTML=BRANDS.map(b=>`<h3>${esc(b.name)}</h3>
     <div class="cfg"><div class="th">${brandLogo(b)?`<img src="${esc(brandLogo(b))}" alt="">`:'<span class="hint">Logo</span>'}</div><b>Logo de la marca</b><span></span>${ed?`<label class="up">Subir logo<input type="file" accept="image/*" data-up="${b.id}"></label>`:'<span></span>'}</div>
-    ${b.vars.map(v=>`<div class="cfg"><div class="th">${varImg({...v,brandName:b.name})}</div>
+    ${b.vars.filter(v=>v.st!=='puppy').map(v=>`<div class="cfg"><div class="th">${varImg({...v,brandName:b.name})}</div>
       <div><b>${esc(v.name)}</b><br><span class="hint">${ST_LABEL[v.st]}${v.est&&!cfg.kcal[v.id]?' · <span class="soon">kcal a revisar</span>':''}</span></div>
       <div class="pr"><label>kcal/kg <input type="number" min="2500" max="5500" value="${kcalOf(v)}" data-kc="${v.id}" ${dis}></label>
       ${v.bags.map(([k,,c])=>`<label>${kgS(k)} € <input type="number" step="0.01" min="0" value="${priceOf(v,k)||''}" placeholder="—" data-pr="${v.id}|${k}" ${dis}>${!(priceOf(v,k)>0)?'<span class="soon">sin precio · no se ve en el alta</span>':c&&!cfg.price[v.id+'|'+k]?'<span class="soon">a confirmar</span>':''}</label>`).join('')}</div>
