@@ -1076,14 +1076,21 @@ function nextEvents(s,from){
   return out.sort((a,b)=>a[1]-b[1]);
 }
 function payLinkFor(s){const kl=(cfg.links||{})[(+s.cuota||0).toFixed(2)]||'';const b=(/^https:\/\//.test(s.payLink||'')?s.payLink:/^https:\/\//.test(kl)?kl:(cfg.payLink||'')).trim();if(!/^https:\/\//.test(b))return '';try{const u=new URL(b);if(/stripe\.com$/.test(u.hostname)){if(s.owner?.mail)u.searchParams.set('prefilled_email',s.owner.mail);if(s.id)u.searchParams.set('client_reference_id',String(s.id).replace(/[^A-Za-z0-9_-]/g,''))}return u.toString()}catch(e){return ''}}
+function renderPaybox(s){const L=payLinkFor(s),box=$('paybox');
+  if(L){box.innerHTML=`<b>Último paso: activa tu pago</b><span>Añade tu tarjeta en la página segura de pago. La cuota de ${eur(s.cuota)} se cobrará cada mes.</span><a class="p paybtn" href="${esc(L)}" target="_blank" rel="noopener">Añadir mi tarjeta</a><small>Doogsy no ve ni guarda los datos de tu tarjeta.</small>`;return}
+  const fb=()=>{box.innerHTML=`<b>Último paso: activa tu pago</b><span>Te enviaremos ahora por WhatsApp y email un enlace seguro para añadir tu tarjeta. La cuota de ${eur(s.cuota)} se cobrará cada mes.</span>`};
+  if(!sb||!s.id||!/^[0-9a-f-]{36}$/i.test(s.id)){fb();return}
+  box.innerHTML=`<b>Último paso: activa tu pago</b><span>Preparando tu página segura de pago…</span>`;
+  sb.functions.invoke('stripe-paylink',{body:{id:s.id}}).then(({data,error})=>{
+    if(lastSub!==s)return;
+    if(error||!data||!/^https:\/\/[^ ]+$/.test(data.url||'')){console.warn('stripe-paylink',error||data);fb();return}
+    cfg.links={...(cfg.links||{}),[(+s.cuota).toFixed(2)]:data.url};renderPaybox(s)}).catch(e=>{console.warn(e);if(lastSub===s)fb()})}
 function renderWelcome(s){
   lastSub=s;
   $('wTitle').innerHTML=`¡${esc(s.dog)} ya es <span style="color:var(--gold)">Cliente Star!</span>`;
   $('wCuota').textContent=`Cuota: ${eur(s.cuota)} al mes`+(hasFeed(s)?` · pienso cada ${s.days} días`:` · ${s.planName||'Star'}`);
   $('benefits').innerHTML=benefits(s).map(([ic,col,t,d])=>`<div class="ben"><img src="${iconURL(ic,col)}" alt=""><div><b>${esc(t)}</b><span>${esc(d)}</span></div></div>`).join('');
-  const L=payLinkFor(s);
-  $('paybox').innerHTML=L?`<b>Último paso: activa tu pago</b><span>Añade tu tarjeta en la página segura de pago. La cuota de ${eur(s.cuota)} se cobrará cada mes.</span><a class="p paybtn" href="${esc(L)}" target="_blank" rel="noopener">Añadir mi tarjeta</a><small>Si no se abre, te lo enviamos por WhatsApp y email.</small>`
-   :`<b>Último paso: activa tu pago</b><span>Te enviaremos ahora por WhatsApp y email un enlace seguro para añadir tu tarjeta. La cuota de ${eur(s.cuota)} se cobrará cada mes.</span>`;
+  renderPaybox(s);
   $('cal').innerHTML=nextEvents(s).map(([t,d])=>`<li><span>${esc(t)}</span><em>${fmtD(d)}</em></li>`).join('');
 }
 function clientText(s){return `★ ${s.dog} ya es CLIENTE STAR de Doogsy ★
