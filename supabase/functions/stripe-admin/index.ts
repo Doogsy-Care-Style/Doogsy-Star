@@ -4,7 +4,7 @@
 // Secretos necesarios: STRIPE_SECRET_KEY (clave restringida rk_live_…). Opcional: STRIPE_PRODUCT.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const STRIPE = (Deno.env.get("STRIPE_SECRET_KEY") ?? "").trim();
+const STRIPE = (Deno.env.get("STRIPE_SECRET_KEY") ?? Deno.env.get("Stripe_Secret_Key") ?? "").trim();
 const PRODUCT = Deno.env.get("STRIPE_PRODUCT") ?? "prod_VksyfnlQgzXjeH";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const CORS = {

@@ -3,7 +3,7 @@
 // Secretos necesarios: STRIPE_WEBHOOK_SECRET (whsec_…).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const SECRET = (Deno.env.get("STRIPE_WEBHOOK_SECRET") ?? "").trim();
+const SECRET = (Deno.env.get("STRIPE_WEBHOOK_SECRET") ?? Deno.env.get("Stripe_Webhook_Secret") ?? "").trim();
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const enc = new TextEncoder();
 
