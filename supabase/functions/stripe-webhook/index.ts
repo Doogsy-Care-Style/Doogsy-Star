@@ -4,7 +4,15 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const SECRET = (Deno.env.get("STRIPE_WEBHOOK_SECRET") ?? Deno.env.get("Stripe_Webhook_Secret") ?? "").trim();
-const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+function adminKey() {
+  try {
+    const ks = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    const v = ks.default ?? Object.values(ks)[0];
+    if (typeof v === "string" && v) return v;
+  } catch (_) { /* sin claves nuevas */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+const db = createClient(Deno.env.get("SUPABASE_URL")!, adminKey(), { auth: { persistSession: false } });
 const enc = new TextEncoder();
 
 function safeEq(a: string, b: string) {

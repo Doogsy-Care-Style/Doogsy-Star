@@ -6,7 +6,15 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const STRIPE = (Deno.env.get("STRIPE_SECRET_KEY") ?? Deno.env.get("Stripe_Secret_Key") ?? "").trim();
 const PRODUCT = Deno.env.get("STRIPE_PRODUCT") ?? "prod_VksyfnlQgzXjeH";
-const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+function adminKey() {
+  try {
+    const ks = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    const v = ks.default ?? Object.values(ks)[0];
+    if (typeof v === "string" && v) return v;
+  } catch (_) { /* sin claves nuevas */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+const db = createClient(Deno.env.get("SUPABASE_URL")!, adminKey(), { auth: { persistSession: false } });
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",

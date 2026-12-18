@@ -7,7 +7,15 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const STRIPE = (Deno.env.get("STRIPE_SECRET_KEY") ?? Deno.env.get("Stripe_Secret_Key") ?? "").trim();
 const PRODUCT = Deno.env.get("STRIPE_PRODUCT") ?? "prod_VksyfnlQgzXjeH";
-const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+function adminKey() {
+  try {
+    const ks = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    const v = ks.default ?? Object.values(ks)[0];
+    if (typeof v === "string" && v) return v;
+  } catch (_) { /* sin claves nuevas */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+const db = createClient(Deno.env.get("SUPABASE_URL")!, adminKey(), { auth: { persistSession: false } });
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -45,14 +53,17 @@ Deno.serve(async (req) => {
     try {
       if (!STRIPE) return out({ ok: false, error: "Falta STRIPE_SECRET_KEY" });
       await stripe("GET", "prices", { limit: 1 });
-      return out({ ok: true, key: STRIPE.slice(0, 8) + "…", product: PRODUCT });
+      const { data, error, status } = await db.from("subs").select("id").limit(1);
+      const k = adminKey();
+      return out({ ok: true, product: PRODUCT, dbKey: k.slice(0, 10) + "…", dbStatus: status, db: error ? JSON.stringify(error) : `ok (${data?.length ?? 0})`, sources: { secretKeys: !!Deno.env.get("SUPABASE_SECRET_KEYS"), serviceRole: !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") } });
     } catch (e) { return out({ ok: false, key: STRIPE.slice(0, 8) + "…", len: STRIPE.length, error: (e as Error).message }); }
   }
   try {
     if (!STRIPE) return out({ error: "Falta la clave de Stripe en los secretos de Supabase" }, 500);
     const { id } = await req.json();
     if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return out({ error: "Cliente no válido" }, 400);
-    const { data: row } = await db.from("subs").select("data").eq("id", id).maybeSingle();
+    const { data: row, error: e0 } = await db.from("subs").select("data").eq("id", id).maybeSingle();
+    if (e0) throw new Error("Base de datos: " + e0.message);
     if (!row) return out({ error: "Cliente no encontrado" }, 404);
     const cuota = Number(row.data?.cuota);
     if (!(cuota > 0 && cuota < 1000)) return out({ error: "Cuota no válida" }, 400);

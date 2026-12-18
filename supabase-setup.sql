@@ -54,3 +54,8 @@ insert into public.config (id, data) values ('main', '{
   }
 }'::jsonb)
 on conflict (id) do nothing;
+
+-- Las funciones de Stripe (Edge Functions) usan el rol service_role
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table public.subs to service_role;
+grant select, insert, update, delete on table public.config to service_role;
