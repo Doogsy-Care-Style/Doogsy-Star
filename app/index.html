@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FAF4EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Doogsy">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Doogsy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="../supabase.js"></script>
+<script src="../pro/demo.js"></script>
+<style>
+:root{color-scheme:light;--bg:#FAF4EC;--card:#FFFDF9;--ink:#2F2722;--mu:#86776A;--line:#EEE2D3;--sand:#F6EBDD;--field:#FFFBF5;--teal:#3F6A63;--warm:#B9733F;--warmbg:#FBEBDD;--red:#B4472F;--green:#3F7A4A;
+--goldg:linear-gradient(120deg,#2E524C 0%,#5C8982 35%,#9EC2BB 50%,#4A7A72 65%,#2B4C46 100%);--copper:linear-gradient(120deg,#7E4A22,#C98D57 45%,#E7BE8F 55%,#9A6232);--ui:Jost,system-ui,sans-serif;--serif:'Cormorant Garamond',Georgia,serif;
+--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;min-height:100%}
+body{font:400 16px/1.45 var(--ui);color:var(--ink);background:radial-gradient(700px 500px at 100% 0%,rgba(236,204,166,.32),transparent 70%),var(--bg);max-width:560px;margin:0 auto}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--field)}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(185,115,63,.18);border-color:var(--warm)}
+textarea{min-height:70px;resize:vertical}
+label{display:block;font-weight:500;font-size:13.5px;color:var(--mu);margin:12px 0 5px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;line-height:1.1}
+h1{font-size:32px}h2{font-size:25px}h3{font-size:20px}
+.mu{color:var(--mu)}.sm{font-size:13.5px}.c{text-align:center}
+.btn{border-radius:999px;padding:13px 20px;font-weight:500;cursor:pointer;background:var(--card);border:1.5px solid var(--line);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--ink)}
+.btn.p{background:var(--goldg);color:#fff;border-color:transparent;box-shadow:0 12px 22px -14px rgba(46,82,76,.8)}
+.btn.c2{background:var(--copper);color:#fff;border-color:transparent}
+.btn.w{width:100%}.btn.sm{padding:8px 14px;font-size:14px}.btn.d{color:var(--red)}
+.btn:disabled{opacity:.45}
+.logo{width:30px;height:37px;background:var(--goldg);-webkit-mask:url(../pro/logo-mask.png) center/contain no-repeat;mask:url(../pro/logo-mask.png) center/contain no-repeat;flex:none}
+header{position:sticky;top:0;z-index:5;padding:calc(10px + var(--st)) 18px 10px;display:flex;align-items:center;gap:10px;background:rgba(250,244,236,.9);backdrop-filter:blur(10px)}
+header b{font:500 24px var(--serif)}header .sp{flex:1}
+.av{width:38px;height:38px;border-radius:50%;background:var(--warmbg);color:var(--warm);display:grid;place-items:center;font-weight:600;border:0;cursor:pointer}
+main{padding:4px 18px calc(100px + var(--sb))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 36px -30px rgba(120,72,30,.45);padding:18px;margin-bottom:14px}
+.card.star{background:linear-gradient(150deg,#2E524C,#4A7A72 60%,#6E9C94);color:#fff;border:0}
+.card.star .mu{color:rgba(255,255,255,.75)}
+.card.warm{background:var(--warmbg);border-color:#F1D6BC}
+.row{display:flex;align-items:center;gap:12px}.row .sp{flex:1}
+.ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--sand);font-size:20px}
+.pets{display:flex;gap:8px;overflow:auto;margin:2px -18px 12px;padding:2px 18px}
+.pet{flex:none;border:1.5px solid var(--line);border-radius:999px;padding:7px 16px 7px 8px;background:var(--card);display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500}
+.pet i{width:30px;height:30px;border-radius:50%;background:var(--sand);display:grid;place-items:center;font-style:normal}
+.pet.on{border-color:var(--warm);background:var(--warmbg);color:var(--warm)}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:500;background:var(--sand);color:var(--mu);white-space:nowrap}
+.tag.g{background:#E5F0E2;color:#3F6A3A}.tag.r{background:#F6E1DC;color:#9A3A26}.tag.w{background:var(--warmbg);color:var(--warm)}.tag.s{background:var(--goldg);color:#fff}
+.list>div{padding:12px 0;border-bottom:1px solid var(--line)}.list>div:last-child{border-bottom:0}
+.al{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.al:last-child{border-bottom:0}
+.al .ic{width:38px;height:38px;font-size:18px}
+nav.tab{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-around;max-width:560px;margin:0 auto;background:rgba(255,253,249,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + var(--sb))}
+nav.tab a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:500;color:var(--mu);text-decoration:none;cursor:pointer;padding:4px 0}
+nav.tab a.on{color:var(--warm)}
+nav.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;font-size:14.5px;cursor:pointer;background:var(--field)}
+.chip.on{background:var(--warmbg);border-color:var(--warm);color:var(--warm);font-weight:500}
+.opt{border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;background:var(--field);cursor:pointer;display:flex;gap:12px;align-items:center}
+.opt.on{border-color:var(--warm);background:var(--warmbg)}
+.opt b{font-weight:500}.opt .pr{margin-left:auto;font-weight:600;color:var(--teal);white-space:nowrap;text-align:right}
+.days{display:flex;gap:8px;overflow:auto;margin:0 -18px;padding:4px 18px 8px}
+.day{flex:none;width:62px;border:1.5px solid var(--line);border-radius:16px;padding:8px 0;text-align:center;cursor:pointer;background:var(--field)}
+.day small{display:block;color:var(--mu);font-size:12px;text-transform:capitalize}.day b{font-size:21px;font-weight:500}
+.day.on{background:var(--goldg);color:#fff;border-color:transparent}.day.on small{color:rgba(255,255,255,.8)}.day.off{opacity:.35;pointer-events:none}
+.hours{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hours button{border:1.5px solid var(--line);border-radius:12px;padding:10px 0;background:var(--field);cursor:pointer;font-weight:500}
+.hours button.on{background:var(--warm);color:#fff;border-color:var(--warm)}
+.steps{display:flex;gap:6px;margin:6px 0 14px}.steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}.steps i.on{background:var(--warm)}
+.prod{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.prod b{font-weight:500}.prod .pr{font-weight:600;color:var(--teal)}
+.qty{display:flex;align-items:center;gap:10px}.qty button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:18px;cursor:pointer}
+.brands{display:flex;gap:10px;overflow:auto;margin:0 -18px 6px;padding:4px 18px}
+.brand{flex:none;width:86px;height:58px;border-radius:14px;border:1.5px solid var(--line);background:#fff center/80% auto no-repeat;cursor:pointer;display:grid;place-items:center;font-size:12.5px;font-weight:500}
+.brand.on{border-color:var(--warm);box-shadow:0 0 0 3px rgba(185,115,63,.18)}
+.bar{height:9px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:#F1D3B0;border-radius:9px}
+.bar.d{background:var(--sand)}.bar.d i{background:var(--copper)}
+.tl{border-left:2px solid var(--line);margin-left:9px;padding-left:18px}
+.te{position:relative;padding-bottom:14px}.te::before{content:'';position:absolute;left:-25px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--c,#5C8982);border:2px solid var(--bg)}
+.te.done{opacity:.55}.te.done::before{background:#9CB89E}
+.month{font:500 13px var(--ui);color:var(--mu);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 8px}
+.cart{position:fixed;left:0;right:0;bottom:calc(66px + var(--sb));z-index:6;max-width:560px;margin:0 auto;padding:0 14px}
+.cart .btn{width:100%;box-shadow:0 16px 30px -12px rgba(46,82,76,.7)}
+dialog{border:0;border-radius:24px 24px 0 0;padding:0;width:100%;max-width:560px;margin:auto auto 0;max-height:92vh;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(47,39,34,.4)}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 8px}
+.mb{padding:0 20px calc(20px + var(--sb));overflow:auto;max-height:calc(92vh - 60px)}
+.x{background:none;border:0;font-size:28px;cursor:pointer;color:var(--mu);line-height:1}
+.toast{position:fixed;left:50%;bottom:calc(90px + var(--sb));transform:translateX(-50%);background:#3A2E26;color:#fff;padding:11px 18px;border-radius:999px;z-index:99;display:none;max-width:90vw;text-align:center;font-size:14.5px}
+.demo{background:var(--warmbg);border:1px dashed var(--warm);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--warm);margin-bottom:12px}
+#login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px}
+.big{font:600 30px var(--ui)}
+.empty{padding:22px 6px;text-align:center;color:var(--mu)}
+.ok{width:74px;height:74px;border-radius:50%;background:var(--goldg);color:#fff;display:grid;place-items:center;font-size:36px;margin:10px auto}
+</style>
+</head>
+<body>
+<div id="login" style="display:none"></div>
+<div id="app" style="display:none">
+  <header><div class="logo"></div><b>Doogsy</b><span class="sp"></span><button class="av" id="avBtn" aria-label="Mi perfil"></button></header>
+  <main id="main"></main>
+  <div class="cart" id="cartBar" style="display:none"></div>
+  <nav class="tab" id="tabs"></nav>
+</div>
+<dialog id="dlg"><div class="mh"><h2 id="dT"></h2><button class="x" type="button" onclick="dlg.close()" aria-label="Cerrar">×</button></div><div class="mb" id="dB"></div></dialog>
+<div class="toast" id="toast"></div>
+<script>
+/* ===== Ajustes de la tienda (revisar antes de lanzar) ===== */
+const TIENDA={nombre:'Doogsy Care Style',tel:'',whatsapp:'',direccion:'Molina de Segura, Murcia',mapa:'https://www.google.com/maps/search/?api=1&query=Doogsy+Molina+de+Segura',
+  horario:{1:[[9.5,14],[16.5,20]],2:[[9.5,14],[16.5,20]],3:[[9.5,14],[16.5,20]],4:[[9.5,14],[16.5,20]],5:[[9.5,14],[16.5,20]],6:[[10,14]]},
+  antelacionHoras:3,diasReserva:21,cancelarHastaHoras:24,portal:'https://billing.stripe.com/p/login/dRm8wP95j9ou9cicfCfEk00'};
+const DEMO=/[?&]demo\b/.test(location.search)||true; // hasta que se lance, la app funciona en modo prueba
+/* ========================================================= */
+let sb,ME=null,PETS=[],CUR=null,SERV=[],STAFF=[],PROD=[],SUB=null,view='inicio',CART=[];
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round((+n||0)*100)/100,eur=n=>r2(n).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const D0=()=>{const d=new Date();d.setHours(0,0,0,0);return d},addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dLarga=d=>{const s=new Date(d).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});return s[0].toUpperCase()+s.slice(1)};
+const dCorta=d=>new Date(d).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+const diasHasta=d=>Math.round((new Date(typeof d==='string'&&d.length===10?d+'T12:00':d)-new Date(D0().getTime()+12*3600e3))/864e5);
+const cuando=n=>n===0?'hoy':n===1?'mañana':n===-1?'ayer':n>0?`en ${n} días`:`hace ${-n} días`;
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3000)};
+const dlg=$('dlg');const modal=(t,b)=>{$('dT').textContent=t;$('dB').innerHTML=b;if(!dlg.open)dlg.showModal();$('dB').scrollTop=0};
+const wa=(t)=>{let n=String(TIENDA.whatsapp||TIENDA.tel).replace(/\D/g,'');if(n.length===9)n='34'+n;return n?`https://wa.me/${n}?text=${encodeURIComponent(t)}`:''};
+const petIco=p=>p&&p.especie==='gato'?'🐱':'🐶';
+const IC={inicio:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',citas:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',pienso:'<path d="M6 3h12l-1 4H7z"/><path d="M7 7l-1 14h12L17 7"/><path d="M10 12h4"/>',
+  salud:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>',star:'<path d="M12 2l3 6.5 7 .9-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.9z"/>'};
+const TABS=[['inicio','Inicio'],['citas','Citas'],['pienso','Pienso'],['salud','Salud'],['star','Star']];
+const ESTC={pendiente:['Pendiente de confirmar','w'],confirmada:['Confirmada','g'],en_curso:['En curso','g'],terminada:['Hecha',''],no_vino:['No asistida','r'],cancelada:['Cancelada','r']};
+const ESTP={pendiente:['Recibido','w'],preparado:['Listo para recoger','g'],recogido:['Recogido',''],cancelado:['Cancelado','r']};
+
+/* ---------- entrar ---------- */
+async function start(){
+  sb=await makeDemoDb();
+  const id=sessionStorage.getItem('doogsy-cli');
+  if(id){const {data}=await sb.from('clientes').select('*').eq('id',id).maybeSingle();if(data){ME=data;return enter()}}
+  loginView();
+}
+async function loginView(){
+  const {data:cs}=await sb.from('clientes').select('*').order('created_at');const star=(cs||[]).filter(c=>c.star_sub).slice(0,2),no=(cs||[]).filter(c=>!c.star_sub).slice(0,2);
+  $('login').style.display='flex';$('app').style.display='none';
+  $('login').innerHTML=`<div class="logo" style="width:70px;height:86px;margin:0 auto 8px"></div><h1 class="c">Doogsy</h1><p class="mu c" style="margin:6px 0 26px">Tu peluquería, tienda y veterinario,<br>en el bolsillo.</p>
+    <div id="lStep"><label>Tu número de móvil</label><input id="lTel" type="tel" inputmode="tel" placeholder="600 000 000" autocomplete="tel">
+    <button class="btn p w" id="lGo" style="margin-top:14px">Recibir código por SMS</button>
+    <p class="mu sm c" style="margin-top:10px">Usa el teléfono que nos diste en la tienda.</p></div>
+    <div class="demo" style="margin-top:26px"><b>Modo prueba.</b> Entra como uno de los clientes de ejemplo (con cualquier código de 4 cifras):<div class="chips" style="margin-top:8px">${[...star,...no].map(c=>`<button class="chip" data-t="${esc(c.tel)}">${esc(c.nombre)} ${c.star_sub?'★ Star':''}</button>`).join('')}</div></div>`;
+  $('login').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{$('lTel').value=b.dataset.t;$('lGo').click()});
+  $('lGo').onclick=async()=>{const t=$('lTel').value.replace(/\D/g,'').slice(-9);if(t.length!==9){toast('Escribe tu móvil de 9 cifras');return}
+    const c=(cs||[]).find(x=>String(x.tel).replace(/\D/g,'').slice(-9)===t);
+    if(!c){$('lStep').innerHTML=`<div class="card warm"><b>No encontramos ese número.</b><p class="sm" style="margin:6px 0 0">Si eres cliente, pásate por la tienda o escríbenos y lo añadimos a tu ficha. Así verás tus citas, compras y avisos de tu mascota.</p></div><button class="btn w" onclick="loginView()">Probar otro número</button>`;return}
+    $('lStep').innerHTML=`<label>Te hemos enviado un código a ••• ${t.slice(-3)}</label><input id="lCode" inputmode="numeric" maxlength="6" placeholder="Código" autocomplete="one-time-code" style="font-size:24px;letter-spacing:.3em;text-align:center"><button class="btn p w" id="lOk" style="margin-top:14px">Entrar</button>`;
+    $('lCode').focus();$('lOk').onclick=()=>{if($('lCode').value.length<4){toast('Escribe el código');return}ME=c;sessionStorage.setItem('doogsy-cli',c.id);enter()}};
+}
+async function enter(){
+  $('login').style.display='none';$('app').style.display='block';
+  await load();
+  $('avBtn').textContent=(ME.nombre||'?')[0].toUpperCase();$('avBtn').onclick=()=>go('perfil');
+  go(location.hash.slice(1)||'inicio');
+}
+async function load(){
+  const [p,s,st,pr,e]=await Promise.all([sb.from('mascotas').select('*').eq('cliente_id',ME.id),sb.from('servicios').select('*').order('orden'),sb.from('staff').select('id,nombre,rol,agenda,activo,color'),sb.from('productos').select('*').eq('categoria','Pienso'),sb.from('empresa').select('tel,email').eq('id',1).maybeSingle()]);
+  PETS=(p.data||[]).filter(x=>x.activo!==false);SERV=(s.data||[]).filter(x=>x.activo);STAFF=(st.data||[]).filter(x=>x.activo&&x.agenda);PROD=(pr.data||[]).filter(x=>x.activo&&+x.precio>0);
+  if(!TIENDA.tel&&e.data?.tel)TIENDA.tel=e.data.tel;
+  if(!CUR||!PETS.find(x=>x.id===CUR.id))CUR=PETS[0]||null;
+  SUB=null;if(ME.star_sub){const {data}=await sb.from('subs').select('*').eq('id',ME.star_sub).maybeSingle();if(data&&data.data?.status!=='baja'&&data.data?.status!=='cancelada')SUB=data.data}
+}
+function go(v){view=v;if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);
+  $('tabs').innerHTML=TABS.map(([k,l])=>`<a data-v="${k}" class="${view===k?'on':''}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}</a>`).join('');
+  $('tabs').querySelectorAll('a').forEach(a=>a.onclick=()=>go(a.dataset.v));
+  $('cartBar').style.display='none';window.scrollTo(0,0);
+  ({inicio,citas,pienso,salud,star,perfil,reservar}[v]||inicio)();
+}
+const petBar=()=>PETS.length>1?`<div class="pets">${PETS.map(p=>`<div class="pet ${p.id===CUR?.id?'on':''}" data-p="${p.id}"><i>${petIco(p)}</i>${esc(p.nombre)}</div>`).join('')}</div>`:'';
+const bindPets=fn=>$('main').querySelectorAll('[data-p]').forEach(e=>e.onclick=()=>{CUR=PETS.find(p=>p.id===e.dataset.p);fn()});
+
+/* ---------- datos calculados ---------- */
+async function misCitas(){const {data}=await sb.from('citas').select('*').eq('cliente_id',ME.id).order('inicio',{ascending:false});return data||[]}
+async function vetDe(pid){const {data}=await sb.from('vet_registros').select('*').eq('mascota_id',pid).order('fecha',{ascending:false});return data||[]}
+function proximos(R){ // lo que le toca: la última "próxima" de cada cosa
+  const seen=new Set(),out=[];for(const r of R){if(!r.proxima)continue;const k=r.tipo+'|'+norm(r.proxima_que||r.tipo);if(seen.has(k))continue;seen.add(k);
+    const hecho=R.some(x=>x.tipo===r.tipo&&new Date(x.fecha)>new Date(r.fecha));if(!hecho)out.push(r)}
+  return out.sort((a,b)=>a.proxima.localeCompare(b.proxima))}
+async function ultimoPienso(){
+  const {data}=await sb.from('facturas').select('fecha,lineas,total').eq('cliente_id',ME.id).order('fecha',{ascending:false}).limit(200);
+  for(const f of data||[])for(const l of f.lineas){if(l.tipo!=='producto'||l.cantidad<=0)continue;const p=PROD.find(x=>x.id===l.ref_id);if(p)return {fecha:f.fecha,prod:p,cantidad:l.cantidad}}
+  const {data:ped}=await sb.from('pedidos').select('*').eq('cliente_id',ME.id).eq('estado','recogido').order('created_at',{ascending:false}).limit(1);
+  if(ped?.[0]){const l=ped[0].lineas[0];const p=PROD.find(x=>x.id===l.producto_id);if(p)return {fecha:ped[0].recogido_at||ped[0].created_at,prod:p,cantidad:l.cantidad}}
+  return null}
+const kgDe=p=>{const m=String(p.nombre).match(/([\d,.]+)\s*kg\b/i);return m?+m[1].replace(',','.'):0};
+function racion(pet){if(!pet?.peso)return 0;const w=+pet.peso;let kcal=70*Math.pow(w,.75)*(pet.esterilizado?1.4:1.6);if(pet.especie==='gato')kcal=70*Math.pow(w,.75)*1.2;return Math.round(kcal/3.7)} // gramos/día aprox. (pienso ~370 kcal/100 g)
+function duracionSaco(up,pet){if(SUB?.bagDays&&SUB.kg&&Math.abs(kgDe(up.prod)-SUB.kg)<.01)return SUB.bagDays;const g=racion(pet);const kg=kgDe(up.prod)*up.cantidad;return g&&kg?Math.round(kg*1000/g):0}
+function tamano(pet){const w=+pet?.peso||0;return w<=10?'pequeño':w<=25?'mediano':w<=40?'grande':'gigante'}
+function anioPlan(){if(!SUB?.start)return null;const s=new Date(SUB.start+'T00:00'),t=new Date();let a=new Date(t.getFullYear(),s.getMonth(),s.getDate());if(a>t)a=new Date(t.getFullYear()-1,s.getMonth(),s.getDate());return [a,new Date(a.getFullYear()+1,a.getMonth(),a.getDate())]}
+function usoStar(cs){const r=anioPlan();if(!r)return {banos:0,cortes:0};const u=cs.filter(c=>c.star&&!['cancelada','no_vino'].includes(c.estado)&&new Date(c.inicio)>=r[0]&&new Date(c.inicio)<r[1]);
+  return {banos:u.length,cortes:u.filter(c=>(c.servicios||[]).some(s=>/corte/i.test(s.nombre))).length,citas:u}}
+
+/* ---------- inicio ---------- */
+async function inicio(){
+  const p=CUR;const [cs,R,up,{data:peds}]=await Promise.all([misCitas(),p?vetDe(p.id):[],ultimoPienso(),sb.from('pedidos').select('*').eq('cliente_id',ME.id).in('estado',['pendiente','preparado'])]);
+  const now=new Date(),prox=cs.filter(c=>new Date(c.fin||c.inicio)>now&&!['cancelada','no_vino'].includes(c.estado)).sort((a,b)=>a.inicio.localeCompare(b.inicio));
+  const av=[];
+  (peds||[]).filter(x=>x.estado==='preparado').forEach(x=>av.push(['🛍️',`Tu pedido de pienso está listo para recoger`,'Te lo guardamos en la tienda','pienso']));
+  if(prox[0]&&diasHasta(prox[0].inicio)<=1)av.push(['📅',`${petName(prox[0].mascota_id)} tiene cita ${cuando(diasHasta(prox[0].inicio))} a las ${hm(new Date(prox[0].inicio))}`,(prox[0].servicios||[]).map(s=>s.nombre).join(', '),'citas']);
+  for(const pt of PETS){const RR=pt.id===p?.id?R:await vetDe(pt.id);proximos(RR).forEach(r=>{const n=diasHasta(r.proxima);if(n<=21)av.push([r.tipo==='vacuna'?'💉':r.tipo==='desparasitacion'?'🛡️':'🩺',`A ${pt.nombre} le toca ${String(r.proxima_que||'revisión').toLowerCase()}`,n<0?`Desde hace ${-n} días`:`${cuando(n)[0].toUpperCase()+cuando(n).slice(1)} · ${dCorta(r.proxima+'T12:00')}`,'salud',n<0])})}
+  let pienso='';if(up){const dur=duracionSaco(up,p),fin=addD(new Date(up.fecha),dur),n=diasHasta(fin),usado=dur?Math.min(1,Math.max(0,1-n/dur)):0;
+    if(dur&&n<=7)av.push(['🥣',`El saco de ${p?.nombre||'tu mascota'} se acaba ${n<0?'ya':cuando(n)}`,'¿Te guardamos otro?','pienso']);
+    pienso=`<div class="card"><div class="row"><div class="ic">🥣</div><div class="sp"><span class="mu sm">Último saco · ${dCorta(up.fecha)}</span><br><b style="font-weight:500">${esc(up.prod.nombre)}</b></div></div>
+      ${dur?`<div class="bar d"><i style="width:${Math.round((1-usado)*100)}%"></i></div><p class="sm mu" style="margin:6px 0 0">Le quedan unos <b style="color:var(--ink)">${Math.max(0,n)} días</b> (calculado con ${SUB?.bagDays?'tu plan':'su peso, aprox.'})</p>`:''}
+      <button class="btn p w" style="margin-top:12px" id="hRep">Pedir otro igual</button></div>`}
+  const nm=ME.nombre;const hr=new Date().getHours();
+  $('main').innerHTML=`<h1 style="margin:6px 0 12px">${hr<13?'Buenos días':hr<21?'Buenas tardes':'Buenas noches'}, ${esc(nm)}</h1>${petBar()}
+    ${SUB?`<div class="card star" data-go="star"><div class="row"><div><span class="mu sm">Cliente Star</span><h2 style="color:#fff">${esc(SUB.planName||'Star')}</h2></div><span class="sp"></span><span style="font-size:30px">★</span></div><p class="sm" style="margin:8px 0 0;opacity:.9">Ver todo lo que le toca a ${esc(SUB.dog||p?.nombre||'tu mascota')} este año ›</p></div>`:''}
+    ${av.length?`<div class="card"><h3>Avisos</h3>${av.map(a=>`<div class="al" data-go="${a[3]}"><div class="ic" style="${a[4]?'background:#F6E1DC':''}">${a[0]}</div><div><b style="font-weight:500">${esc(a[1])}</b><br><span class="sm ${a[4]?'':'mu'}" style="${a[4]?'color:var(--red)':''}">${esc(a[2])}</span></div></div>`).join('')}</div>`:''}
+    <div class="card"><div class="row"><h3>Próxima cita</h3><span class="sp"></span><button class="btn p sm" data-go="reservar">+ Reservar</button></div>
+      ${prox[0]?citaHTML(prox[0]):'<p class="mu" style="margin:10px 0 0">No tienes citas pendientes.</p>'}</div>
+    ${pienso}
+    ${!SUB?`<div class="card warm" id="hStar"><b>★ ¿Conoces Cliente Star?</b><p class="sm" style="margin:6px 0 0">Baños, pienso a domicilio y vacuna de la rabia en una cuota al mes. Cuidarle mejor, pagando mucho menos. Pregúntanos en la tienda.</p></div>`:''}`;
+  bindPets(inicio);$('main').querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>go(e.dataset.go));
+  if($('hRep'))$('hRep').onclick=()=>{CART=[{p:up.prod,q:1}];pedirDlg()};
+  $('main').querySelectorAll('[data-cita]').forEach(e=>e.onclick=()=>verCita(cs.find(c=>c.id===e.dataset.cita)));
+}
+const petName=id=>PETS.find(p=>p.id===id)?.nombre||'';
+function citaHTML(c){const d=new Date(c.inicio),e=ESTC[c.estado]||[c.estado,''];
+  return `<div class="row" data-cita="${c.id}" style="margin-top:12px;cursor:pointer"><div class="ic" style="flex-direction:column;width:54px;height:58px;gap:0;background:var(--warmbg);color:var(--warm)"><small style="font-size:11px;text-transform:uppercase">${d.toLocaleDateString('es-ES',{month:'short'})}</small><b style="font-size:22px;line-height:1">${d.getDate()}</b></div>
+    <div class="sp"><b style="font-weight:500">${esc(petName(c.mascota_id))} · ${hm(d)}</b><br><span class="sm mu">${esc((c.servicios||[]).map(s=>s.nombre.replace(/ · .*/,'')).join(', '))}</span><br><span class="tag ${e[1]}" style="margin-top:4px">${e[0]}</span>${c.star?' <span class="tag s">★ Incluido</span>':''}</div></div>`}
+
+/* ---------- citas ---------- */
+async function citas(){
+  const cs=await misCitas(),now=new Date();const fut=cs.filter(c=>new Date(c.fin||c.inicio)>now&&!['cancelada','no_vino','terminada'].includes(c.estado)).reverse(),pas=cs.filter(c=>!fut.includes(c));
+  $('main').innerHTML=`<div class="row" style="margin:6px 0 14px"><h1>Citas</h1><span class="sp"></span><button class="btn p" id="cNew">+ Reservar</button></div>
+    <div class="card"><h3>Próximas</h3>${fut.map(citaHTML).join('')||'<p class="mu" style="margin:10px 0 0">No tienes citas pendientes.</p>'}</div>
+    <div class="card"><h3>Anteriores</h3>${pas.slice(0,30).map(c=>`<div class="al" data-cita="${c.id}" style="cursor:pointer"><div class="ic">${/veterin/.test((c.servicios||[])[0]?.categoria||'')?'🩺':'✂️'}</div><div style="flex:1"><b style="font-weight:500">${esc(petName(c.mascota_id))}</b> <span class="mu sm">· ${new Date(c.inicio).toLocaleDateString('es-ES')}</span><br><span class="sm mu">${esc((c.servicios||[]).map(s=>s.nombre).join(', '))}</span></div><span class="tag ${(ESTC[c.estado]||[])[1]||''}">${(ESTC[c.estado]||[c.estado])[0]}</span></div>`).join('')||'<p class="mu" style="margin:10px 0 0">Todavía no hay citas.</p>'}</div>`;
+  $('cNew').onclick=()=>go('reservar');$('main').querySelectorAll('[data-cita]').forEach(e=>e.onclick=()=>verCita(cs.find(c=>c.id===e.dataset.cita)));
+}
+function verCita(c){const d=new Date(c.inicio),e=ESTC[c.estado]||[c.estado,''],st=STAFF.find(s=>s.id===c.staff_id);const h=(d-new Date())/36e5;
+  const puede=['pendiente','confirmada'].includes(c.estado)&&h>TIENDA.cancelarHastaHoras;
+  modal(petName(c.mascota_id),`<p style="margin:0 0 6px"><span class="tag ${e[1]}">${e[0]}</span>${c.star?' <span class="tag s">★ Incluido en tu plan</span>':''}</p>
+    <div class="list"><div><span class="mu sm">Cuándo</span><br>${dLarga(d)} a las ${hm(d)}</div><div><span class="mu sm">Servicios</span><br>${esc((c.servicios||[]).map(s=>s.nombre).join(', '))}</div>${st?`<div><span class="mu sm">Con</span><br>${esc(st.nombre)}</div>`:''}<div><span class="mu sm">Precio</span><br>${c.star?'Incluido':eur(c.precio)+(c.estado==='terminada'?'':' <span class="mu sm">(se paga en la tienda)</span>')}</div>${c.notas?`<div><span class="mu sm">Notas</span><br>${esc(c.notas)}</div>`:''}</div>
+    ${c.estado==='pendiente'?'<p class="sm mu">Te confirmaremos la cita por WhatsApp.</p>':''}
+    ${puede?'<button class="btn d w" id="vcX" style="margin-top:10px">Cancelar cita</button>':['pendiente','confirmada'].includes(c.estado)?`<p class="sm mu">Para cancelar con menos de ${TIENDA.cancelarHastaHoras} h, llámanos o escríbenos.</p>`:''}
+    ${c.estado==='terminada'?'<button class="btn p w" id="vcR" style="margin-top:10px">Repetir esta cita</button>':''}`);
+  if($('vcX'))$('vcX').onclick=async()=>{if(!confirm('¿Cancelar la cita?'))return;await sb.from('citas').update({estado:'cancelada',notas:(c.notas?c.notas+' · ':'')+'Cancelada por el cliente desde la app',updated_at:new Date().toISOString()}).eq('id',c.id);dlg.close();toast('Cita cancelada');go(view)};
+  if($('vcR'))$('vcR').onclick=()=>{dlg.close();RES={pet:c.mascota_id,servs:(c.servicios||[]).map(s=>s.id).filter(id=>SERV.find(x=>x.id===id)),cat:(c.servicios||[])[0]?.categoria||'peluqueria',step:3};go('reservar')};
+}
+
+/* ---------- reservar ---------- */
+let RES=null;
+function reservar(){
+  RES=RES||{pet:CUR?.id,cat:null,servs:[],day:null,time:null,staff:'',notas:'',step:CUR&&PETS.length===1?1:0};
+  const p=PETS.find(x=>x.id===RES.pet);const st=RES.step;
+  let h=`<div class="row" style="margin:6px 0 4px"><button class="btn sm" id="rBack">‹</button><h1 style="margin-left:6px">Reservar</h1></div><div class="steps">${[0,1,2,3,4].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>`;
+  if(st===0)h+=`<h3>¿Para quién?</h3><p></p>${PETS.map(x=>`<div class="opt ${x.id===RES.pet?'on':''}" data-pet="${x.id}"><div class="ic">${petIco(x)}</div><div><b>${esc(x.nombre)}</b><br><span class="sm mu">${esc([x.raza,x.peso?x.peso+' kg':''].filter(Boolean).join(' · '))}</span></div></div>`).join('')}`;
+  if(st===1)h+=`<h3>¿Qué necesita ${esc(p.nombre)}?</h3><p></p>
+    <div class="opt" data-cat="peluqueria"><div class="ic">✂️</div><div><b>Peluquería</b><br><span class="sm mu">Baño, corte, deslanado, uñas…</span></div></div>
+    <div class="opt" data-cat="veterinaria"><div class="ic">🩺</div><div><b>Veterinario</b><br><span class="sm mu">Consulta, vacunas, revisión, desparasitación</span></div></div>`;
+  if(st===2){const tm=tamano(p),inc=SUB&&RES.cat==='peluqueria'?starRest():null;
+    const main=RES.cat==='peluqueria'?SERV.filter(s=>s.categoria==='peluqueria'&&/^Baño/.test(s.nombre)&&s.nombre.includes(tm)):SERV.filter(s=>s.categoria==='veterinaria');
+    const extra=RES.cat==='peluqueria'?SERV.filter(s=>s.categoria==='peluqueria'&&!/^Baño/.test(s.nombre)):[];
+    h+=`<h3>Elige el servicio</h3>${RES.cat==='peluqueria'?`<p class="sm mu">Precios para tamaño ${tm} (${esc(p.peso||'?')} kg). El precio final se confirma en la tienda según el estado del pelo.</p>`:'<p></p>'}
+      ${inc?`<div class="card star" style="padding:12px 14px"><b>★ Te quedan ${inc.banos} baños${SUB.cuts?` y ${inc.cortes} cortes`:''} incluidos este año</b></div>`:''}
+      ${main.map(s=>{const incl=inc&&incluido(s,inc);return `<div class="opt ${RES.servs.includes(s.id)?'on':''}" data-sv="${s.id}" data-one="1"><div><b>${esc(s.nombre.replace(/ · (pequeño|mediano|grande|gigante).*/,''))}</b><br><span class="sm mu">${s.duracion} min aprox.</span></div><div class="pr">${incl?'<span class="tag s">Incluido</span>':eur(s.precio)}</div></div>`}).join('')}
+      ${extra.length?`<label>Añadir</label><div class="chips">${extra.map(s=>`<button class="chip ${RES.servs.includes(s.id)?'on':''}" data-sv="${s.id}">${esc(s.nombre)} · ${eur(s.precio)}</button>`).join('')}</div>`:''}
+      <button class="btn p w" id="rNext" style="margin-top:18px" ${RES.servs.length?'':'disabled'}>Elegir día y hora</button>`}
+  if(st===3){const dur=durRes(),days=[];for(let i=0;i<TIENDA.diasReserva;i++)days.push(addD(D0(),i));if(!RES.day)RES.day=ymd(days.find(d=>huecos(d,dur).length)||days[0]);
+    const pros=STAFF.filter(s=>RES.cat==='veterinaria'?s.rol==='veterinario':s.rol==='peluqueria');
+    h+=`<h3>¿Cuándo?</h3><p class="sm mu">${dur} min · ${esc(RES.servs.map(id=>SERV.find(s=>s.id===id)?.nombre.replace(/ · (pequeño|mediano|grande|gigante).*/,'')).join(' + '))}</p>
+      <div class="days">${days.map(d=>{const n=huecos(d,dur).length;return `<div class="day ${ymd(d)===RES.day?'on':''} ${n?'':'off'}" data-day="${ymd(d)}"><small>${d.toLocaleDateString('es-ES',{weekday:'short'})}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString('es-ES',{month:'short'})}</small></div>`}).join('')}</div>
+      ${pros.length>1?`<label>Con</label><div class="chips"><button class="chip ${!RES.staff?'on':''}" data-st="">Me da igual</button>${pros.map(s=>`<button class="chip ${RES.staff===s.id?'on':''}" data-st="${s.id}">${esc(s.nombre)}</button>`).join('')}</div>`:''}
+      <label>Horas libres · ${dLarga(RES.day+'T12:00')}</label><div class="hours">${huecos(new Date(RES.day+'T00:00'),dur).map(t=>`<button data-tm="${t.h}" class="${RES.time===t.h?'on':''}">${t.h}</button>`).join('')||'<p class="mu">No quedan huecos este día.</p>'}</div>
+      <button class="btn p w" id="rNext" style="margin-top:18px" ${RES.time?'':'disabled'}>Continuar</button>`}
+  if(st===4){const ss=RES.servs.map(id=>SERV.find(s=>s.id===id)),inc=SUB&&RES.cat==='peluqueria'?starRest():null,precio=ss.reduce((a,s)=>a+(inc&&incluido(s,inc)?0:+s.precio),0);const d=new Date(RES.day+'T'+RES.time);
+    h+=`<h3>Revisa tu reserva</h3><div class="card" style="margin-top:12px"><div class="list"><div><span class="mu sm">Mascota</span><br>${esc(p.nombre)}</div><div><span class="mu sm">Cuándo</span><br>${dLarga(d)} a las ${RES.time}</div><div><span class="mu sm">Servicios</span><br>${ss.map(s=>`${esc(s.nombre)} · ${inc&&incluido(s,inc)?'<b>incluido en tu plan</b>':eur(s.precio)}`).join('<br>')}</div>${RES.staff?`<div><span class="mu sm">Con</span><br>${esc(STAFF.find(s=>s.id===RES.staff)?.nombre)}</div>`:''}<div><span class="mu sm">Total aprox.</span><br><b>${eur(precio)}</b> <span class="sm mu">· se paga en la tienda</span></div></div></div>
+      <label>¿Algo que debamos saber? (opcional)</label><textarea id="rN" placeholder="Ej.: tiene nudos en las patas, viene con mi hija…">${esc(RES.notas)}</textarea>
+      <button class="btn p w" id="rOk" style="margin-top:16px">Confirmar reserva</button><p class="sm mu c">Te confirmaremos la cita por WhatsApp.</p>`}
+  $('main').innerHTML=h;
+  $('rBack').onclick=()=>{if(RES.step<=(PETS.length===1?1:0)){RES=null;go('citas')}else{RES.step--;if(RES.step<3)RES.time=null;reservar()}};
+  $('main').querySelectorAll('[data-pet]').forEach(e=>e.onclick=()=>{RES.pet=e.dataset.pet;RES.servs=[];RES.step=1;reservar()});
+  $('main').querySelectorAll('[data-cat]').forEach(e=>e.onclick=()=>{RES.cat=e.dataset.cat;RES.servs=[];RES.step=2;reservar()});
+  $('main').querySelectorAll('[data-sv]').forEach(e=>e.onclick=()=>{const id=e.dataset.sv;if(e.dataset.one){const ones=[...$('main').querySelectorAll('[data-one]')].map(x=>x.dataset.sv);RES.servs=RES.servs.filter(x=>!ones.includes(x));RES.servs.unshift(id)}else RES.servs=RES.servs.includes(id)?RES.servs.filter(x=>x!==id):[...RES.servs,id];reservar()});
+  $('main').querySelectorAll('[data-day]').forEach(e=>e.onclick=()=>{RES.day=e.dataset.day;RES.time=null;reservar()});
+  $('main').querySelectorAll('[data-st]').forEach(e=>e.onclick=()=>{RES.staff=e.dataset.st;RES.time=null;reservar()});
+  $('main').querySelectorAll('[data-tm]').forEach(e=>e.onclick=()=>{RES.time=e.dataset.tm;reservar();$('rNext').scrollIntoView({block:'center',behavior:'smooth'})});
+  if($('rNext'))$('rNext').onclick=()=>{RES.step++;reservar()};
+  if($('rOk'))$('rOk').onclick=confirmarReserva;
+}
+let CIT_ALL=null;
+async function preparaHuecos(){const {data}=await sb.from('citas').select('staff_id,inicio,fin,estado').gte('inicio',D0().toISOString()).lt('inicio',addD(D0(),TIENDA.diasReserva+1).toISOString());CIT_ALL=(data||[]).filter(c=>!['cancelada','no_vino'].includes(c.estado))}
+const durRes=()=>RES.servs.reduce((a,id)=>a+(+SERV.find(s=>s.id===id)?.duracion||0),0)||30;
+function huecos(day,dur){const tr=TIENDA.horario[day.getDay()];if(!tr||!CIT_ALL)return [];
+  const pros=STAFF.filter(s=>(RES.cat==='veterinaria'?s.rol==='veterinario':s.rol==='peluqueria')&&(!RES.staff||s.id===RES.staff));const out=[],lim=new Date(Date.now()+TIENDA.antelacionHoras*36e5);
+  for(const [a,b] of tr)for(let m=a*60;m+dur<=b*60;m+=30){const t=new Date(day);t.setHours(0,m,0,0);if(t<lim)continue;const e=new Date(t.getTime()+dur*6e4);
+    const libre=pros.find(s=>!CIT_ALL.some(c=>c.staff_id===s.id&&new Date(c.inicio)<e&&new Date(c.fin)>t));if(libre)out.push({h:hm(t),staff:libre.id})}
+  return out}
+function starRest(){const u=usoStar(CIT_CACHE||[]);return {banos:Math.max(0,(+SUB.baths||0)-u.banos),cortes:Math.max(0,(+SUB.cuts||0)-u.cortes)}}
+let CIT_CACHE=null;
+function incluido(s,inc){if(!inc||!/^Baño/.test(s.nombre)||inc.banos<=0)return false;if(/corte/i.test(s.nombre))return inc.cortes>0;return true}
+async function confirmarReserva(){
+  RES.notas=$('rN').value.trim();$('rOk').disabled=true;await preparaHuecos();
+  const dur=durRes(),t=new Date(RES.day+'T'+RES.time),slot=huecos(new Date(RES.day+'T00:00'),dur).find(x=>x.h===RES.time);
+  if(!slot){$('rOk').disabled=false;toast('Vaya, esa hora se acaba de ocupar. Elige otra.');RES.step=3;RES.time=null;return reservar()}
+  const inc=SUB&&RES.cat==='peluqueria'?starRest():null,ss=RES.servs.map(id=>SERV.find(s=>s.id===id)),isStar=!!(inc&&ss.some(s=>incluido(s,inc)));
+  const p=PETS.find(x=>x.id===RES.pet);
+  const {error}=await sb.from('citas').insert({cliente_id:ME.id,mascota_id:p.id,staff_id:slot.staff,inicio:t.toISOString(),fin:new Date(t.getTime()+dur*6e4).toISOString(),
+    servicios:ss.map(s=>({id:s.id,nombre:s.nombre,precio:+s.precio,duracion:s.duracion,categoria:s.categoria,iva:+s.iva})),precio:r2(ss.reduce((a,s)=>a+(isStar&&incluido(s,inc)?0:+s.precio),0)),
+    estado:'pendiente',star:isStar,notas:RES.notas,origen:'app'});
+  if(error){$('rOk').disabled=false;toast('No se ha podido reservar: '+error.message);return}
+  $('main').innerHTML=`<div class="c" style="padding-top:40px"><div class="ok">✓</div><h1>¡Reserva enviada!</h1><p>${esc(p.nombre)} · ${dLarga(t)} a las ${RES.time}</p><p class="mu">Te confirmaremos la cita por WhatsApp. La verás en «Citas».</p><button class="btn p" onclick="go('citas')">Ver mis citas</button></div>`;RES=null}
+
+/* ---------- pienso ---------- */
+let PBRAND='',PQ='';
+async function pienso(){
+  const [up,{data:peds}]=await Promise.all([ultimoPienso(),sb.from('pedidos').select('*').eq('cliente_id',ME.id).order('created_at',{ascending:false}).limit(20)]);
+  const brands=[...new Set(PROD.map(p=>p.marca))].sort();
+  const logo=b=>{const k=norm(b).split(' ')[0];return ['gosbi','amity','bravery','primal'].includes(k)?`../img/logo-${k}.jpg`:''};
+  $('main').innerHTML=`<h1 style="margin:6px 0 4px">Pienso</h1><p class="mu" style="margin:0 0 14px">Pídelo y te lo guardamos en la tienda. Lo pagas al recogerlo.</p>
+    ${(peds||[]).filter(x=>['pendiente','preparado'].includes(x.estado)).map(pedHTML).join('')}
+    ${up?`<div class="card"><span class="mu sm">Tu último saco · ${new Date(up.fecha).toLocaleDateString('es-ES')}</span><div class="row" style="margin-top:4px"><b style="font-weight:500;flex:1">${esc(up.prod.nombre)}</b><b class="nw" style="color:var(--teal)">${eur(up.prod.precio)}</b></div><button class="btn p w" id="pRep" style="margin-top:10px">Pedir otro igual</button></div>`:''}
+    <div class="card"><input id="pq" placeholder="Busca marca, sabor o tamaño" value="${esc(PQ)}"><div class="brands" style="margin-top:12px"><div class="brand ${!PBRAND?'on':''}" data-b="">Todas</div>${brands.map(b=>`<div class="brand ${PBRAND===b?'on':''}" data-b="${esc(b)}" style="${logo(b)?`background-image:url(${logo(b)})`:''}">${logo(b)?'':esc(b)}</div>`).join('')}</div><div id="pl"></div></div>
+    ${(peds||[]).some(x=>!['pendiente','preparado'].includes(x.estado))?`<div class="card"><h3>Pedidos anteriores</h3>${peds.filter(x=>!['pendiente','preparado'].includes(x.estado)).map(x=>`<div class="al"><div style="flex:1"><span class="sm mu">${new Date(x.created_at).toLocaleDateString('es-ES')}</span><br>${esc(x.lineas.map(l=>`${l.cantidad} × ${l.nombre}`).join(', '))}</div><span class="tag ${ESTP[x.estado]?.[1]}">${ESTP[x.estado]?.[0]}</span></div>`).join('')}</div>`:''}`;
+  const draw=()=>{const q=norm(PQ);const L=PROD.filter(p=>(!PBRAND||p.marca===PBRAND)&&(!q||q.split(' ').every(w=>norm(p.nombre).includes(w)))).sort((a,b)=>a.nombre.localeCompare(b.nombre)).slice(0,80);
+    $('pl').innerHTML=L.map(p=>{const c=CART.find(x=>x.p.id===p.id);return `<div class="prod"><div><b>${esc(p.nombre.replace(p.marca+' ',''))}</b><br><span class="sm mu">${esc(p.marca)} · ${p.stock>0?'<span style="color:var(--green)">en tienda</span>':'lo pedimos, 2-3 días'}</span></div>
+      <div style="text-align:right"><div class="pr">${eur(p.precio)}</div>${c?`<div class="qty" style="margin-top:4px"><button data-m="${p.id}">−</button><b>${c.q}</b><button data-a="${p.id}">+</button></div>`:`<button class="btn sm" data-a="${p.id}" style="margin-top:4px">Añadir</button>`}</div></div>`}).join('')||'<div class="empty">No encontramos ese pienso. Pregúntanos y te lo conseguimos.</div>';
+    $('pl').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const p=PROD.find(x=>x.id===b.dataset.a),c=CART.find(x=>x.p.id===p.id);if(c)c.q++;else CART.push({p,q:1});draw();bar()});
+    $('pl').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const c=CART.find(x=>x.p.id===b.dataset.m);c.q--;if(!c.q)CART=CART.filter(x=>x!==c);draw();bar()})};
+  const bar=()=>{const n=CART.reduce((a,x)=>a+x.q,0);$('cartBar').style.display=n?'block':'none';$('cartBar').innerHTML=`<button class="btn p" id="cbGo">Pedir ${n} ${n>1?'sacos':'saco'} · ${eur(CART.reduce((a,x)=>a+x.q*x.p.precio,0))}</button>`;if(n)$('cbGo').onclick=pedirDlg};
+  $('pq').oninput=e=>{PQ=e.target.value;draw()};$('main').querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>{PBRAND=e.dataset.b;$('main').querySelectorAll('[data-b]').forEach(x=>x.classList.toggle('on',x===e));draw()});
+  if($('pRep'))$('pRep').onclick=()=>{CART=[{p:up.prod,q:1}];pedirDlg()};
+  $('main').querySelectorAll('[data-cx]').forEach(b=>b.onclick=async()=>{if(!confirm('¿Cancelar este pedido?'))return;await sb.from('pedidos').update({estado:'cancelado'}).eq('id',b.dataset.cx);toast('Pedido cancelado');pienso()});
+  draw();bar();
+}
+function pedHTML(x){return `<div class="card ${x.estado==='preparado'?'star':'warm'}"><div class="row"><b style="flex:1">${x.estado==='preparado'?'🛍️ ¡Listo para recoger!':'Pedido recibido'}</b><span class="sm ${x.estado==='preparado'?'':'mu'}">${new Date(x.created_at).toLocaleDateString('es-ES')}</span></div>
+  <p class="sm" style="margin:6px 0">${esc(x.lineas.map(l=>`${l.cantidad} × ${l.nombre}`).join(', '))} · <b>${eur(x.total)}</b></p><p class="sm" style="margin:0;${x.estado==='preparado'?'':'color:var(--mu)'}">${x.estado==='preparado'?'Te lo guardamos en la tienda. Se paga al recogerlo.':'Te avisamos cuando esté preparado.'}</p>
+  ${x.estado==='pendiente'?`<button class="btn sm d" data-cx="${x.id}" style="margin-top:10px">Cancelar pedido</button>`:''}</div>`}
+function pedirDlg(){const tot=CART.reduce((a,x)=>a+x.q*x.p.precio,0),fuera=CART.some(x=>!(x.p.stock>=x.q));
+  modal('Tu pedido',`${CART.map(x=>`<div class="prod"><div><b>${esc(x.p.nombre)}</b><br><span class="sm mu">${x.q} × ${eur(x.p.precio)}</span></div><b>${eur(x.q*x.p.precio)}</b></div>`).join('')}
+    <div class="row" style="margin:14px 0"><span class="mu">Total</span><span class="sp"></span><span class="big">${eur(tot)}</span></div>
+    ${PETS.length>1?`<label>¿Para quién?</label><select id="pdP">${PETS.map(p=>`<option value="${p.id}" ${p.id===CUR?.id?'selected':''}>${esc(p.nombre)}</option>`).join('')}</select>`:''}
+    <label>Nota (opcional)</label><input id="pdN" placeholder="Ej.: lo recojo el sábado">
+    <div class="card warm" style="margin-top:14px;padding:12px 14px"><span class="sm">Te lo guardamos en la tienda y lo pagas al recogerlo. ${fuera?'Algún saco hay que pedirlo al proveedor: te avisamos cuando llegue (normalmente 2-3 días).':'Te avisamos cuando esté preparado.'}</span></div>
+    <button class="btn p w" id="pdOk" style="margin-top:14px">Enviar pedido</button>`);
+  $('pdOk').onclick=async()=>{$('pdOk').disabled=true;const {error}=await sb.from('pedidos').insert({cliente_id:ME.id,mascota_id:$('pdP')?.value||CUR?.id||null,lineas:CART.map(x=>({producto_id:x.p.id,nombre:x.p.nombre,cantidad:x.q,precio:+x.p.precio})),total:r2(tot),estado:'pendiente',notas:$('pdN').value.trim(),origen:'app'});
+    if(error){$('pdOk').disabled=false;toast(error.message);return}CART=[];dlg.close();toast('¡Pedido enviado!');go('pienso')}}
+
+/* ---------- salud ---------- */
+const VT={consulta:['🩺','Consulta'],vacuna:['💉','Vacuna'],desparasitacion:['🛡️','Desparasitación'],tratamiento:['💊','Tratamiento'],cirugia:['🏥','Cirugía'],analitica:['🧪','Analítica'],nota:['📝','Nota']};
+async function salud(){
+  const p=CUR;if(!p){$('main').innerHTML='<div class="empty">No tienes mascotas registradas.</div>';return}
+  const R=await vetDe(p.id),pr=proximos(R),des=R.find(r=>r.tipo==='desparasitacion'),vac=R.filter(r=>r.tipo==='vacuna'),pesos=R.filter(r=>r.peso).map(r=>[r.fecha,+r.peso]).reverse();
+  const despPr=pr.find(r=>r.tipo==='desparasitacion');
+  $('main').innerHTML=`<h1 style="margin:6px 0 12px">Salud</h1>${petBar()}
+    <div class="card"><div class="row"><div class="ic" style="font-size:26px">${petIco(p)}</div><div class="sp"><h2>${esc(p.nombre)}</h2><span class="sm mu">${esc([p.raza,p.sexo,p.nacimiento?edad(p.nacimiento):'',p.peso?p.peso+' kg':''].filter(Boolean).join(' · '))}</span></div></div>
+      ${p.alergias?`<p class="sm" style="margin:10px 0 0"><b>Alergias:</b> ${esc(p.alergias)}</p>`:''}${p.chip?`<p class="sm mu" style="margin:6px 0 0">Microchip ${esc(p.chip)}</p>`:''}</div>
+    <div class="card"><h3>Lo que le toca</h3>${pr.length?pr.map(r=>{const n=diasHasta(r.proxima);return `<div class="al"><div class="ic" style="${n<0?'background:#F6E1DC':''}">${VT[r.tipo][0]}</div><div style="flex:1"><b style="font-weight:500">${esc(r.proxima_que||VT[r.tipo][1])}</b><br><span class="sm" style="color:${n<0?'var(--red)':'var(--mu)'}">${dLarga(r.proxima+'T12:00')} · ${cuando(n)}</span></div>${/veterin|vacuna|despara|revis/i.test(r.proxima_que+r.tipo)?`<button class="btn sm" data-rv="${esc(r.proxima_que||'')}">Pedir cita</button>`:''}</div>`}).join(''):'<p class="mu" style="margin:8px 0 0">No tiene nada pendiente registrado.</p>'}</div>
+    <div class="card"><div class="row"><div class="ic">🛡️</div><div class="sp"><span class="mu sm">Desparasitación</span><br><b style="font-weight:500">${des?`Última: ${new Date(des.fecha).toLocaleDateString('es-ES')}${des.producto?' · '+esc(des.producto):''}`:'No tenemos ninguna registrada'}</b><br><span class="sm mu">${despPr?`Próxima: ${dLarga(despPr.proxima+'T12:00')}`:'Pregunta a nuestro veterinario cada cuánto le conviene.'}</span></div></div></div>
+    <div class="card"><h3>Vacunas</h3>${vac.length?vac.map(r=>`<div class="al"><div class="ic">💉</div><div><b style="font-weight:500">${esc(r.producto||'Vacuna')}</b><br><span class="sm mu">${new Date(r.fecha).toLocaleDateString('es-ES')}${r.proxima?' · próxima '+dCorta(r.proxima+'T12:00'):''}</span></div></div>`).join(''):'<p class="mu" style="margin:8px 0 0">No hay vacunas registradas en Doogsy.</p>'}</div>
+    ${pesos.length>1?`<div class="card"><h3>Peso</h3><p style="margin:8px 0 0">${pesos.slice(-6).map(x=>`<b>${x[1]} kg</b> <span class="sm mu">${dCorta(x[0])}</span>`).join(' → ')}</p></div>`:''}
+    <div class="card"><h3>Visitas al veterinario</h3>${R.filter(r=>!['vacuna'].includes(r.tipo)).map(r=>`<div class="al"><div class="ic">${VT[r.tipo][0]}</div><div><b style="font-weight:500">${VT[r.tipo][1]}${r.motivo?' · '+esc(r.motivo):''}</b><br><span class="sm mu">${new Date(r.fecha).toLocaleDateString('es-ES')}${r.diagnostico?' · '+esc(r.diagnostico):''}</span>${r.tratamiento?`<br><span class="sm">${esc(r.tratamiento)}</span>`:''}</div></div>`).join('')||'<p class="mu" style="margin:8px 0 0">Sin visitas todavía.</p>'}</div>`;
+  bindPets(salud);$('main').querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const q=norm(b.dataset.rv);const s=SERV.find(x=>x.categoria==='veterinaria'&&(q.includes('rabia')?/rabia/i.test(x.nombre):q.includes('desparas')?/desparas/i.test(x.nombre):q.includes('vacuna')?/polivalente/i.test(x.nombre):/revisi/i.test(x.nombre)));
+    RES={pet:p.id,cat:'veterinaria',servs:s?[s.id]:[],step:s?3:2,staff:'',notas:b.dataset.rv};go('reservar')});
+}
+function edad(n){const d=new Date(n),t=new Date();let m=(t.getFullYear()-d.getFullYear())*12+t.getMonth()-d.getMonth();if(t.getDate()<d.getDate())m--;return m<12?m+' meses':Math.floor(m/12)+(m<24?' año':' años')}
+
+/* ---------- star ---------- */
+async function star(){
+  if(!SUB){$('main').innerHTML=`<h1 style="margin:6px 0 12px">Cliente Star</h1><div class="card star"><span style="font-size:34px">★</span><h2 style="color:#fff;margin-top:6px">Cuidarle mejor,<br>pagando mucho menos.</h2><p style="opacity:.9">Con una cuota al mes tienes todo lo que necesita tu mascota:</p>
+    <div class="list" style="color:#fff">${['Baños durante todo el año','Su pienso, a tiempo antes de que se acabe','Vacuna de la rabia incluida','Autolavados de regalo','Te avisamos de todo lo que le toca'].map(t=>`<div style="border-color:rgba(255,255,255,.2)">✓ ${t}</div>`).join('')}</div></div>
+    <div class="card warm"><b>¿Te interesa?</b><p class="sm" style="margin:6px 0 10px">Pregúntanos en la tienda: te calculamos la cuota para tu mascota en un momento.</p>${wa('¡Hola! Me interesa Cliente Star para mi mascota.')?`<a class="btn p w" href="${wa('¡Hola! Me interesa Cliente Star para mi mascota.')}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>`:''}</div>`;return}
+  const cs=await misCitas();CIT_CACHE=cs;const u=usoStar(cs),r=anioPlan(),pet=PETS.find(p=>norm(p.nombre)===norm(SUB.dog))||CUR;
+  const R=pet?await vetDe(pet.id):[],up=await ultimoPienso();
+  // programación del año del plan
+  const ev=[],ini=r?r[0]:D0(),fin=r?r[1]:addD(D0(),365),span=fin-ini;
+  const nb=+SUB.baths||0,hechos=(u.citas||[]).filter(c=>new Date(c.inicio)<new Date()||c.estado==='terminada'),reservados=(u.citas||[]).filter(c=>!hechos.includes(c));
+  hechos.forEach(c=>ev.push({d:new Date(c.inicio),ico:'🛁',t:(c.servicios||[]).some(s=>/corte/i.test(s.nombre))?'Baño y corte':'Baño',s:'Hecho',done:true,c:'#5C8982'}));
+  reservados.forEach(c=>ev.push({d:new Date(c.inicio),ico:'🛁',t:(c.servicios||[]).some(s=>/corte/i.test(s.nombre))?'Baño y corte':'Baño',s:`Reservado · ${hm(new Date(c.inicio))}`,c:'#5C8982'}));
+  const quedan=Math.max(0,nb-u.banos);let cortesQ=Math.max(0,(+SUB.cuts||0)-u.cortes);
+  const desde=new Date(Math.max(addD(D0(),7),...reservados.map(c=>+addD(new Date(c.inicio),14))));
+  const PASO=Math.max(1,Math.floor(quedan/Math.max(1,cortesQ)));
+  for(let i=0;i<quedan;i++){const d=new Date(desde.getTime()+(fin-desde)*(i+.5)/quedan);const corte=cortesQ>0&&i%PASO===0;if(corte)cortesQ--;
+    ev.push({d,ico:'🛁',t:corte?'Baño y corte':'Baño',s:'Fecha recomendada',res:1,c:'#5C8982'})}
+  const vr=proximos(R).find(x=>/rabia/i.test(x.proxima_que))||null;const lastVac=R.find(x=>x.tipo==='vacuna'&&/rabi/i.test(x.producto+x.proxima_que));
+  ev.push({d:vr?new Date(vr.proxima+'T12:00'):lastVac?addD(new Date(lastVac.fecha),365):addD(ini,30),ico:'💉',t:'Vacuna de la rabia',s:'Incluida en tu plan',c:'#B9733F',vac:1});
+  proximos(R).filter(x=>x.tipo==='desparasitacion').forEach(x=>ev.push({d:new Date(x.proxima+'T12:00'),ico:'🛡️',t:'Desparasitación',s:x.producto||'',c:'#7C6BB0'}));
+  const bd=+SUB.bagDays||0;if(bd){let d=up?addD(new Date(up.fecha),bd):addD(D0(),7);while(d<fin){if(d>=addD(D0(),-1))ev.push({d,ico:'🥣',t:'Nuevo saco de pienso',s:`${SUB.brand||''} ${SUB.variety||''} ${SUB.kg?SUB.kg+' kg':''}`,c:'#8A6A44',pi:1});d=addD(d,bd)}}
+  ev.sort((a,b)=>a.d-b.d);const fut=ev.filter(e=>e.d>=addD(D0(),-60));
+  let mes='';const tl=fut.map(e=>{const m=e.d.toLocaleDateString('es-ES',{month:'long',year:'numeric'});const h=m!==mes?`<div class="month">${m}</div>`:'';mes=m;
+    return h+`<div class="te ${e.done?'done':''}" style="--c:${e.c}"><div class="row"><span style="font-size:20px">${e.ico}</span><div class="sp"><b style="font-weight:500">${e.t}</b> <span class="sm mu">· ${dCorta(e.d)}</span><br><span class="sm mu">${esc(e.s)}</span></div>${e.res&&e.d>new Date()?`<button class="btn sm" data-rb="1">Reservar</button>`:''}${e.vac&&e.d>new Date()?`<button class="btn sm" data-rv="1">Pedir cita</button>`:''}</div></div>`}).join('');
+  $('main').innerHTML=`<h1 style="margin:6px 0 12px">Mi plan Star</h1>
+    <div class="card star"><div class="row"><div><span class="mu sm">${esc(SUB.dog||pet?.nombre||'')}</span><h2 style="color:#fff">${esc(SUB.planName||'Star')}</h2></div><span class="sp"></span><div style="text-align:right"><b style="font-size:24px">${eur(SUB.cuota)}</b><br><span class="sm mu">al mes</span></div></div>
+      <div style="margin-top:14px"><div class="row sm"><span>Baños este año</span><span class="sp"></span><b>${u.banos} de ${nb}</b></div><div class="bar"><i style="width:${nb?u.banos/nb*100:0}%"></i></div></div>
+      ${+SUB.cuts?`<div style="margin-top:10px"><div class="row sm"><span>Cortes incluidos</span><span class="sp"></span><b>${u.cortes} de ${SUB.cuts}</b></div><div class="bar"><i style="width:${u.cortes/SUB.cuts*100}%"></i></div></div>`:''}
+      <p class="sm mu" style="margin:12px 0 0">Año del plan: ${r?r[0].toLocaleDateString('es-ES'):''} – ${r?addD(r[1],-1).toLocaleDateString('es-ES'):''}</p></div>
+    <div class="card"><h3>Incluido en tu plan</h3><div class="list" style="margin-top:6px">
+      <div>🛁 ${nb} baños al año${+SUB.cuts?`, ${SUB.cuts} con corte`:''}</div>${SUB.brand?`<div>🥣 Pienso ${esc(SUB.brand)} ${esc(SUB.variety||'')} ${SUB.kg?SUB.kg+' kg':''}${bd?` · un saco cada ${bd} días aprox.`:''}</div>`:''}
+      ${SUB.vacInc?'<div>💉 Vacuna de la rabia anual</div>':''}${+SUB.autowash?`<div>🚿 ${SUB.autowash} autolavados de regalo</div>`:''}<div>🔔 Avisos de todo lo que le toca</div></div></div>
+    <div class="card"><h3>Lo que le toca</h3><p class="sm mu" style="margin:4px 0 6px">Fechas recomendadas. Reserva cuando mejor te venga.</p><div class="tl">${tl}</div></div>
+    <div class="card"><h3>Pago y facturas</h3><p class="sm mu" style="margin:6px 0 10px">Cambia tu tarjeta o descarga tus facturas de la cuota.</p><a class="btn w" href="${TIENDA.portal}" target="_blank" rel="noopener">Gestionar mi pago</a>
+      <p class="sm mu" style="margin:10px 0 0">¿Quieres cambiar de plan o de pienso? Díselo a nuestro equipo en la tienda.</p></div>`;
+  $('main').querySelectorAll('[data-rb]').forEach(b=>b.onclick=()=>{RES={pet:pet?.id,cat:'peluqueria',servs:[],step:2,staff:'',notas:''};go('reservar')});
+  $('main').querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const s=SERV.find(x=>/rabia/i.test(x.nombre));RES={pet:pet?.id,cat:'veterinaria',servs:s?[s.id]:[],step:s?3:2,staff:'',notas:'Vacuna de la rabia (plan Star)'};go('reservar')});
+}
+
+/* ---------- perfil ---------- */
+function perfil(){
+  $('main').innerHTML=`<h1 style="margin:6px 0 12px">Mi perfil</h1>
+    <div class="card"><label style="margin-top:0">Nombre</label><input id="mN" value="${esc(ME.nombre)} ${esc(ME.apellidos||'')}" disabled><label>Móvil</label><input id="mT" value="${esc(ME.tel)}" disabled><label>Email</label><input id="mE" type="email" value="${esc(ME.email||'')}">
+      <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="mW" style="width:auto" ${ME.whatsapp!==false?'checked':''}>Quiero recibir avisos por WhatsApp</label>
+      <button class="btn p w" id="mOk" style="margin-top:12px">Guardar</button><p class="sm mu">Para cambiar tu nombre o móvil, díselo a nuestro equipo.</p></div>
+    <div class="card"><div class="row"><h3>Mis mascotas</h3><span class="sp"></span><button class="btn sm" id="mAdd">+ Añadir</button></div>${PETS.map(p=>`<div class="al"><div class="ic">${petIco(p)}</div><div><b style="font-weight:500">${esc(p.nombre)}</b><br><span class="sm mu">${esc([p.raza,p.peso?p.peso+' kg':'',p.nacimiento?edad(p.nacimiento):''].filter(Boolean).join(' · '))}</span></div></div>`).join('')}</div>
+    <div class="card"><h3>Doogsy</h3><div class="list" style="margin-top:6px"><div>📍 ${esc(TIENDA.direccion)} · <a href="${TIENDA.mapa}" target="_blank" rel="noopener" style="color:var(--warm)">Cómo llegar</a></div>
+      <div>🕘 ${horarioTxt()}</div>${TIENDA.tel?`<div>📞 <a href="tel:${esc(TIENDA.tel)}" style="color:var(--warm)">${esc(TIENDA.tel)}</a></div>`:''}${wa('¡Hola!')?`<div>💬 <a href="${wa('¡Hola!')}" target="_blank" rel="noopener" style="color:var(--warm)">Escríbenos por WhatsApp</a></div>`:''}</div></div>
+    <p class="c"><a href="../privacidad.html" style="color:var(--mu)" class="sm">Privacidad</a> · <a href="../condiciones.html" style="color:var(--mu)" class="sm">Condiciones</a></p>
+    <button class="btn w" id="mOut">Cerrar sesión</button>`;
+  $('mOk').onclick=async()=>{const o={email:$('mE').value.trim(),whatsapp:$('mW').checked};await sb.from('clientes').update(o).eq('id',ME.id);Object.assign(ME,o);toast('Guardado')};
+  $('mOut').onclick=()=>{sessionStorage.removeItem('doogsy-cli');ME=null;loginView()};
+  $('mAdd').onclick=()=>{modal('Nueva mascota',`<label style="margin-top:0">Nombre</label><input id="aN"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>Especie</label><select id="aS"><option value="perro">Perro</option><option value="gato">Gato</option><option value="otro">Otro</option></select></div><div><label>Peso (kg)</label><input id="aW" type="number" step="0.1" inputmode="decimal"></div></div><label>Raza</label><input id="aR"><label>Fecha de nacimiento</label><input id="aB" type="date"><button class="btn p w" id="aOk" style="margin-top:16px">Añadir</button>`);
+    $('aOk').onclick=async()=>{if(!$('aN').value.trim()){toast('Pon su nombre');return}const {data}=await sb.from('mascotas').insert({cliente_id:ME.id,nombre:$('aN').value.trim(),especie:$('aS').value,peso:+$('aW').value||null,raza:$('aR').value.trim(),nacimiento:$('aB').value||null,activo:true,origen:'app'}).select().single();
+      dlg.close();await load();CUR=PETS.find(p=>p.id===data.id)||CUR;toast('Mascota añadida');perfil()}};
+}
+function horarioTxt(){const H=TIENDA.horario,f=x=>`${Math.floor(x)}:${pad(Math.round(x%1*60))}`,t=r=>r.map(([a,b])=>`${f(a)}–${f(b)}`).join(' y ');const lv=H[1]?t(H[1]):'';return `Lunes a viernes ${lv}${H[6]?` · Sábados ${t(H[6])}`:''}`}
+
+window.addEventListener('hashchange',()=>{if(ME){const v=location.hash.slice(1);if(v&&v!==view)go(v)}});
+(async()=>{await start();await preparaHuecos();CIT_CACHE=ME?await misCitas():null})();
+const _go=go;go=function(v){if(v==='reservar'){Promise.all([preparaHuecos(),misCitas().then(c=>CIT_CACHE=c)]).then(()=>_go(v))}else _go(v)};
+</script>
+</body>
+</html>

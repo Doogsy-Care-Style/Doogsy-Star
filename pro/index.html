@@ -238,7 +238,7 @@ async function agenda(){
 function defStart(){const t=new Date(day),n=new Date();if(ymd(t)===ymd(n)){t.setHours(n.getHours(),Math.ceil(n.getMinutes()/15)*15,0,0)}else t.setHours(10,0,0,0);return t}
 function citaBox(c,s){const a=new Date(c.inicio),b=new Date(c.fin),top=((a.getHours()-H0)*60+a.getMinutes())/SLOT*HS,hh=Math.max(HS*1.6,(b-a)/60000/SLOT*HS-2);
   const p=petOf(c.mascota_id),cl=cliOf(c.cliente_id),sv=(c.servicios||[]).map(x=>x.nombre).join(', ');
-  return `<div class="ci ${c.estado}" data-id="${c.id}" style="--c:${esc((stOf(c.staff_id)||s).color||'#5C8982')};top:${top}px;height:${hh}px">${c.factura_id?'<span class="paid">✓ cobrada</span>':''}<b>${hm(a)} ${esc(p?p.nombre:'')}</b>${c.star||cl?.star_sub?' ★':''} <span class="mu">${esc(cl?cl.nombre:'')}</span><br>${esc(sv)}<div class="st">${estL(c.estado)}</div></div>`}
+  return `<div class="ci ${c.estado}" data-id="${c.id}" style="--c:${esc((stOf(c.staff_id)||s).color||'#5C8982')};top:${top}px;height:${hh}px">${c.factura_id?'<span class="paid">✓ cobrada</span>':''}<b>${hm(a)} ${esc(p?p.nombre:'')}</b>${c.star||cl?.star_sub?' ★':''}${c.origen==='app'?' <span class="tag warm" style="padding:0 6px;font-size:10.5px">App</span>':''} <span class="mu">${esc(cl?cl.nombre:'')}</span><br>${esc(sv)}<div class="st">${estL(c.estado)}</div></div>`}
 
 function citaForm(c,pre={}){
   const isNew=!c;c=c||{estado:'pendiente',servicios:[],...pre};
@@ -318,12 +318,13 @@ async function caja(arg){
   const t0=new Date();t0.setHours(0,0,0,0);
   const {data:pc}=await sb.from('citas').select('*').gte('inicio',t0.toISOString()).lt('inicio',new Date(t0.getTime()+864e5).toISOString()).order('inicio');
   const pend=(pc||[]).filter(c=>!c.factura_id&&!['cancelada','no_vino'].includes(c.estado));
+  const {data:pdx}=await sb.from('pedidos').select('*').in('estado',['pendiente','preparado']).order('created_at');const PED=pdx||[];
   $('main').innerHTML=`<div class="top"><h1>Caja</h1><span class="sp"></span><button class="btn" onclick="go('caja/tickets')">Tickets y facturas</button><button class="btn" id="cierre">Cierre de caja</button></div>
     ${!EMP.nif||!EMP.razon?`<div class="warnbox">Para poder cobrar falta poner la razón social y el NIF de la empresa en ${isAdmin()?'<a href="#ajustes">Ajustes</a>':'Ajustes (pídeselo a administración)'}.</div>`:''}
     <div class="pos"><div>
       <div class="card" style="padding:14px">
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="scan" placeholder="Escanea el código de barras o busca producto o servicio" autocomplete="off" style="flex:1;min-width:220px">
-        <div class="tabs" id="ptabs">${[['citas',`Citas de hoy (${pend.length})`],['productos','Productos'],['peluqueria','Peluquería'],['veterinaria','Veterinaria']].map(([k,l])=>`<button type="button" data-t="${k}" class="${POS_TAB===k?'on':''}">${l}</button>`).join('')}</div></div>
+        <div class="tabs" id="ptabs">${[['citas',`Citas de hoy (${pend.length})`],['pedidos',`Pedidos app (${PED.length})`],['productos','Productos'],['peluqueria','Peluquería'],['veterinaria','Veterinaria']].map(([k,l])=>`<button type="button" data-t="${k}" class="${POS_TAB===k?'on':''}">${l}</button>`).join('')}</div></div>
         <div id="cat" style="margin-top:12px"></div>
       </div></div>
       <div class="card tk" id="ticket"></div></div>`;
@@ -335,12 +336,18 @@ async function caja(arg){
   const drawCat=()=>{const q=norm($('scan').value);let h='';
     if(q){const ps=PROD.filter(p=>p.activo&&norm(`${p.nombre} ${p.marca} ${p.ean} ${p.categoria}`).includes(q)).slice(0,60),ss=SERV.filter(s=>s.activo&&norm(s.nombre).includes(q));h=(ss.length||ps.length)?`<div class="items">${ss.map(itS).join('')}${ps.map(itP).join('')}</div>`:'<div class="empty">Nada coincide.</div>'}
     else if(POS_TAB==='citas')h=pend.length?`<table>${pend.map(c=>{const p=petOf(c.mascota_id),cl=cliOf(c.cliente_id);return `<tr class="ck" data-cita="${c.id}"><td class="nw">${hm(new Date(c.inicio))}</td><td><b>${esc(p?.nombre||'')}</b> · ${esc(cliName(cl))}${cl?.star_sub?' <span class="tag star">★</span>':''}<br><span class="mu sm">${esc((c.servicios||[]).map(s=>s.nombre).join(', '))} · ${esc(stOf(c.staff_id)?.nombre||'')}</span></td><td class="r nw">${c.star?'Star':eur(c.precio)}</td><td><span class="tag est-${c.estado}">${estL(c.estado)}</span></td></tr>`}).join('')}</table>`:'<div class="empty">No quedan citas de hoy por cobrar.</div>';
+    else if(POS_TAB==='pedidos')h=PED.length?`<table>${PED.map(x=>{const cl=cliOf(x.cliente_id);const falta=x.lineas.some(l=>{const p=PROD.find(y=>y.id===l.producto_id);return p&&p.controla_stock&&p.stock<l.cantidad});return `<tr><td class="nw sm">${fdt(x.created_at)}</td><td><b>${esc(cliName(cl))}</b> <span class="mu sm">${esc(cl?.tel||'')}</span><br><span class="sm">${esc(x.lineas.map(l=>l.cantidad+' × '+l.nombre).join(', '))}</span>${x.notas?`<br><span class="mu sm">${esc(x.notas)}</span>`:''}${falta?'<br><span class="tag red">Hay que pedirlo al proveedor</span>':''}</td><td class="r nw">${eur(x.total)}<br><span class="tag ${x.estado==='preparado'?'green':'warm'}">${x.estado==='preparado'?'Preparado':'Nuevo'}</span></td><td class="nw">${x.estado==='pendiente'?`<button class="btn sm" data-prep="${x.id}">Preparado</button>`:''} <button class="btn sm p" data-cob="${x.id}">Cobrar</button> <button class="btn sm d" data-pcx="${x.id}" title="Cancelar">×</button></td></tr>`}).join('')}</table>`:'<div class="empty">No hay pedidos de pienso de la app.</div>';
     else if(POS_TAB==='productos'){const cats=[...new Set(PROD.filter(p=>p.activo).map(p=>p.categoria||'Tienda'))].sort();
       h=`<div style="max-height:calc(100vh - 330px);overflow:auto">${cats.map(c=>`<h3 style="margin:10px 0 6px">${esc(c)}</h3><div class="items" style="max-height:none">${PROD.filter(p=>p.activo&&(p.categoria||'Tienda')===c).map(itP).join('')}</div>`).join('')||'<div class="empty">No hay productos. Añádelos en Productos.</div>'}</div>`}
     else h=`<div class="items">${SERV.filter(s=>s.activo&&s.categoria===POS_TAB).map(itS).join('')}</div>`;
     $('cat').innerHTML=h;
     $('cat').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>addProd(PROD.find(p=>p.id===b.dataset.p)));
     $('cat').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>addServ(servOf(b.dataset.s)));
+    $('cat').querySelectorAll('[data-prep]').forEach(b=>b.onclick=async()=>{const x=PED.find(y=>y.id===b.dataset.prep),cl=cliOf(x.cliente_id);await sb.from('pedidos').update({estado:'preparado',preparado_at:new Date().toISOString()}).eq('id',x.id);
+      if(cl?.tel&&confirm('Pedido marcado como preparado. ¿Avisar al cliente por WhatsApp?'))window.open(waLink(cl.tel,`¡Hola ${cl.nombre}! Tu pedido de pienso (${x.lineas.map(l=>l.nombre).join(', ')}) ya está preparado en Doogsy. ¡Te esperamos!`),'_blank');caja()});
+    $('cat').querySelectorAll('[data-pcx]').forEach(b=>b.onclick=async()=>{if(!confirm('¿Cancelar este pedido? El cliente lo verá como cancelado.'))return;await sb.from('pedidos').update({estado:'cancelado'}).eq('id',b.dataset.pcx);caja()});
+    $('cat').querySelectorAll('[data-cob]').forEach(b=>b.onclick=()=>{const x=PED.find(y=>y.id===b.dataset.cob),cl=cliOf(x.cliente_id);if(CART.lineas.length&&!confirm('Ya hay un ticket a medias. ¿Sustituirlo por este pedido?'))return;
+      CART={...emptyCart(),pedido_id:x.id,cliente_id:x.cliente_id,nombre:cliName(cl),nif:cl?.dni||'',lineas:x.lineas.map(l=>{const p=PROD.find(y=>y.id===l.producto_id);return {tipo:'producto',ref_id:l.producto_id,nombre:l.nombre,cantidad:l.cantidad,precio:p?+p.precio:+l.precio,iva:p?+p.iva:10,dto:0}})};drawTicket()});
     $('cat').querySelectorAll('[data-cita]').forEach(tr=>tr.onclick=()=>{if(CART.lineas.length&&!confirm('Ya hay un ticket a medias. ¿Sustituirlo por esta cita?'))return;cartFromCita(pend.find(c=>c.id===tr.dataset.cita));drawTicket()})};
   $('ptabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{POS_TAB=b.dataset.t;$('ptabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));drawCat()});
   $('scan').oninput=drawCat;
@@ -353,7 +360,7 @@ function drawTicket(){
   const L=CART.lineas,tot=r2(sumBy(L,lineImp)),cl=cliOf(CART.cliente_id),dis=L.length?'':'disabled';
   $('ticket').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">Ticket</h2>${L.length?'<button class="btn sm" id="tClr" type="button">Vaciar</button>':''}</div>
     <div style="margin:8px 0"><input id="tCli" placeholder="Cliente (opcional)" value="${esc(cl?cliName(cl):'')}" autocomplete="off"><div class="sug" id="tSug" style="display:none"></div></div>
-    ${CART.cita_id?'<span class="tag warm">Cobro de cita</span>':''}
+    ${CART.cita_id?'<span class="tag warm">Cobro de cita</span>':''}${CART.pedido_id?'<span class="tag warm">Pedido de la app</span>':''}
     <div>${L.map((l,i)=>`<div class="tl"><div><b style="font-weight:500">${esc(l.nombre)}</b><div class="q" style="margin-top:4px"><button type="button" data-m="${i}">−</button><b>${l.cantidad}</b><button type="button" data-pl="${i}">+</button>
       <input type="number" step="0.01" data-pr="${i}" value="${l.precio}" title="Precio unidad"> <input type="number" step="1" min="0" max="100" data-dt="${i}" value="${l.dto||''}" placeholder="% dto" title="Descuento %" style="width:64px"></div></div>
       <div class="r"><b>${eur(lineImp(l))}</b><br><button type="button" class="btn sm d" data-rm="${i}" style="margin-top:6px;padding:2px 10px" aria-label="Quitar">×</button></div></div>`).join('')||'<div class="empty" style="padding:20px">Añade productos, servicios o una cita de hoy.</div>'}</div>
@@ -397,6 +404,7 @@ async function emitir(pagos,cambio){
   if(CART.completa&&(!p.cliente_nif||!p.cliente_nombre)){if(btn)btn.disabled=false;toast('Para factura completa pon nombre y NIF');return}
   const {data,error}=await sb.rpc('emitir_factura',{p});if(btn)btn.disabled=false;
   if(error){toast('No se ha podido emitir: '+error.message);return}
+  if(CART.pedido_id)await sb.from('pedidos').update({estado:'recogido',recogido_at:new Date().toISOString(),factura_id:data.id}).eq('id',CART.pedido_id);
   if(CART.completa&&CART.cliente_id){const c=cliOf(CART.cliente_id);if(c&&!c.dni&&p.cliente_nif)await sb.from('clientes').update({dni:p.cliente_nif.toUpperCase()}).eq('id',c.id)}
   CART=emptyCart();await loadBase();
   if(view==='caja')await caja();verTicket(data,cambio);

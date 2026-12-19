@@ -2,7 +2,8 @@
    Imita la base de datos de Supabase dentro del navegador (localStorage) para probar todo
    el programa con datos de ejemplo antes de conectarlo a la base de datos real. */
 (function(){
-const KEY='doogsy-demo-v2';
+const KEY='doogsy-demo-v3';
+const BASE=(document.currentScript&&document.currentScript.src||location.href).replace(/[^/]*$/,'');
 const uid=()=>crypto.randomUUID();
 const iso=d=>new Date(d).toISOString();
 let D=null;
@@ -96,20 +97,22 @@ function seed(){
     mk(0,9,30,1,'st-marta',['Baño · grande','Deslanado'],'terminada'),mk(0,12,0,5,'st-marta',['Baño · grande'],'pendiente'),mk(0,16,30,7,'st-marta',['Baño · mediano','Deslanado'],'pendiente'),
     mk(0,10,0,3,'st-vet',['Consulta veterinaria'],'terminada'),mk(0,11,0,9,'st-vet',['Vacuna de la rabia'],'confirmada'),mk(0,17,0,11,'st-vet',['Revisión'],'pendiente'),
     mk(1,10,0,4,'st-laura',['Baño + corte · pequeño'],'pendiente'),mk(1,11,0,8,'st-marta',['Baño · mediano'],'pendiente'),mk(1,12,0,10,'st-vet',['Consulta veterinaria'],'pendiente')];
-  return {staff,clientes,mascotas,servicios,citas,productos:[],stock_movs:[],facturas:[],caja_cierres:[],vet_registros:[],
+  return {staff,clientes,mascotas,servicios,citas,productos:[],stock_movs:[],facturas:[],caja_cierres:[],vet_registros:[],pedidos:[],
     empresa:[{id:1,razon:'Doogsy Care Style (datos de prueba)',nif:'B00000000',direccion:'Molina de Segura, Murcia',cp:'30500',ciudad:'Molina de Segura',tel:'',email:'compras@doogsy.com',pie_ticket:'Gracias por cuidar de tu peludito con Doogsy',verifactu:false}],
-    subs:[0,1,2].map(i=>({id:'demo-star-'+i,data:{dog:N[i][3],planName:['Star Plus','Star','Star Premium'][i],cuota:[29.9,24.9,52.9][i],pay:'activo',baths:[6,4,9][i],brand:'Gosbi',variety:'Adult Mini'}}))};
+    subs:[0,1,2].map(i=>({id:'demo-star-'+i,data:{dog:N[i][3],planName:['Star Plus','Star','Star Premium'][i],cuota:[29.9,24.9,52.9][i],pay:'activo',status:'activa',baths:[6,4,7][i],cuts:[1,0,2][i],autowash:[2,1,4][i],vacInc:true,brand:['Gosbi Grain Free','Amity','Gosbi Grain Free'][i],variety:['Adult Mini Fish with Lamb','Premium Lamb & Rice','Adult Mini Light'][i],kg:[7,15,2][i],bagDays:[60,40,28][i],start:iso(at(-[120,75,200][i],10)).slice(0,10)}}))};
 }
 async function seedAsync(){
   D=seed();
-  try{const feeds=await (await fetch('catalogo-piensos.json')).json();
+  try{const feeds=await (await fetch(BASE+'catalogo-piensos.json')).json();
     feeds.forEach(([brand,name,kg,price],i)=>D.productos.push({id:uid(),nombre:`${brand} ${name} ${String(kg).replace('.',',')} kg`,categoria:'Pienso',marca:brand,ean:'84'+String(1000000000+i*7919).slice(0,11),precio:price,iva:10,coste:Math.round(price*0.62*100)/100,stock:[0,2,4,6,8][i%5],stock_min:2,controla_stock:true,activo:true,ref:'',created_at:iso(new Date())}))}catch(e){}
   [['Champú hipoalergénico 250 ml',12.9,'Higiene'],['Collar Seresto perro grande',39.9,'Antiparasitarios'],['Collar Seresto perro pequeño',34.9,'Antiparasitarios'],['Snack dental (7 uds)',5.5,'Snacks'],['Pelota de goma',4.9,'Juguetes'],['Correa de nylon 1,2 m',14.9,'Accesorios'],['Cepillo carda',11.5,'Higiene'],['Comedero acero 750 ml',8.9,'Accesorios']]
     .forEach(([n,p,c],i)=>D.productos.push({id:uid(),nombre:n,categoria:c,marca:'',ean:'843'+String(100000000+i*137).slice(0,10),precio:p,iva:21,coste:Math.round(p*0.5*100)/100,stock:[12,3,1,20,15,6,0,9][i],stock_min:3,controla_stock:true,activo:true,ref:'',created_at:iso(new Date())}));
   // historial de ventas de los últimos 30 días para los informes
   const svs=D.servicios,prods=D.productos;let k=0;
   for(let dd=30;dd>=1;dd--){const n=3+((dd*7)%5);for(let j=0;j<n;j++){k++;const when=new Date();when.setDate(when.getDate()-dd);when.setHours(9+j*1.4|0,(j*17)%60,0,0);
-    const lines=[];const s=svs[(k*3)%svs.length];lines.push({tipo:'servicio',ref_id:s.id,nombre:s.nombre,cantidad:1,precio:s.precio,iva:21,dto:0,categoria:s.categoria});
+    const lines=[];const SP={26:[0,'Gosbi Grain Free Adult Mini Fish with Lamb 7'],18:[3,'Bravery Adult Lamb Small-Mini 7'],9:[1,'Amity Premium Lamb & Rice 15'],22:[2,'Gosbi Grain Free Adult Mini Light 2']}[dd];
+    if(SP&&j===0){const p=prods.find(x=>x.nombre.startsWith(SP[1]))||prods[0];lines.push({tipo:'producto',ref_id:p.id,nombre:p.nombre,cantidad:1,precio:p.precio,iva:p.iva,dto:0});const tot=p.precio;ME_ID='st-most';try{await emitir({lineas:lines,pagos:[{metodo:'tarjeta',importe:tot}],cliente_id:D.clientes[SP[0]].id,cliente_nombre:''},when)}catch(e){}continue}
+    const s=svs[(k*3)%svs.length];lines.push({tipo:'servicio',ref_id:s.id,nombre:s.nombre,cantidad:1,precio:s.precio,iva:21,dto:0,categoria:s.categoria});
     if(k%2){const p=prods[(k*11)%prods.length];lines.push({tipo:'producto',ref_id:p.id,nombre:p.nombre,cantidad:1,precio:p.precio,iva:p.iva,dto:0})}
     const tot=lines.reduce((a,l)=>a+l.precio,0);ME_ID=['st-most','st-laura','st-marta','st-vet'][k%4];
     try{await emitir({lineas:lines,pagos:[{metodo:['tarjeta','efectivo','bizum'][k%3],importe:Math.round(tot*100)/100}],cliente_id:D.clientes[k%D.clientes.length].id,cliente_nombre:''},when)}catch(e){console.warn(e)}}}
@@ -122,6 +125,8 @@ async function seedAsync(){
   vr(1,-370,'vacuna',{producto:'Rabisin',lote:'L2309C',proxima:ymd(-5),proxima_que:'Vacuna de la rabia'});
   vr(2,-80,'desparasitacion',{producto:'Milbemax',proxima:ymd(10),proxima_que:'Desparasitación interna'});
   vr(3,-20,'consulta',{motivo:'Picor en orejas',anamnesis:'Se rasca desde hace una semana',exploracion:'Otitis externa leve oído izquierdo',diagnostico:'Otitis externa',tratamiento:'Limpieza y gotas óticas 7 días',temperatura:38.6,proxima:ymd(2),proxima_que:'Revisión otitis'});
+  vr(0,-75,'desparasitacion',{producto:'Milbemax',proxima:ymd(15),proxima_que:'Desparasitación interna'});
+  vr(3,-95,'desparasitacion',{producto:'Drontal',proxima:ymd(-3),proxima_que:'Desparasitación interna'});
   vr(5,-200,'vacuna',{producto:'Nobivac DHPPi',lote:'A118',proxima:ymd(25),proxima_que:'Vacuna polivalente'});
   save();
 }
