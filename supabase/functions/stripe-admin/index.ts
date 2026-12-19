@@ -67,6 +67,8 @@ Deno.serve(async (req) => {
     const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
     const { data: u } = await db.auth.getUser(jwt);
     if (!u?.user) return out({ error: "Inicia sesión en gestión" }, 401);
+    const { data: me } = await db.from("staff").select("rol,activo").eq("user_id", u.user.id).maybeSingle();
+    if (!me || !me.activo || me.rol !== "admin") return out({ error: "Solo un administrador puede aplicar cambios en Stripe" }, 403);
 
     const { id, kind } = await req.json();
     const { data: row } = await db.from("subs").select("data").eq("id", id).maybeSingle();

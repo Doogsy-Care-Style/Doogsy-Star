@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Doogsy Gestión">
+<title>Doogsy Gestión</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="../supabase.js"></script>
+<style>
+:root{color-scheme:light;--bg:#FAF4EC;--card:#FFFDF9;--ink:#2F2722;--mu:#86776A;--line:#EEE2D3;--sand:#F6EBDD;--field:#FFFBF5;--teal:#3F6A63;--teal2:#5C8982;--warm:#B9733F;--warmbg:#FBEBDD;--red:#B4472F;
+--goldg:linear-gradient(120deg,#2E524C 0%,#5C8982 35%,#9EC2BB 50%,#4A7A72 65%,#2B4C46 100%);--ui:Jost,system-ui,sans-serif;--serif:'Cormorant Garamond',Georgia,serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:400 15px/1.45 var(--ui);color:var(--ink);background:radial-gradient(900px 600px at 0% 0%,rgba(236,204,166,.28),transparent 70%),var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--field)}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(185,115,63,.18);border-color:var(--warm)}
+textarea{min-height:70px;resize:vertical}
+label{display:block;font-weight:500;font-size:13px;color:var(--mu);margin:10px 0 4px}
+.btn{border:0;border-radius:999px;padding:10px 20px;font-weight:500;cursor:pointer;background:var(--card);border:1.5px solid var(--line);white-space:nowrap}
+.btn.p{background:var(--goldg);color:#fff;border-color:transparent;box-shadow:0 10px 20px -12px rgba(46,82,76,.7)}
+.btn.d{color:var(--red)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.5}
+h1,h2{font-family:var(--serif);font-weight:500;margin:0}
+h1{font-size:30px}h2{font-size:24px}
+.mu{color:var(--mu)}
+.logo{width:34px;height:42px;background:var(--goldg);-webkit-mask:url(logo-mask.png) center/contain no-repeat;mask:url(logo-mask.png) center/contain no-repeat;flex:none}
+/* layout */
+#app{display:none;height:100%}
+.side{position:fixed;left:0;top:0;bottom:0;width:220px;background:rgba(255,253,249,.85);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:4px;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;margin:0 6px 18px}
+.brand b{font:500 22px var(--serif);display:block;line-height:1}.brand small{color:var(--mu);font-size:12px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:500;cursor:pointer}
+.nav a.on{background:var(--warmbg);color:var(--warm)}
+.nav a svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.me{margin-top:auto;font-size:13px;color:var(--mu);padding:8px}
+main{margin-left:220px;padding:22px 26px 90px;min-height:100%}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.top .sp{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 40px -30px rgba(120,72,30,.35);padding:18px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.ag .tm div:first-child{transform:none}
+@media(max-width:860px){.nav{flex-direction:row;justify-content:space-around;width:100%}.side{top:auto;width:auto;right:0;flex-direction:row;padding:6px;border-right:0;border-top:1px solid var(--line);justify-content:space-around}.brand,.me{display:none}.nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px}main{margin-left:0;padding:14px 12px 90px}}
+/* agenda */
+.ag{position:relative;display:grid;overflow:auto;max-height:calc(100vh - 150px);border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.ag .hd{position:sticky;top:0;z-index:3;background:var(--card);border-bottom:1px solid var(--line);padding:10px 8px;font-weight:600;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px}
+.ag .hd i{width:10px;height:10px;border-radius:50%}
+.ag .tm{position:sticky;left:0;z-index:2;background:var(--card);border-right:1px solid var(--line)}
+.ag .tm div{height:var(--h);font-size:12px;color:var(--mu);text-align:right;padding-right:6px;transform:translateY(-8px)}
+.col{position:relative;border-right:1px solid var(--line)}
+.slot{height:var(--hs);border-bottom:1px dashed rgba(238,226,211,.6);cursor:pointer}
+.slot.h{border-bottom:1px solid var(--line)}
+.slot:hover{background:rgba(251,235,221,.5)}
+.ci{position:absolute;left:4px;right:4px;border-radius:10px;padding:5px 8px;font-size:12.5px;line-height:1.25;overflow:hidden;cursor:pointer;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 14%,#fff);box-shadow:0 4px 10px -8px rgba(0,0,0,.4)}
+.ci b{font-weight:600}.ci .st{font-size:11px;color:var(--mu)}
+.ci.cancelada,.ci.no_vino{opacity:.45;text-decoration:line-through}
+.ci.terminada{background:#EEF3EF}
+.now{position:absolute;left:0;right:0;height:2px;background:var(--red);z-index:1}
+/* lists */
+.srch{max-width:360px}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-align:left;color:var(--mu);font-weight:500;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.ck{cursor:pointer}tr.ck:hover td{background:var(--sand)}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:500;background:var(--sand);color:var(--mu)}
+.tag.star{background:var(--goldg);color:#fff}
+.tag.est-pendiente{background:#F6EBDD;color:#8A6A44}.tag.est-confirmada{background:#E3EFEC;color:#2E524C}.tag.est-en_curso{background:#E7E3F3;color:#4C3E8A}.tag.est-terminada{background:#E5F0E2;color:#3F6A3A}.tag.est-no_vino,.tag.est-cancelada{background:#F6E1DC;color:#9A3A26}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px}
+@media(max-width:620px){.grid2,.grid3{grid-template-columns:1fr}}
+.pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.pet{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--field)}
+/* modal */
+dialog{border:0;border-radius:22px;padding:0;width:min(640px,96vw);max-height:92vh;background:var(--card);color:var(--ink);box-shadow:0 40px 80px -30px rgba(60,40,20,.5)}
+dialog::backdrop{background:rgba(47,39,34,.35);backdrop-filter:blur(2px)}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:2}
+.mb{padding:4px 20px 18px;overflow:auto}
+.mf{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:12px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--card)}
+.x{background:none;border:0;font-size:24px;cursor:pointer;color:var(--mu)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;background:var(--field)}
+.chip.on{background:var(--warmbg);border-color:var(--warm);color:var(--warm);font-weight:500}
+.sug{border:1px solid var(--line);border-radius:12px;margin-top:4px;max-height:220px;overflow:auto;background:#fff}
+.sug div{padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--line)}.sug div:hover{background:var(--sand)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#3A2E26;color:#fff;padding:10px 18px;border-radius:999px;z-index:99;display:none}
+#login{min-height:100%;display:grid;place-items:center;padding:20px}
+#login .card{width:min(380px,94vw);text-align:center;padding:28px}
+.empty{padding:30px;text-align:center;color:var(--mu)}
+</style>
+</head>
+<body>
+<div id="login"><form class="card" id="loginF">
+  <div class="logo" style="width:64px;height:78px;margin:0 auto 8px"></div>
+  <h1>Doogsy Gestión</h1><p class="mu" style="margin:4px 0 14px">Peluquería · Tienda · Veterinaria</p>
+  <input id="lEmail" type="email" placeholder="Email" autocomplete="username" required>
+  <input id="lPass" type="password" placeholder="Contraseña" autocomplete="current-password" required style="margin-top:10px">
+  <button class="btn p" style="width:100%;margin-top:14px" type="submit">Entrar</button>
+  <p id="lErr" style="color:var(--red);min-height:20px;font-size:13px"></p>
+</form></div>
+
+<div id="app">
+  <aside class="side">
+    <div class="brand"><div class="logo"></div><div><b>Doogsy</b><small>Gestión</small></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="me"><div id="meName"></div><a href="#" id="logout" style="color:var(--mu)">Cerrar sesión</a></div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<dialog id="dlg"><div class="mh"><h2 id="dT"></h2><button class="x" onclick="dlg.close()" aria-label="Cerrar">×</button></div><div class="mb" id="dB"></div><div class="mf" id="dF"></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const SB_URL='https://komscqlkohrrzddmjsay.supabase.co',SB_KEY='sb_publishable_6bz97YHUr4a_O2dASeBoKQ_-0Mxy4TJ';
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'doogsy-pro-auth'}});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>(Math.round((+n||0)*100)/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)};
+const ICON={agenda:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',clientes:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',servicios:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',equipo:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'};
+const ESTADOS=[['pendiente','Pendiente'],['confirmada','Confirmada'],['en_curso','En curso'],['terminada','Terminada'],['no_vino','No vino'],['cancelada','Cancelada']];
+const estL=e=>(ESTADOS.find(x=>x[0]===e)||[0,e])[1];
+let ME=null,STAFF=[],CLI=[],PET=[],SERV=[],view='agenda',day=new Date();day.setHours(0,0,0,0);
+const H0=8,H1=21,SLOT=15,HS=18;
+
+/* ---------- arranque ---------- */
+$('loginF').onsubmit=async e=>{e.preventDefault();$('lErr').textContent='';
+  const {error}=await sb.auth.signInWithPassword({email:$('lEmail').value.trim(),password:$('lPass').value});
+  if(error){$('lErr').textContent='Email o contraseña incorrectos';return}boot()};
+$('logout').onclick=async e=>{e.preventDefault();await sb.auth.signOut();location.reload()};
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();if(!session){$('login').style.display='grid';$('app').style.display='none';return}
+  const {data:me}=await sb.from('staff').select('*').eq('user_id',session.user.id).maybeSingle();
+  if(!me||!me.activo){$('login').style.display='grid';$('lErr').textContent='Tu cuenta no tiene acceso. Pide al administrador que te dé de alta en Equipo.';await sb.auth.signOut();return}
+  ME=me;$('login').style.display='none';$('app').style.display='block';$('meName').textContent=me.nombre+' · '+rolL(me.rol);
+  await loadBase();nav();go(location.hash.slice(1)||'agenda');
+  setInterval(()=>{if(!$('dlg').open&&document.visibilityState==='visible')refresh()},30000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('dlg').open)refresh()});
+}
+const rolL=r=>({admin:'Administración',mostrador:'Mostrador',peluqueria:'Peluquería',veterinario:'Veterinaria'}[r]||r);
+const isAdmin=()=>ME&&ME.rol==='admin';
+async function loadBase(){
+  const [s,c,p,v]=await Promise.all([sb.from('staff').select('*').order('orden').order('nombre'),sb.from('clientes').select('*').order('nombre').limit(10000),sb.from('mascotas').select('*').limit(20000),sb.from('servicios').select('*').order('orden')]);
+  STAFF=s.data||[];CLI=c.data||[];PET=p.data||[];SERV=v.data||[];
+}
+async function refresh(){await loadBase();render()}
+function nav(){const items=[['agenda','Agenda'],['clientes','Clientes'],...(isAdmin()?[['servicios','Servicios'],['equipo','Equipo']]:[])];
+  $('nav').innerHTML=items.map(([k,l])=>`<a data-v="${k}" class="${view===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}</a>`).join('');
+  $('nav').querySelectorAll('a').forEach(a=>a.onclick=()=>go(a.dataset.v))}
+function go(v){view=v.split('/')[0];location.hash=v;nav();render(v)}
+function render(v){v=v||location.hash.slice(1)||view;const [k,arg]=v.split('/');
+  if(k==='agenda')agenda();else if(k==='clientes'&&arg)ficha(arg);else if(k==='clientes')clientes();else if(k==='servicios')servicios();else if(k==='equipo')equipo();}
+const cliOf=id=>CLI.find(c=>c.id===id),petOf=id=>PET.find(p=>p.id===id),stOf=id=>STAFF.find(s=>s.id===id);
+const petsOf=cid=>PET.filter(p=>p.cliente_id===cid&&p.activo!==false);
+const cliName=c=>c?`${c.nombre} ${c.apellidos||''}`.trim():'—';
+function modal(title,body,foot){$('dT').textContent=title;$('dB').innerHTML=body;$('dF').innerHTML=foot||'';if(!$('dlg').open)$('dlg').showModal();$('dB').scrollTop=0}
+const dlg=$('dlg');
+
+/* ---------- agenda ---------- */
+let CITAS=[];
+async function agenda(){
+  const cols=STAFF.filter(s=>s.activo&&s.agenda);
+  const d0=new Date(day),d1=new Date(day);d1.setDate(d1.getDate()+1);
+  const {data}=await sb.from('citas').select('*').gte('inicio',d0.toISOString()).lt('inicio',d1.toISOString()).order('inicio');CITAS=data||[];
+  let fecha=day.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});fecha=fecha[0].toUpperCase()+fecha.slice(1);
+  const sin=CITAS.filter(c=>!c.staff_id||!cols.some(s=>s.id===c.staff_id));
+  const C=[...cols,...(sin.length?[{id:'',nombre:'Sin asignar',color:'#B9AFA4'}]:[])];
+  let h=`<div class="top"><h1>${esc(fecha)}</h1><span class="sp"></span>
+    <button class="btn sm" id="prev">‹</button><button class="btn sm" id="hoy">Hoy</button><button class="btn sm" id="next">›</button>
+    <input type="date" id="pick" value="${ymd(day)}" style="width:auto"><button class="btn p" id="nueva">+ Nueva cita</button></div>`;
+  if(!C.length)h+=`<div class="card empty">Todavía no hay nadie en la agenda.${isAdmin()?' Ve a <b>Equipo</b> y marca «Sale en la agenda» en cada peluquera.':''}</div>`;
+  else{
+    const slots=(H1-H0)*60/SLOT;
+    h+=`<div class="ag" style="--hs:${HS}px;--h:${HS*60/SLOT}px;grid-template-columns:56px repeat(${C.length},minmax(170px,1fr))">
+      <div class="hd" style="left:0;position:sticky;z-index:4"></div>${C.map(s=>`<div class="hd"><i style="background:${esc(s.color)}"></i>${esc(s.nombre)}</div>`).join('')}
+      <div class="tm">${Array.from({length:H1-H0},(_,i)=>`<div>${pad(H0+i)}:00</div>`).join('')}</div>
+      ${C.map(s=>`<div class="col" data-s="${s.id}">${Array.from({length:slots},(_,i)=>`<div class="slot${(i+1)%(60/SLOT)===0?' h':''}" data-i="${i}"></div>`).join('')}
+        ${CITAS.filter(c=>(c.staff_id||'')===s.id||(s.id===''&&sin.includes(c))).map(c=>citaBox(c,s)).join('')}</div>`).join('')}
+    </div>`;
+  }
+  $('main').innerHTML=h;
+  $('prev').onclick=()=>{day.setDate(day.getDate()-1);agenda()};$('next').onclick=()=>{day.setDate(day.getDate()+1);agenda()};
+  $('hoy').onclick=()=>{day=new Date();day.setHours(0,0,0,0);agenda()};$('pick').onchange=e=>{if(e.target.value){day=new Date(e.target.value+'T00:00');agenda()}};
+  $('nueva').onclick=()=>citaForm(null,{staff_id:cols[0]?.id||null,inicio:defStart()});
+  $('main').querySelectorAll('.slot').forEach(el=>el.onclick=()=>{const t=new Date(day);t.setHours(H0,0,0,0);t.setMinutes(t.getMinutes()+(+el.dataset.i)*SLOT);citaForm(null,{staff_id:el.parentElement.dataset.s||null,inicio:t})});
+  $('main').querySelectorAll('.ci').forEach(el=>el.onclick=e=>{e.stopPropagation();citaForm(CITAS.find(c=>c.id===el.dataset.id))});
+  const now=new Date();if(ymd(now)===ymd(day)){const m=(now.getHours()-H0)*60+now.getMinutes();if(m>0&&m<(H1-H0)*60)$('main').querySelectorAll('.col').forEach(c=>c.insertAdjacentHTML('beforeend',`<div class="now" style="top:${m/SLOT*HS}px"></div>`))}
+}
+function defStart(){const t=new Date(day),n=new Date();if(ymd(t)===ymd(n)){t.setHours(n.getHours(),Math.ceil(n.getMinutes()/15)*15,0,0)}else t.setHours(10,0,0,0);return t}
+function citaBox(c,s){const a=new Date(c.inicio),b=new Date(c.fin),top=((a.getHours()-H0)*60+a.getMinutes())/SLOT*HS,hh=Math.max(HS*1.6,(b-a)/60000/SLOT*HS-2);
+  const p=petOf(c.mascota_id),cl=cliOf(c.cliente_id),sv=(c.servicios||[]).map(x=>x.nombre).join(', ');
+  return `<div class="ci ${c.estado}" data-id="${c.id}" style="--c:${esc((stOf(c.staff_id)||s).color||'#5C8982')};top:${top}px;height:${hh}px"><b>${hm(a)} ${esc(p?p.nombre:'')}</b>${c.star||cl?.star_sub?' ★':''} <span class="mu">${esc(cl?cl.nombre:'')}</span><br>${esc(sv)}<div class="st">${estL(c.estado)}</div></div>`}
+
+/* ---------- formulario de cita ---------- */
+function citaForm(c,pre={}){
+  const isNew=!c;c=c||{estado:'pendiente',servicios:[],...pre};
+  const ini=new Date(c.inicio||defStart()),dur=c.fin?Math.round((new Date(c.fin)-ini)/60000):(c.servicios||[]).reduce((a,x)=>a+(+x.duracion||0),0)||60;
+  const sel=new Set((c.servicios||[]).map(x=>x.id));
+  const pet=petOf(c.mascota_id),cl=cliOf(c.cliente_id||pet?.cliente_id);
+  const ag=STAFF.filter(s=>s.activo&&(s.agenda||s.id===c.staff_id));
+  modal(isNew?'Nueva cita':'Cita',`
+    <label>Mascota y cliente</label>
+    <div id="who">${pet?whoHTML(pet,cl):''}</div>
+    <div id="whoSearch" style="${pet?'display:none':''}"><input id="q" placeholder="Busca por mascota, cliente o teléfono" autocomplete="off"><div class="sug" id="sug" style="display:none"></div>
+      <button class="btn sm" id="newCli" style="margin-top:8px" type="button">+ Cliente nuevo</button></div>
+    <div class="grid3"><div><label>Día</label><input type="date" id="cD" value="${ymd(ini)}"></div><div><label>Hora</label><input type="time" id="cH" step="900" value="${hm(ini)}"></div><div><label>Duración (min)</label><input type="number" id="cDur" min="5" step="5" value="${dur}"></div></div>
+    <label>Con quién</label><select id="cSt"><option value="">Sin asignar</option>${ag.map(s=>`<option value="${s.id}" ${s.id===c.staff_id?'selected':''}>${esc(s.nombre)}</option>`).join('')}</select>
+    <label>Servicios</label><div class="chips" id="cSv">${SERV.filter(s=>s.activo||sel.has(s.id)).map(s=>`<button type="button" class="chip ${sel.has(s.id)?'on':''}" data-id="${s.id}">${esc(s.nombre)} · ${eur(s.precio)}</button>`).join('')}</div>
+    <div class="grid2"><div><label>Precio total</label><input type="number" id="cP" step="0.01" value="${c.precio??''}"></div><div><label>Estado</label><select id="cE">${ESTADOS.map(([k,l])=>`<option value="${k}" ${k===c.estado?'selected':''}>${l}</option>`).join('')}</select></div></div>
+    <label><input type="checkbox" id="cStar" ${c.star?'checked':''} style="width:auto;margin-right:6px">Incluido en su suscripción Star (no se cobra)</label>
+    <label>Notas</label><textarea id="cN">${esc(c.notas||'')}</textarea>`,
+    `${isNew?'':`<button class="btn d" id="cDel">Borrar</button><button class="btn" id="cWa">Recordatorio WhatsApp</button>`}<button class="btn" onclick="dlg.close()">Cancelar</button><button class="btn p" id="cOk">Guardar</button>`);
+  let curPet=pet,curCli=cl;
+  const setWho=(p,cc)=>{curPet=p;curCli=cc;$('who').innerHTML=whoHTML(p,cc);$('whoSearch').style.display='none';bindWho();if(cc?.star_sub)$('cStar').closest('label').style.display=''};
+  const bindWho=()=>{const ch=$('who').querySelector('[data-ch]');if(ch)ch.onclick=()=>{$('who').innerHTML='';$('whoSearch').style.display='';curPet=null;curCli=null;$('q').focus()}};bindWho();
+  $('q').oninput=()=>{const q=norm($('q').value);if(q.length<2){$('sug').style.display='none';return}
+    const res=[];for(const p of PET){if(p.activo===false)continue;const cc=cliOf(p.cliente_id);const hay=norm(`${p.nombre} ${p.raza} ${cliName(cc)} ${cc?.tel||''}`);if(hay.includes(q))res.push([p,cc]);if(res.length>12)break}
+    $('sug').innerHTML=res.map(([p,cc],i)=>`<div data-i="${i}"><b>${esc(p.nombre)}</b> <span class="mu">${esc(p.raza||'')}</span> · ${esc(cliName(cc))} <span class="mu">${esc(cc?.tel||'')}</span></div>`).join('')||'<div class="mu">Sin resultados. Crea un cliente nuevo.</div>';
+    $('sug').style.display='block';$('sug').querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>setWho(...res[+el.dataset.i]))};
+  $('newCli').onclick=()=>quickClient(r=>{citaForm(null,{...collect(),mascota_id:r.pet.id,cliente_id:r.cli.id})});
+  const sumUp=()=>{const ss=[...$('cSv').querySelectorAll('.on')].map(b=>SERV.find(s=>s.id===b.dataset.id));$('cDur').value=ss.reduce((a,s)=>a+s.duracion,0)||$('cDur').value;$('cP').value=$('cStar').checked?0:ss.reduce((a,s)=>a+(+s.precio),0)};
+  $('cSv').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{b.classList.toggle('on');sumUp()});$('cStar').onchange=sumUp;
+  const collect=()=>{const st=new Date(`${$('cD').value}T${$('cH').value||'10:00'}`),fin=new Date(st.getTime()+(+$('cDur').value||60)*60000);
+    return {mascota_id:curPet?.id||null,cliente_id:curCli?.id||curPet?.cliente_id||null,staff_id:$('cSt').value||null,inicio:st.toISOString(),fin:fin.toISOString(),
+      servicios:[...$('cSv').querySelectorAll('.on')].map(b=>{const s=SERV.find(x=>x.id===b.dataset.id);return {id:s.id,nombre:s.nombre,precio:+s.precio,duracion:s.duracion}}),
+      precio:+$('cP').value||0,estado:$('cE').value,star:$('cStar').checked,notas:$('cN').value.trim()}};
+  $('cOk').onclick=async()=>{const o=collect();if(!o.mascota_id){toast('Elige la mascota');return}
+    const cho=await overlap(o,c.id);if(cho&&!confirm(`${stOf(o.staff_id)?.nombre||'Esa persona'} ya tiene otra cita a esa hora (${cho}). ¿Guardar igualmente?`))return;
+    const r=isNew?await sb.from('citas').insert(o):await sb.from('citas').update({...o,updated_at:new Date().toISOString()}).eq('id',c.id);
+    if(r.error){toast('No se ha podido guardar: '+r.error.message);return}dlg.close();toast('Cita guardada');day=new Date(o.inicio);day.setHours(0,0,0,0);if(view==='agenda')agenda();else render()};
+  if(!isNew){$('cDel').onclick=async()=>{if(!confirm('¿Borrar esta cita? Si el cliente la ha anulado, mejor cambia el estado a «Cancelada» para que quede en su historial.'))return;
+      const {error}=await sb.from('citas').delete().eq('id',c.id);if(error){toast(error.message);return}dlg.close();toast('Cita borrada');render()};
+    $('cWa').onclick=async()=>{const cc=curCli,p=curPet;if(!cc?.tel){toast('El cliente no tiene teléfono');return}
+      const a=new Date(c.inicio),cuando=a.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})+' a las '+hm(a);
+      const txt=`¡Hola ${cc.nombre}! Te recordamos la cita de ${p?.nombre||'tu mascota'} en Doogsy el ${cuando}${(c.servicios||[]).length?` (${c.servicios.map(s=>s.nombre).join(', ')})`:''}. Si no puedes venir, avísanos por aquí. ¡Hasta pronto!`;
+      window.open(waLink(cc.tel,txt),'_blank');await sb.from('citas').update({recordado_at:new Date().toISOString()}).eq('id',c.id)}}
+  if(!(cl?.star_sub)&&!c.star)$('cStar').closest('label').style.display='none';
+}
+async function fn(name,body){const {data,error}=await sb.functions.invoke(name,{body});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch(_){}return {error:m}}return data&&data.error?{error:data.error}:{data}}
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+const waLink=(tel,t)=>{let n=String(tel).replace(/\D/g,'');if(n.length===9)n='34'+n;return `https://wa.me/${n}?text=${encodeURIComponent(t)}`};
+function whoHTML(p,c){return `<div class="pet" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>${esc(p.nombre)}</b> <span class="mu">${esc([p.raza,p.peso?p.peso+' kg':'',p.pelo].filter(Boolean).join(' · '))}</span><br>${esc(cliName(c))} <span class="mu">${esc(c?.tel||'')}</span> ${c?.star_sub?'<span class="tag star">★ Star</span>':''}${p.comportamiento?`<br><span style="color:var(--red);font-size:13px">⚠ ${esc(p.comportamiento)}</span>`:''}</div><button class="btn sm" type="button" data-ch>Cambiar</button></div>`}
+async function overlap(o,id){if(!o.staff_id)return null;const {data}=await sb.from('citas').select('id,inicio,fin,estado').eq('staff_id',o.staff_id).lt('inicio',o.fin).gt('fin',o.inicio).not('estado','in','("cancelada","no_vino")');
+  const x=(data||[]).find(r=>r.id!==id);return x?hm(new Date(x.inicio))+'–'+hm(new Date(x.fin)):null}
+
+/* ---------- alta rápida de cliente ---------- */
+function quickClient(done){
+  modal('Cliente nuevo',`<div class="grid2"><div><label>Nombre</label><input id="nN"></div><div><label>Apellidos</label><input id="nA"></div></div>
+    <div class="grid2"><div><label>Teléfono</label><input id="nT" type="tel"></div><div><label>Email</label><input id="nE" type="email"></div></div>
+    <h2 style="margin-top:16px;font-size:20px">Mascota</h2>
+    <div class="grid2"><div><label>Nombre</label><input id="pN"></div><div><label>Raza</label><input id="pR"></div></div>
+    <div class="grid3"><div><label>Peso (kg)</label><input id="pW" type="number" step="0.1"></div><div><label>Pelo</label><select id="pP">${PELOS}</select></div><div><label>Especie</label><select id="pS"><option>perro</option><option>gato</option><option>otro</option></select></div></div>`,
+    `<button class="btn" onclick="dlg.close()">Cancelar</button><button class="btn p" id="nOk">Crear</button>`);
+  $('nOk').onclick=async()=>{if(!$('nN').value.trim()||!$('pN').value.trim()){toast('Pon el nombre del cliente y de la mascota');return}
+    const tel=$('nT').value.trim();const dup=tel&&CLI.find(c=>c.tel&&c.tel.replace(/\D/g,'').slice(-9)===tel.replace(/\D/g,'').slice(-9));
+    if(dup&&!confirm(`Ya existe ${cliName(dup)} con ese teléfono. ¿Crear otro cliente igualmente?`))return;
+    const {data:cli,error}=await sb.from('clientes').insert({nombre:$('nN').value.trim(),apellidos:$('nA').value.trim(),tel,email:$('nE').value.trim()}).select().single();if(error){toast(error.message);return}
+    const {data:pet,error:e2}=await sb.from('mascotas').insert({cliente_id:cli.id,nombre:$('pN').value.trim(),raza:$('pR').value.trim(),peso:+$('pW').value||null,pelo:$('pP').value,especie:$('pS').value}).select().single();if(e2){toast(e2.message);return}
+    CLI.push(cli);PET.push(pet);done({cli,pet})}}
+const PELOS='<option value="">—</option><option value="corto">Corto</option><option value="largo">Largo</option><option value="rizado">Rizado</option><option value="especial">Especial</option>';
+
+/* ---------- clientes ---------- */
+function clientes(){
+  $('main').innerHTML=`<div class="top"><h1>Clientes</h1><span class="mu">${CLI.length} clientes · ${PET.length} mascotas</span><span class="sp"></span>
+    ${isAdmin()?'<button class="btn" id="impStar">Importar clientes Star</button>':''}<button class="btn p" id="addCli">+ Cliente</button></div>
+    <div class="card"><input class="srch" id="cq" placeholder="Buscar por nombre, mascota o teléfono"><div id="cl" style="margin-top:10px"></div></div>`;
+  const draw=()=>{const q=norm($('cq').value);const rows=CLI.filter(c=>!q||norm(`${cliName(c)} ${c.tel} ${c.email} ${petsOf(c.id).map(p=>p.nombre).join(' ')}`).includes(q)).slice(0,300);
+    $('cl').innerHTML=rows.length?`<table><tr><th>Cliente</th><th>Teléfono</th><th>Mascotas</th><th></th></tr>${rows.map(c=>`<tr class="ck" data-id="${c.id}"><td><b>${esc(cliName(c))}</b></td><td>${esc(c.tel)}</td><td>${esc(petsOf(c.id).map(p=>p.nombre).join(', '))}</td><td>${c.star_sub?'<span class="tag star">★ Star</span>':''}</td></tr>`).join('')}</table>`:'<div class="empty">No hay clientes que coincidan.</div>';
+    $('cl').querySelectorAll('tr.ck').forEach(tr=>tr.onclick=()=>go('clientes/'+tr.dataset.id))};
+  $('cq').oninput=draw;draw();
+  $('addCli').onclick=()=>quickClient(r=>{dlg.close();go('clientes/'+r.cli.id)});
+  if($('impStar'))$('impStar').onclick=importStar;
+}
+async function importStar(){
+  const {data,error}=await sb.from('subs').select('id,data');if(error){toast(error.message);return}
+  let nc=0,np=0;
+  for(const r of data||[]){const s=r.data||{},o=s.owner||{};if(!o.tel&&!o.mail)continue;
+    const t9=String(o.tel||'').replace(/\D/g,'').slice(-9);
+    let cli=CLI.find(c=>c.star_sub===r.id)||CLI.find(c=>t9&&String(c.tel||'').replace(/\D/g,'').slice(-9)===t9);
+    if(!cli){const ins=await sb.from('clientes').insert({nombre:o.name||'',apellidos:o.last||'',tel:o.tel||'',email:o.mail||'',direccion:o.addr||'',cp:o.cp||'',ciudad:o.city||'',star_sub:r.id,origen:'star'}).select().single();if(ins.error)continue;cli=ins.data;CLI.push(cli);nc++}
+    else if(!cli.star_sub){await sb.from('clientes').update({star_sub:r.id}).eq('id',cli.id);cli.star_sub=r.id}
+    if(s.dog&&!petsOf(cli.id).some(p=>norm(p.nombre)===norm(s.dog))){const ip=await sb.from('mascotas').insert({cliente_id:cli.id,nombre:s.dog,raza:s.breed||'',peso:+s.kg||null,pelo:s.coat||'',nacimiento:s.birthday||null}).select().single();if(!ip.error){PET.push(ip.data);np++}}}
+  toast(`Importados ${nc} clientes y ${np} mascotas de Star`);clientes()}
+
+async function ficha(id){
+  const c=cliOf(id);if(!c){$('main').innerHTML='<div class="empty">Cliente no encontrado.</div>';return}
+  const pets=petsOf(id);const {data:cs}=await sb.from('citas').select('*').eq('cliente_id',id).order('inicio',{ascending:false}).limit(100);
+  let star='';if(c.star_sub){const {data:s}=await sb.from('subs').select('data').eq('id',c.star_sub).maybeSingle();const d=s?.data||{};
+    star=`<div class="card" style="margin-top:14px;background:var(--warmbg)"><b>★ Cliente Star</b> · ${esc(d.planName||'')} · ${eur(d.cuota)}/mes · pago: <b>${esc(d.pay||'')}</b>${d.status==='baja'?' · <span style="color:var(--red)">de baja</span>':''}${d.baths?` · ${esc(d.baths)} baños al año`:''}${d.brand?` · pienso ${esc(d.brand)} ${esc(d.variety||'')}`:''}</div>`}
+  $('main').innerHTML=`<div class="top"><button class="btn sm" onclick="go('clientes')">‹ Clientes</button><h1>${esc(cliName(c))}</h1>${c.star_sub?'<span class="tag star">★ Star</span>':''}<span class="sp"></span>
+      ${c.tel?`<a class="btn" href="${waLink(c.tel,`¡Hola ${c.nombre}! Te escribimos de Doogsy.`)}" target="_blank">WhatsApp</a>`:''}<button class="btn p" id="fCita">+ Cita</button></div>
+    <div class="card"><div class="grid3"><div><label>Nombre</label><input id="fN" value="${esc(c.nombre)}"></div><div><label>Apellidos</label><input id="fA" value="${esc(c.apellidos)}"></div><div><label>Teléfono</label><input id="fT" value="${esc(c.tel)}"></div>
+      <div><label>Email</label><input id="fE" value="${esc(c.email)}"></div><div><label>DNI / NIF</label><input id="fD" value="${esc(c.dni)}"></div><div><label>Ciudad</label><input id="fC" value="${esc(c.ciudad)}"></div></div>
+      <label>Dirección</label><input id="fDir" value="${esc(c.direccion)}"><label>Notas</label><textarea id="fNo">${esc(c.notas)}</textarea>
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn p" id="fSave">Guardar datos</button>${isAdmin()?'<button class="btn d" id="fDel">Borrar cliente</button>':''}</div></div>
+    ${star}
+    <div class="top" style="margin-top:20px"><h2>Mascotas</h2><span class="sp"></span><button class="btn" id="fPet">+ Mascota</button></div>
+    <div class="pets">${pets.map(p=>`<div class="pet"><b style="font-size:17px">${esc(p.nombre)}</b> <span class="mu">${esc(p.especie)}</span><br><span class="mu">${esc([p.raza,p.peso?p.peso+' kg':'',p.pelo,p.nacimiento?edad(p.nacimiento):''].filter(Boolean).join(' · '))}</span>
+      ${p.alergias?`<br><span style="font-size:13px">Alergias: ${esc(p.alergias)}</span>`:''}${p.comportamiento?`<br><span style="color:var(--red);font-size:13px">⚠ ${esc(p.comportamiento)}</span>`:''}
+      <div style="margin-top:8px"><button class="btn sm" data-pe="${p.id}">Editar</button></div></div>`).join('')||'<div class="mu">Sin mascotas.</div>'}</div>
+    <div class="top" style="margin-top:20px"><h2>Historial de citas</h2></div>
+    <div class="card">${(cs||[]).length?`<table><tr><th>Fecha</th><th>Mascota</th><th>Servicios</th><th>Con</th><th>Precio</th><th>Estado</th></tr>${cs.map(x=>`<tr class="ck" data-ci="${x.id}"><td>${new Date(x.inicio).toLocaleDateString('es-ES')} ${hm(new Date(x.inicio))}</td><td>${esc(petOf(x.mascota_id)?.nombre||'')}</td><td>${esc((x.servicios||[]).map(s=>s.nombre).join(', '))}</td><td>${esc(stOf(x.staff_id)?.nombre||'')}</td><td>${x.star?'Star':eur(x.precio)}</td><td><span class="tag est-${x.estado}">${estL(x.estado)}</span></td></tr>`).join('')}</table>`:'<div class="mu">Todavía no tiene citas.</div>'}</div>`;
+  $('fSave').onclick=async()=>{const {error}=await sb.from('clientes').update({nombre:$('fN').value.trim(),apellidos:$('fA').value.trim(),tel:$('fT').value.trim(),email:$('fE').value.trim(),dni:$('fD').value.trim(),ciudad:$('fC').value.trim(),direccion:$('fDir').value.trim(),notas:$('fNo').value.trim(),updated_at:new Date().toISOString()}).eq('id',id);
+    if(error){toast(error.message);return}await loadBase();toast('Datos guardados');ficha(id)};
+  if($('fDel'))$('fDel').onclick=async()=>{if(!confirm(`¿Borrar a ${cliName(c)} y sus mascotas? Sus citas se quedan en la agenda sin cliente. No se puede deshacer.`))return;const {error}=await sb.from('clientes').delete().eq('id',id);if(error){toast(error.message);return}await loadBase();go('clientes')};
+  $('fCita').onclick=()=>citaForm(null,{cliente_id:id,mascota_id:pets[0]?.id||null,staff_id:STAFF.find(s=>s.agenda&&s.activo)?.id||null,inicio:defStart()});
+  $('fPet').onclick=()=>petForm(null,id);
+  $('main').querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>petForm(petOf(b.dataset.pe),id));
+  $('main').querySelectorAll('[data-ci]').forEach(tr=>tr.onclick=()=>citaForm(cs.find(x=>x.id===tr.dataset.ci)));
+}
+function edad(n){const d=new Date(n),t=new Date();let m=(t.getFullYear()-d.getFullYear())*12+t.getMonth()-d.getMonth();if(t.getDate()<d.getDate())m--;return m<12?m+' meses':Math.floor(m/12)+' años'}
+function petForm(p,cid){const isNew=!p;p=p||{especie:'perro'};
+  modal(isNew?'Nueva mascota':p.nombre,`<div class="grid2"><div><label>Nombre</label><input id="mN" value="${esc(p.nombre||'')}"></div><div><label>Especie</label><select id="mS">${['perro','gato','otro'].map(x=>`<option ${x===p.especie?'selected':''}>${x}</option>`).join('')}</select></div></div>
+    <div class="grid3"><div><label>Raza</label><input id="mR" value="${esc(p.raza||'')}"></div><div><label>Sexo</label><select id="mX"><option value="">—</option><option value="macho" ${p.sexo==='macho'?'selected':''}>Macho</option><option value="hembra" ${p.sexo==='hembra'?'selected':''}>Hembra</option></select></div><div><label>Nacimiento</label><input id="mB" type="date" value="${esc(p.nacimiento||'')}"></div>
+    <div><label>Peso (kg)</label><input id="mW" type="number" step="0.1" value="${p.peso??''}"></div><div><label>Pelo</label><select id="mP">${PELOS.replace(`value="${p.pelo}"`,`value="${p.pelo}" selected`)}</select></div><div><label>Microchip</label><input id="mC" value="${esc(p.chip||'')}"></div></div>
+    <label><input type="checkbox" id="mE" ${p.esterilizado?'checked':''} style="width:auto;margin-right:6px">Esterilizado</label>
+    <label>Alergias</label><input id="mA" value="${esc(p.alergias||'')}"><label>Comportamiento (se ve en cada cita)</label><input id="mK" value="${esc(p.comportamiento||'')}" placeholder="Ej.: muerde al cortar uñas"><label>Notas</label><textarea id="mNo">${esc(p.notas||'')}</textarea>`,
+    `${isNew?'':'<button class="btn d" id="mDel">Dar de baja</button>'}<button class="btn" onclick="dlg.close()">Cancelar</button><button class="btn p" id="mOk">Guardar</button>`);
+  $('mOk').onclick=async()=>{const o={cliente_id:cid,nombre:$('mN').value.trim(),especie:$('mS').value,raza:$('mR').value.trim(),sexo:$('mX').value,nacimiento:$('mB').value||null,peso:+$('mW').value||null,pelo:$('mP').value,chip:$('mC').value.trim(),esterilizado:$('mE').checked,alergias:$('mA').value.trim(),comportamiento:$('mK').value.trim(),notas:$('mNo').value.trim(),updated_at:new Date().toISOString()};
+    if(!o.nombre){toast('Pon el nombre');return}const r=isNew?await sb.from('mascotas').insert(o):await sb.from('mascotas').update(o).eq('id',p.id);if(r.error){toast(r.error.message);return}dlg.close();await loadBase();ficha(cid)};
+  if(!isNew)$('mDel').onclick=async()=>{if(!confirm(`¿Dar de baja a ${p.nombre}? Su historial se conserva.`))return;await sb.from('mascotas').update({activo:false}).eq('id',p.id);dlg.close();await loadBase();ficha(cid)}}
+
+/* ---------- servicios ---------- */
+function servicios(){
+  const rows=SERV.map(s=>`<tr data-id="${s.id}"><td><input data-f="nombre" value="${esc(s.nombre)}"></td><td><select data-f="categoria">${['peluqueria','veterinaria','otro'].map(c=>`<option value="${c}" ${c===s.categoria?'selected':''}>${({peluqueria:'Peluquería',veterinaria:'Veterinaria',otro:'Otro'})[c]}</option>`).join('')}</select></td><td><input data-f="duracion" type="number" step="5" value="${s.duracion}" style="width:90px"></td><td><input data-f="precio" type="number" step="0.01" value="${s.precio}" style="width:100px"></td><td><input data-f="iva" type="number" value="${s.iva}" style="width:70px"></td><td><input data-f="activo" type="checkbox" ${s.activo?'checked':''} style="width:auto"></td></tr>`).join('');
+  $('main').innerHTML=`<div class="top"><h1>Servicios y precios</h1><span class="sp"></span><button class="btn" id="sAdd">+ Servicio</button><button class="btn p" id="sSave">Guardar cambios</button></div>
+    <div class="card" style="overflow:auto"><table><tr><th>Nombre</th><th>Tipo</th><th>Minutos</th><th>Precio (IVA incl.)</th><th>IVA %</th><th>Activo</th></tr>${rows}</table></div>`;
+  $('sAdd').onclick=async()=>{const {error}=await sb.from('servicios').insert({nombre:'Nuevo servicio',orden:SERV.length+1});if(error){toast(error.message);return}await loadBase();servicios()};
+  $('sSave').onclick=async()=>{for(const tr of $('main').querySelectorAll('tr[data-id]')){const o={};tr.querySelectorAll('[data-f]').forEach(i=>o[i.dataset.f]=i.type==='checkbox'?i.checked:i.type==='number'?+i.value:i.value);
+      const s=SERV.find(x=>x.id===tr.dataset.id);if(Object.keys(o).some(k=>o[k]!==s[k]&&!(+o[k]===+s[k]&&typeof o[k]==='number'))){const {error}=await sb.from('servicios').update(o).eq('id',s.id);if(error){toast(error.message);return}}}
+    await loadBase();toast('Servicios guardados');servicios()}}
+
+/* ---------- equipo ---------- */
+function equipo(){
+  $('main').innerHTML=`<div class="top"><h1>Equipo</h1><span class="sp"></span><button class="btn p" id="eAdd">+ Persona</button></div>
+    <div class="card" style="overflow:auto"><table><tr><th>Nombre</th><th>Email</th><th>Puesto</th><th>Color</th><th>Sale en la agenda</th><th>Activo</th><th></th></tr>
+    ${STAFF.map(s=>`<tr data-id="${s.id}"><td><input data-f="nombre" value="${esc(s.nombre)}"></td><td class="mu">${esc(s.email||'')}</td><td><select data-f="rol">${['admin','mostrador','peluqueria','veterinario'].map(r=>`<option value="${r}" ${r===s.rol?'selected':''}>${rolL(r)}</option>`).join('')}</select></td>
+      <td><input data-f="color" type="color" value="${esc(s.color||'#5C8982')}" style="width:52px;padding:2px"></td><td><input data-f="agenda" type="checkbox" ${s.agenda?'checked':''} style="width:auto"></td><td><input data-f="activo" type="checkbox" ${s.activo?'checked':''} style="width:auto"></td>
+      <td><button class="btn sm" data-pw="${s.id}">Cambiar contraseña</button></td></tr>`).join('')}</table>
+    <div style="margin-top:12px"><button class="btn p" id="eSave">Guardar cambios</button></div></div>
+    <p class="mu" style="margin-top:12px">Cada persona entra con su email y su contraseña. «Administración» ve también Servicios y Equipo. Marca «Sale en la agenda» en quien atiende citas (peluqueras y veterinario).</p>`;
+  $('eSave').onclick=async()=>{for(const tr of $('main').querySelectorAll('tr[data-id]')){const o={};tr.querySelectorAll('[data-f]').forEach(i=>o[i.dataset.f]=i.type==='checkbox'?i.checked:i.value);
+      if(tr.dataset.id===ME.id&&(o.rol!=='admin'||!o.activo)){toast('No puedes quitarte a ti mismo la administración');return}
+      const {error}=await sb.from('staff').update(o).eq('id',tr.dataset.id);if(error){toast(error.message);return}}await loadBase();toast('Equipo guardado');equipo()};
+  $('main').querySelectorAll('[data-pw]').forEach(b=>b.onclick=async()=>{const pw=prompt('Nueva contraseña (mínimo 8 caracteres):');if(!pw)return;
+    const r=await fn('staff-admin',{action:'password',id:b.dataset.pw,password:pw});toast(r.error?'No se ha podido: '+r.error:'Contraseña cambiada')});
+  $('eAdd').onclick=()=>{modal('Nueva persona',`<label>Nombre</label><input id="aN"><div class="grid2"><div><label>Email</label><input id="aE" type="email"></div><div><label>Contraseña inicial</label><input id="aP" type="text" placeholder="mínimo 8 caracteres"></div></div>
+      <div class="grid2"><div><label>Puesto</label><select id="aR">${['peluqueria','mostrador','veterinario','admin'].map(r=>`<option value="${r}">${rolL(r)}</option>`).join('')}</select></div><div><label>Color en la agenda</label><input id="aC" type="color" value="#B9733F" style="padding:2px;height:44px"></div></div>
+      <label><input type="checkbox" id="aA" checked style="width:auto;margin-right:6px">Sale en la agenda</label>`,`<button class="btn" onclick="dlg.close()">Cancelar</button><button class="btn p" id="aOk">Crear cuenta</button>`);
+    $('aOk').onclick=async()=>{$('aOk').disabled=true;const r=await fn('staff-admin',{action:'create',nombre:$('aN').value,email:$('aE').value,password:$('aP').value,rol:$('aR').value,color:$('aC').value,agenda:$('aA').checked});
+      $('aOk').disabled=false;if(r.error){toast('No se ha podido: '+r.error);return}dlg.close();await loadBase();toast('Cuenta creada');equipo()}}}
+
+window.addEventListener('hashchange',()=>{if(ME){const v=location.hash.slice(1)||'agenda';view=v.split('/')[0];nav();render(v)}});
+boot();
+</script>
+</body>
+</html>

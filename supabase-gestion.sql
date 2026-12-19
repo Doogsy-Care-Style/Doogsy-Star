@@ -1,0 +1,3 @@
+-- Doogsy Gestión · tablas de la fase 1 (ficha única) y fase 2 (agenda). Ya aplicado en el proyecto.
+-- staff, clientes, mascotas, servicios, citas · RLS: solo personas del equipo activas (is_staff); servicios y equipo solo administración (is_admin).
+-- Star: subs se lee con is_staff y se edita con is_admin; config solo la edita is_admin.
