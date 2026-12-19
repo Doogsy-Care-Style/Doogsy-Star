@@ -99,17 +99,17 @@ dialog::backdrop{background:rgba(47,39,34,.4)}
 
 .mk{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mkc{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;cursor:pointer;box-shadow:0 14px 26px -24px rgba(120,72,30,.5)}
-.mkc .lg{height:74px;background:#fff center/72% auto no-repeat}.mkc div.t{padding:9px 11px 11px;font-size:13px;line-height:1.3}
-.hero{border-radius:24px;height:150px;background:#111 center/60% auto no-repeat;margin:6px 0 14px;position:relative}
+.mkc .lg{height:118px;display:grid;place-items:center;padding:14px}.mkc .lg img{max-width:88%;max-height:90px;object-fit:contain}.mkc div.t{padding:11px 12px 13px;font-size:14px;line-height:1.35}
+.hero{border-radius:24px;height:190px;margin:6px 0 14px;position:relative;display:grid;place-items:center;padding:20px 20px 44px;border:1px solid var(--line)}.hero img{max-width:80%;max-height:120px;object-fit:contain}
 .hero .tag{position:absolute;left:12px;bottom:12px}
 .feat{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.feat:last-child{border:0}.feat>span{font-size:22px;width:30px;text-align:center;flex:none}
 .var{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.var:last-child{border:0}
 .var img{width:64px;height:80px;object-fit:contain;background:#fff;border-radius:10px}.var .ph{width:64px;height:80px;border-radius:10px;background:var(--sand);display:grid;place-items:center;font-size:24px}
 .mini{font-size:12px;padding:2px 8px}
-#dogBtn{position:fixed;right:max(14px,calc(50% - 266px));bottom:calc(84px + var(--sb));z-index:7;width:62px;height:62px;border-radius:50%;border:0;padding:0;cursor:pointer;background:url(doggy-128.png) center/cover;box-shadow:0 14px 26px -10px rgba(46,82,76,.75)}
+#dogBtn{position:fixed;right:max(14px,calc(50% - 266px));bottom:calc(84px + var(--sb));z-index:7;width:62px;height:62px;border-radius:50%;border:0;padding:0;cursor:pointer;background:url(doggy.svg) center/cover;box-shadow:0 14px 26px -10px rgba(46,82,76,.75)}
 #dogBtn i{position:absolute;right:-2px;top:-2px;background:var(--warm);color:#fff;font:600 11px var(--ui);font-style:normal;border-radius:999px;padding:2px 7px;border:2px solid var(--bg)}
 .cart[style*="block"]~#dogBtn{bottom:calc(150px + var(--sb))}
-.chat{display:flex;flex-direction:column;gap:10px;padding-bottom:150px}
+.chat{display:flex;flex-direction:column;gap:10px;padding-bottom:90px}
 .msg{max-width:84%;padding:11px 14px;border-radius:20px;font-size:15.5px;line-height:1.45}
 .msg.u{align-self:flex-end;background:var(--goldg);color:#fff;border-bottom-right-radius:6px}
 .msg.b{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
@@ -118,6 +118,7 @@ dialog::backdrop{background:rgba(47,39,34,.4)}
 @keyframes bl{0%,100%{opacity:.25}50%{opacity:1}}
 .cin{position:fixed;left:0;right:0;bottom:calc(64px + var(--sb));z-index:6;max-width:560px;margin:0 auto;padding:8px 14px;background:linear-gradient(transparent,var(--bg) 30%)}
 .cin form{display:flex;gap:8px}.cin input{border-radius:999px}.cin button{flex:none;width:50px;height:50px;border-radius:50%;padding:0}
+.sgl{display:flex;flex-direction:column;gap:8px}.sgl button{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;font-size:15.5px;line-height:1.3;cursor:pointer;color:var(--ink)}.sgl button span{font-size:22px;width:28px;text-align:center;flex:none}.sgl button:active{background:var(--warmbg)}
 .sugs{display:flex;gap:8px;overflow:auto;padding-bottom:8px}.sugs button{flex:none;white-space:nowrap;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:13.5px;cursor:pointer}
 </style>
 </head>
@@ -347,7 +348,7 @@ async function pienso(){
   $('main').innerHTML=`<h1 style="margin:6px 0 4px">Pienso</h1><p class="mu" style="margin:0 0 14px">Pídelo y te lo guardamos en la tienda. Lo pagas al recogerlo.</p>
     ${(peds||[]).filter(x=>['pendiente','preparado'].includes(x.estado)).map(pedHTML).join('')}
     ${up?`<div class="card"><span class="mu sm">Tu último saco · ${new Date(up.fecha).toLocaleDateString('es-ES')}</span><div class="row" style="margin-top:4px"><b style="font-weight:500;flex:1">${esc(up.prod.nombre)}</b><b class="nw" style="color:var(--teal)">${eur(up.prod.precio)}</b></div><button class="btn p w" id="pRep" style="margin-top:10px">Pedir otro igual</button></div>`:''}
-    <h3 style="margin:18px 0 10px">Conoce nuestras marcas</h3><div class="mk" style="margin-bottom:14px">${MARCAS.brands.map(b=>{const t=MARCAS.txt[b.id]||{};return `<div class="mkc" data-mk="${b.id}"><div class="lg" style="background-image:url(../${b.logo});background-color:${b.bg||'#fff'}"></div><div class="t"><b style="font-weight:500">${esc(t.lema||b.sub)}</b>${t.local?'<br><span class="tag w mini" style="margin-top:5px">Hecha en Murcia</span>':''}</div></div>`}).join('')}</div>
+    <h3 style="margin:18px 0 10px">Conoce nuestras marcas</h3><div class="mk" style="margin-bottom:14px">${MARCAS.brands.map(b=>{const t=MARCAS.txt[b.id]||{};return `<div class="mkc" data-mk="${b.id}"><div class="lg" style="background:${LBG[b.id]||'#fff'}"><img src="logos/${b.id}.png" alt="${esc(b.name)}"></div><div class="t"><b style="font-weight:500">${esc(t.lema||b.sub)}</b>${t.local?'<br><span class="tag w mini" style="margin-top:6px">Hecha en Murcia</span>':''}<div class="sm" style="color:var(--warm);margin-top:6px;font-weight:500">Conocer la marca ›</div></div></div>`}).join('')}</div>
     <h3 style="margin:18px 0 10px">Haz tu pedido</h3>
     <div class="card"><input id="pq" placeholder="Busca marca, sabor o tamaño" value="${esc(PQ)}"><div class="brands" style="margin-top:12px"><div class="brand ${!PBRAND?'on':''}" data-b="">Todas</div>${brands.map(b=>`<div class="brand ${PBRAND===b?'on':''}" data-b="${esc(b)}" style="${logo(b)?`background-image:url(${logo(b)})`:''}">${logo(b)?'':esc(b)}</div>`).join('')}</div><div id="pl"></div></div>
     ${(peds||[]).some(x=>!['pendiente','preparado'].includes(x.estado))?`<div class="card"><h3>Pedidos anteriores</h3>${peds.filter(x=>!['pendiente','preparado'].includes(x.estado)).map(x=>`<div class="al"><div style="flex:1"><span class="sm mu">${new Date(x.created_at).toLocaleDateString('es-ES')}</span><br>${esc(x.lineas.map(l=>`${l.cantidad} × ${l.nombre}`).join(', '))}</div><span class="tag ${ESTP[x.estado]?.[1]}">${ESTP[x.estado]?.[0]}</span></div>`).join('')}</div>`:''}`;
@@ -454,6 +455,7 @@ function perfil(){
 function horarioTxt(){const H=TIENDA.horario,f=x=>`${Math.floor(x)}:${pad(Math.round(x%1*60))}`,t=r=>r.map(([a,b])=>`${f(a)}–${f(b)}`).join(' y ');const lv=H[1]?t(H[1]):'';return `Lunes a viernes ${lv}${H[6]?` · Sábados ${t(H[6])}`:''}`}
 
 /* ---------- marcas ---------- */
+const LBG={gosbi:'#000',amity:'#fff',bravery:'#1C3D34',primal:'#15204D'};
 const brandOfProd=p=>{const k=norm(p?.marca||p?.nombre||'').split(' ')[0];return MARCAS?.brands.find(b=>b.id===k)||null};
 const etapa=pet=>{if(!pet?.nacimiento)return 'adult';const m=(Date.now()-new Date(pet.nacimiento))/(30.44*864e5);return m<12?'puppy':m>=96?'senior':'adult'};
 const szWant=pet=>{const kg=+pet?.peso||0;return kg<=5?['toy','mini']:kg<=10?['mini','toy']:['med','ml']};
@@ -467,7 +469,7 @@ function marca(id){
   const vars=b.vars.slice().sort((x,y)=>ok(y)-ok(x));
   const prods=v=>PROD.filter(p=>brandOfProd(p)?.id===id&&norm(p.nombre).includes(norm(v.name))).sort((a,c)=>kgDe(a)-kgDe(c));
   $('main').innerHTML=`<div class="row" style="margin:6px 0 0"><button class="btn sm" onclick="go('pienso')">‹ Pienso</button></div>
-    <div class="hero" style="background-image:url(../${b.logo});background-color:${b.bg||'#111'}">${t.local?'<span class="tag w">📍 Hecha en la Región de Murcia</span>':`<span class="tag">📍 ${esc(t.origen||'')}</span>`}</div>
+    <div class="hero" style="background:${LBG[id]||'#111'}"><img src="logos/${id}.png" alt="${esc(b.name)}">${t.local?'<span class="tag w">📍 Hecha en la Región de Murcia</span>':`<span class="tag">📍 ${esc(t.origen||'')}</span>`}</div>
     <h1>${esc(b.name.replace(' Grain Free',''))}</h1><p class="mu" style="margin:4px 0 14px;font-size:17px">${esc(t.lema||b.sub)}</p>
     <div class="card"><h3>Su historia</h3>${(t.historia||[]).map(x=>`<p style="margin:8px 0 0">${esc(x)}</p>`).join('')}</div>
     <div class="card"><h3>Su filosofía</h3><p style="margin:8px 0 0">${esc(t.filosofia||b.desc)}</p></div>
@@ -485,7 +487,7 @@ function marca(id){
 }
 
 /* ---------- Doggy ---------- */
-let CHAT=null;const chatKey=()=>'doggy-'+ME.id;
+let CHAT=null,SHOWSUG=false;const chatKey=()=>'doggy-'+ME.id;
 const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
 async function contexto(){const ctx={cliente:ME.nombre,star:SUB?{plan:SUB.planName,banos:SUB.baths,pienso:`${SUB.brand||''} ${SUB.variety||''}`}:null,mascotas:[]};
   const up=await ultimoPienso();
@@ -496,18 +498,19 @@ function doggy(){
   try{CHAT=CHAT||JSON.parse(sessionStorage.getItem(chatKey())||'null')}catch(e){}
   const pn=CUR?.nombre||'tu mascota';
   CHAT=CHAT||[{r:'b',t:`¡Hola, ${ME.nombre}! Soy **Doggy**, el asistente de Doogsy 🐾\nPregúntame lo que quieras sobre ${pn}: alimentación, salud, higiene, comportamiento… o sobre la tienda.\n\nTe oriento, pero no sustituyo a nuestro veterinario: si algo es urgente, llámanos o ve a urgencias.`}];
-  $('main').innerHTML=`<div class="row" style="margin:6px 0 14px"><img src="doggy-128.png" alt="" style="width:52px;height:52px;border-radius:50%"><div class="sp"><h2>Doggy</h2><span class="sm mu">Tu asistente de Doogsy${DEMO?' · modo prueba':''}</span></div>${CHAT.length>1?'<button class="btn sm" id="dgNew">Nueva charla</button>':''}</div>
+  $('main').innerHTML=`<div class="row" style="margin:6px 0 14px"><img src="doggy.svg" alt="" style="width:52px;height:52px;border-radius:50%"><div class="sp"><h2>Doggy</h2><span class="sm mu">Tu asistente de Doogsy${DEMO?' · modo prueba':''}</span></div>${CHAT.length>1?'<button class="btn sm" id="dgNew">Nueva charla</button>':''}</div>
     <div class="chat" id="chat"></div>
-    <div class="cin"><div class="sugs" id="sugs">${[`¿Cuánto pienso le doy a ${pn}?`,'¿Cuándo le toca la vacuna?','Ha comido chocolate','¿Qué es la procesionaria?','¿Cada cuánto lo baño?','¿Qué pienso le va mejor?'].map(x=>`<button type="button">${esc(x)}</button>`).join('')}</div>
+    <div class="cin">
       <form id="dgF"><input id="dgQ" placeholder="Escribe tu pregunta…" autocomplete="off" enterkeyhint="send"><button class="btn p" aria-label="Enviar">➤</button></form></div>`;
-  const draw=()=>{$('chat').innerHTML=CHAT.map(m=>m.r==='u'?`<div class="msg u">${esc(m.t)}</div>`:`<div class="mrow"><img src="doggy-128.png" alt=""><div class="msg b">${m.t==='…'?'<span class="typing"><span></span><span></span><span></span></span>':md(m.t)}${m.a?`<div style="margin-top:8px">${m.a.map(([l,v])=>`<button class="btn sm" data-go="${v}" style="margin:4px 4px 0 0">${esc(l)}</button>`).join('')}</div>`:''}</div></div>`).join('');
-    $('chat').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));window.scrollTo(0,document.body.scrollHeight)};
+  const SUG=[['🥣',`¿Cuánto pienso le doy a ${pn}?`],['💉','¿Cuándo le toca la vacuna?'],['🍫','Ha comido chocolate, ¿qué hago?'],['🐛','¿Qué es la procesionaria?'],['🛁','¿Cada cuánto lo baño?'],['🐾','¿Qué pienso le va mejor?'],['🦟','¿Cómo le protejo de la leishmania?'],['☀️','¿Cómo le cuido con el calor?']];
+  const draw=()=>{$('chat').innerHTML=CHAT.map(m=>m.r==='u'?`<div class="msg u">${esc(m.t)}</div>`:`<div class="mrow"><img src="doggy.svg" alt=""><div class="msg b">${m.t==='…'?'<span class="typing"><span></span><span></span><span></span></span>':md(m.t)}${m.a?`<div style="margin-top:8px">${m.a.map(([l,v])=>`<button class="btn sm" data-go="${v}" style="margin:4px 4px 0 0">${esc(l)}</button>`).join('')}</div>`:''}</div></div>`).join('')+(CHAT.length<=1||SHOWSUG?`<p class="sm mu" style="margin:8px 0 0">Toca una pregunta o escribe la tuya:</p><div class="sgl">${SUG.map(([i,q])=>`<button type="button" data-q="${esc(q)}"><span>${i}</span>${esc(q)}</button>`).join('')}</div>`:`<button class="btn sm" id="dgMore" style="align-self:center;margin-top:6px">💡 Ver preguntas sugeridas</button>`);
+    $('chat').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>send(b.dataset.q));
+    $('chat').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('dgMore'))$('dgMore').onclick=()=>{SHOWSUG=true;draw()};window.scrollTo(0,CHAT.length<=1?0:document.body.scrollHeight)};
   draw();
-  const send=async q=>{q=q.trim();if(!q)return;$('dgQ').value='';CHAT.push({r:'u',t:q});CHAT.push({r:'b',t:'…'});draw();
+  const send=async q=>{q=q.trim();if(!q)return;SHOWSUG=false;$('dgQ').value='';CHAT.push({r:'u',t:q});CHAT.push({r:'b',t:'…'});draw();
     let ans;try{ans=DEMO?await respuestaDemo(q):await respuestaIA(q)}catch(e){ans={t:'Uy, ahora mismo no puedo contestar. Prueba en un rato o pregúntanos en la tienda.'}}
     await new Promise(r=>setTimeout(r,DEMO?700:0));CHAT[CHAT.length-1]={r:'b',t:ans.t,a:ans.a};try{sessionStorage.setItem(chatKey(),JSON.stringify(CHAT.slice(-40)))}catch(e){}if(view==='doggy')draw()};
   $('dgF').onsubmit=e=>{e.preventDefault();send($('dgQ').value)};
-  $('sugs').querySelectorAll('button').forEach(b=>b.onclick=()=>send(b.textContent));
   if($('dgNew'))$('dgNew').onclick=()=>{CHAT=null;sessionStorage.removeItem(chatKey());doggy()};
 }
 async function respuestaIA(q){ // versión real: función doggy en el servidor (Claude)
