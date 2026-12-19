@@ -2,7 +2,7 @@
    Imita la base de datos de Supabase dentro del navegador (localStorage) para probar todo
    el programa con datos de ejemplo antes de conectarlo a la base de datos real. */
 (function(){
-const KEY='doogsy-demo-v3';
+const KEY='doogsy-demo-v4';
 const BASE=(document.currentScript&&document.currentScript.src||location.href).replace(/[^/]*$/,'');
 const uid=()=>crypto.randomUUID();
 const iso=d=>new Date(d).toISOString();
@@ -99,7 +99,7 @@ function seed(){
     mk(1,10,0,4,'st-laura',['Baño + corte · pequeño'],'pendiente'),mk(1,11,0,8,'st-marta',['Baño · mediano'],'pendiente'),mk(1,12,0,10,'st-vet',['Consulta veterinaria'],'pendiente')];
   return {staff,clientes,mascotas,servicios,citas,productos:[],stock_movs:[],facturas:[],caja_cierres:[],vet_registros:[],pedidos:[],
     empresa:[{id:1,razon:'Doogsy Care Style (datos de prueba)',nif:'B00000000',direccion:'Molina de Segura, Murcia',cp:'30500',ciudad:'Molina de Segura',tel:'',email:'compras@doogsy.com',pie_ticket:'Gracias por cuidar de tu peludito con Doogsy',verifactu:false}],
-    subs:[0,1,2].map(i=>({id:'demo-star-'+i,data:{dog:N[i][3],planName:['Star Plus','Star','Star Premium'][i],cuota:[29.9,24.9,52.9][i],pay:'activo',status:'activa',baths:[6,4,7][i],cuts:[1,0,2][i],autowash:[2,1,4][i],vacInc:true,brand:['Gosbi Grain Free','Amity','Gosbi Grain Free'][i],variety:['Adult Mini Fish with Lamb','Premium Lamb & Rice','Adult Mini Light'][i],kg:[7,15,2][i],bagDays:[60,40,28][i],start:iso(at(-[120,75,200][i],10)).slice(0,10)}}))};
+    subs:[0,1,2].map(i=>({id:'demo-star-'+i,data:{dog:N[i][3],planName:['Star Plus','Star','Star Premium'][i],cuota:[29.9,24.9,52.9][i],pay:'activo',status:'activa',baths:[6,4,7][i],cuts:[1,0,2][i],autowash:[2,1,4][i],vacInc:true,brand:['Gosbi Grain Free','Amity','Gosbi Grain Free'][i],variety:['Adult Mini Fish with Lamb','Premium Lamb & Rice','Adult Mini Light'][i],kg:[7,15,2][i],bagDays:[87,40,22][i],start:iso(at(-[120,75,200][i],10)).slice(0,10)}}))};
 }
 async function seedAsync(){
   D=seed();

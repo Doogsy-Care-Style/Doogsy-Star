@@ -96,6 +96,29 @@ dialog::backdrop{background:rgba(47,39,34,.4)}
 .big{font:600 30px var(--ui)}
 .empty{padding:22px 6px;text-align:center;color:var(--mu)}
 .ok{width:74px;height:74px;border-radius:50%;background:var(--goldg);color:#fff;display:grid;place-items:center;font-size:36px;margin:10px auto}
+
+.mk{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mkc{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;cursor:pointer;box-shadow:0 14px 26px -24px rgba(120,72,30,.5)}
+.mkc .lg{height:74px;background:#fff center/72% auto no-repeat}.mkc div.t{padding:9px 11px 11px;font-size:13px;line-height:1.3}
+.hero{border-radius:24px;height:150px;background:#111 center/60% auto no-repeat;margin:6px 0 14px;position:relative}
+.hero .tag{position:absolute;left:12px;bottom:12px}
+.feat{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.feat:last-child{border:0}.feat>span{font-size:22px;width:30px;text-align:center;flex:none}
+.var{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.var:last-child{border:0}
+.var img{width:64px;height:80px;object-fit:contain;background:#fff;border-radius:10px}.var .ph{width:64px;height:80px;border-radius:10px;background:var(--sand);display:grid;place-items:center;font-size:24px}
+.mini{font-size:12px;padding:2px 8px}
+#dogBtn{position:fixed;right:max(14px,calc(50% - 266px));bottom:calc(84px + var(--sb));z-index:7;width:62px;height:62px;border-radius:50%;border:0;padding:0;cursor:pointer;background:url(doggy-128.png) center/cover;box-shadow:0 14px 26px -10px rgba(46,82,76,.75)}
+#dogBtn i{position:absolute;right:-2px;top:-2px;background:var(--warm);color:#fff;font:600 11px var(--ui);font-style:normal;border-radius:999px;padding:2px 7px;border:2px solid var(--bg)}
+.cart[style*="block"]~#dogBtn{bottom:calc(150px + var(--sb))}
+.chat{display:flex;flex-direction:column;gap:10px;padding-bottom:150px}
+.msg{max-width:84%;padding:11px 14px;border-radius:20px;font-size:15.5px;line-height:1.45}
+.msg.u{align-self:flex-end;background:var(--goldg);color:#fff;border-bottom-right-radius:6px}
+.msg.b{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.mrow{display:flex;gap:8px;align-items:flex-end}.mrow img{width:30px;height:30px;border-radius:50%;flex:none}
+.typing span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mu);margin:0 2px;animation:bl 1s infinite}.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,100%{opacity:.25}50%{opacity:1}}
+.cin{position:fixed;left:0;right:0;bottom:calc(64px + var(--sb));z-index:6;max-width:560px;margin:0 auto;padding:8px 14px;background:linear-gradient(transparent,var(--bg) 30%)}
+.cin form{display:flex;gap:8px}.cin input{border-radius:999px}.cin button{flex:none;width:50px;height:50px;border-radius:50%;padding:0}
+.sugs{display:flex;gap:8px;overflow:auto;padding-bottom:8px}.sugs button{flex:none;white-space:nowrap;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:13.5px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -105,6 +128,7 @@ dialog::backdrop{background:rgba(47,39,34,.4)}
   <main id="main"></main>
   <div class="cart" id="cartBar" style="display:none"></div>
   <nav class="tab" id="tabs"></nav>
+  <button id="dogBtn" aria-label="Pregunta a Doggy"><i>Doggy</i></button>
 </div>
 <dialog id="dlg"><div class="mh"><h2 id="dT"></h2><button class="x" type="button" onclick="dlg.close()" aria-label="Cerrar">×</button></div><div class="mb" id="dB"></div></dialog>
 <div class="toast" id="toast"></div>
@@ -113,9 +137,9 @@ dialog::backdrop{background:rgba(47,39,34,.4)}
 const TIENDA={nombre:'Doogsy Care Style',tel:'',whatsapp:'',direccion:'Molina de Segura, Murcia',mapa:'https://www.google.com/maps/search/?api=1&query=Doogsy+Molina+de+Segura',
   horario:{1:[[9.5,14],[16.5,20]],2:[[9.5,14],[16.5,20]],3:[[9.5,14],[16.5,20]],4:[[9.5,14],[16.5,20]],5:[[9.5,14],[16.5,20]],6:[[10,14]]},
   antelacionHoras:3,diasReserva:21,cancelarHastaHoras:24,portal:'https://billing.stripe.com/p/login/dRm8wP95j9ou9cicfCfEk00'};
-const DEMO=/[?&]demo\b/.test(location.search)||true; // hasta que se lance, la app funciona en modo prueba
+const DEMO=true; // hasta que se lance, la app funciona en modo prueba
 /* ========================================================= */
-let sb,ME=null,PETS=[],CUR=null,SERV=[],STAFF=[],PROD=[],SUB=null,view='inicio',CART=[];
+let MARCAS=null,sb,ME=null,PETS=[],CUR=null,SERV=[],STAFF=[],PROD=[],SUB=null,view='inicio',CART=[];
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const r2=n=>Math.round((+n||0)*100)/100,eur=n=>r2(n).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -160,21 +184,23 @@ async function loginView(){
 async function enter(){
   $('login').style.display='none';$('app').style.display='block';
   await load();
-  $('avBtn').textContent=(ME.nombre||'?')[0].toUpperCase();$('avBtn').onclick=()=>go('perfil');
+  $('avBtn').textContent=(ME.nombre||'?')[0].toUpperCase();$('avBtn').onclick=()=>go('perfil');$('dogBtn').onclick=()=>go('doggy');
   go(location.hash.slice(1)||'inicio');
 }
 async function load(){
   const [p,s,st,pr,e]=await Promise.all([sb.from('mascotas').select('*').eq('cliente_id',ME.id),sb.from('servicios').select('*').order('orden'),sb.from('staff').select('id,nombre,rol,agenda,activo,color'),sb.from('productos').select('*').eq('categoria','Pienso'),sb.from('empresa').select('tel,email').eq('id',1).maybeSingle()]);
+  if(!MARCAS){try{const [a,b]=await Promise.all([fetch('marcas-datos.json').then(r=>r.json()),fetch('marcas-texto.json').then(r=>r.json())]);MARCAS={...a,txt:b}}catch(e){MARCAS={brands:[],tags:{},txt:{}}}}
   PETS=(p.data||[]).filter(x=>x.activo!==false);SERV=(s.data||[]).filter(x=>x.activo);STAFF=(st.data||[]).filter(x=>x.activo&&x.agenda);PROD=(pr.data||[]).filter(x=>x.activo&&+x.precio>0);
   if(!TIENDA.tel&&e.data?.tel)TIENDA.tel=e.data.tel;
   if(!CUR||!PETS.find(x=>x.id===CUR.id))CUR=PETS[0]||null;
   SUB=null;if(ME.star_sub){const {data}=await sb.from('subs').select('*').eq('id',ME.star_sub).maybeSingle();if(data&&data.data?.status!=='baja'&&data.data?.status!=='cancelada')SUB=data.data}
 }
 function go(v){view=v;if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);
-  $('tabs').innerHTML=TABS.map(([k,l])=>`<a data-v="${k}" class="${view===k?'on':''}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}</a>`).join('');
+  $('tabs').innerHTML=TABS.map(([k,l])=>`<a data-v="${k}" class="${view.split('/')[0]===k||(k==='pienso'&&view.startsWith('marca'))?'on':''}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}</a>`).join('');
   $('tabs').querySelectorAll('a').forEach(a=>a.onclick=()=>go(a.dataset.v));
   $('cartBar').style.display='none';window.scrollTo(0,0);
-  ({inicio,citas,pienso,salud,star,perfil,reservar}[v]||inicio)();
+  const [k,arg]=v.split('/');$('dogBtn').style.display=k==='doggy'?'none':'';
+  ({inicio,citas,pienso,salud,star,perfil,reservar,marca:()=>marca(arg),doggy}[k]||inicio)();
 }
 const petBar=()=>PETS.length>1?`<div class="pets">${PETS.map(p=>`<div class="pet ${p.id===CUR?.id?'on':''}" data-p="${p.id}"><i>${petIco(p)}</i>${esc(p.nombre)}</div>`).join('')}</div>`:'';
 const bindPets=fn=>$('main').querySelectorAll('[data-p]').forEach(e=>e.onclick=()=>{CUR=PETS.find(p=>p.id===e.dataset.p);fn()});
@@ -321,6 +347,8 @@ async function pienso(){
   $('main').innerHTML=`<h1 style="margin:6px 0 4px">Pienso</h1><p class="mu" style="margin:0 0 14px">Pídelo y te lo guardamos en la tienda. Lo pagas al recogerlo.</p>
     ${(peds||[]).filter(x=>['pendiente','preparado'].includes(x.estado)).map(pedHTML).join('')}
     ${up?`<div class="card"><span class="mu sm">Tu último saco · ${new Date(up.fecha).toLocaleDateString('es-ES')}</span><div class="row" style="margin-top:4px"><b style="font-weight:500;flex:1">${esc(up.prod.nombre)}</b><b class="nw" style="color:var(--teal)">${eur(up.prod.precio)}</b></div><button class="btn p w" id="pRep" style="margin-top:10px">Pedir otro igual</button></div>`:''}
+    <h3 style="margin:18px 0 10px">Conoce nuestras marcas</h3><div class="mk" style="margin-bottom:14px">${MARCAS.brands.map(b=>{const t=MARCAS.txt[b.id]||{};return `<div class="mkc" data-mk="${b.id}"><div class="lg" style="background-image:url(../${b.logo});background-color:${b.bg||'#fff'}"></div><div class="t"><b style="font-weight:500">${esc(t.lema||b.sub)}</b>${t.local?'<br><span class="tag w mini" style="margin-top:5px">Hecha en Murcia</span>':''}</div></div>`}).join('')}</div>
+    <h3 style="margin:18px 0 10px">Haz tu pedido</h3>
     <div class="card"><input id="pq" placeholder="Busca marca, sabor o tamaño" value="${esc(PQ)}"><div class="brands" style="margin-top:12px"><div class="brand ${!PBRAND?'on':''}" data-b="">Todas</div>${brands.map(b=>`<div class="brand ${PBRAND===b?'on':''}" data-b="${esc(b)}" style="${logo(b)?`background-image:url(${logo(b)})`:''}">${logo(b)?'':esc(b)}</div>`).join('')}</div><div id="pl"></div></div>
     ${(peds||[]).some(x=>!['pendiente','preparado'].includes(x.estado))?`<div class="card"><h3>Pedidos anteriores</h3>${peds.filter(x=>!['pendiente','preparado'].includes(x.estado)).map(x=>`<div class="al"><div style="flex:1"><span class="sm mu">${new Date(x.created_at).toLocaleDateString('es-ES')}</span><br>${esc(x.lineas.map(l=>`${l.cantidad} × ${l.nombre}`).join(', '))}</div><span class="tag ${ESTP[x.estado]?.[1]}">${ESTP[x.estado]?.[0]}</span></div>`).join('')}</div>`:''}`;
   const draw=()=>{const q=norm(PQ);const L=PROD.filter(p=>(!PBRAND||p.marca===PBRAND)&&(!q||q.split(' ').every(w=>norm(p.nombre).includes(w)))).sort((a,b)=>a.nombre.localeCompare(b.nombre)).slice(0,80);
@@ -329,6 +357,7 @@ async function pienso(){
     $('pl').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const p=PROD.find(x=>x.id===b.dataset.a),c=CART.find(x=>x.p.id===p.id);if(c)c.q++;else CART.push({p,q:1});draw();bar()});
     $('pl').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const c=CART.find(x=>x.p.id===b.dataset.m);c.q--;if(!c.q)CART=CART.filter(x=>x!==c);draw();bar()})};
   const bar=()=>{const n=CART.reduce((a,x)=>a+x.q,0);$('cartBar').style.display=n?'block':'none';$('cartBar').innerHTML=`<button class="btn p" id="cbGo">Pedir ${n} ${n>1?'sacos':'saco'} · ${eur(CART.reduce((a,x)=>a+x.q*x.p.precio,0))}</button>`;if(n)$('cbGo').onclick=pedirDlg};
+  $('main').querySelectorAll('[data-mk]').forEach(e=>e.onclick=()=>go('marca/'+e.dataset.mk));
   $('pq').oninput=e=>{PQ=e.target.value;draw()};$('main').querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>{PBRAND=e.dataset.b;$('main').querySelectorAll('[data-b]').forEach(x=>x.classList.toggle('on',x===e));draw()});
   if($('pRep'))$('pRep').onclick=()=>{CART=[{p:up.prod,q:1}];pedirDlg()};
   $('main').querySelectorAll('[data-cx]').forEach(b=>b.onclick=async()=>{if(!confirm('¿Cancelar este pedido?'))return;await sb.from('pedidos').update({estado:'cancelado'}).eq('id',b.dataset.cx);toast('Pedido cancelado');pienso()});
@@ -423,6 +452,89 @@ function perfil(){
       dlg.close();await load();CUR=PETS.find(p=>p.id===data.id)||CUR;toast('Mascota añadida');perfil()}};
 }
 function horarioTxt(){const H=TIENDA.horario,f=x=>`${Math.floor(x)}:${pad(Math.round(x%1*60))}`,t=r=>r.map(([a,b])=>`${f(a)}–${f(b)}`).join(' y ');const lv=H[1]?t(H[1]):'';return `Lunes a viernes ${lv}${H[6]?` · Sábados ${t(H[6])}`:''}`}
+
+/* ---------- marcas ---------- */
+const brandOfProd=p=>{const k=norm(p?.marca||p?.nombre||'').split(' ')[0];return MARCAS?.brands.find(b=>b.id===k)||null};
+const etapa=pet=>{if(!pet?.nacimiento)return 'adult';const m=(Date.now()-new Date(pet.nacimiento))/(30.44*864e5);return m<12?'puppy':m>=96?'senior':'adult'};
+const szWant=pet=>{const kg=+pet?.peso||0;return kg<=5?['toy','mini']:kg<=10?['mini','toy']:['med','ml']};
+function gramos(v,pet){if(!v?.tab||!pet?.peso)return 0;const w=+pet.peso,t=v.tab;if(w<=t[0][0])return Math.round(t[0][1]*w/t[0][0]);for(let i=1;i<t.length;i++)if(w<=t[i][0]){const [a,ga]=t[i-1],[b,gb]=t[i];return Math.round(ga+(gb-ga)*(w-a)/(b-a))}const [a,ga]=t[t.length-1];return Math.round(ga*Math.pow(w/a,.75))}
+function varDeProd(p){const b=brandOfProd(p);if(!b)return null;const n=norm(p.nombre);return b.vars.slice().sort((x,y)=>y.name.length-x.name.length).find(v=>n.includes(norm(v.name)))||null}
+function marca(id){
+  const b=MARCAS.brands.find(x=>x.id===id),t=MARCAS.txt[id]||{};if(!b){go('pienso');return}
+  const pet=CUR&&CUR.especie!=='gato'?CUR:null,st=etapa(pet),want=szWant(pet);
+  const okSz=v=>pet&&(v.sz==='all'||want.includes(v.sz)),okSt=v=>v.st===st||(st==='adult'&&v.st==='light');
+  const strict=b.vars.some(v=>okSz(v)&&okSt(v)),ok=v=>okSz(v)&&(!strict||okSt(v));
+  const vars=b.vars.slice().sort((x,y)=>ok(y)-ok(x));
+  const prods=v=>PROD.filter(p=>brandOfProd(p)?.id===id&&norm(p.nombre).includes(norm(v.name))).sort((a,c)=>kgDe(a)-kgDe(c));
+  $('main').innerHTML=`<div class="row" style="margin:6px 0 0"><button class="btn sm" onclick="go('pienso')">‹ Pienso</button></div>
+    <div class="hero" style="background-image:url(../${b.logo});background-color:${b.bg||'#111'}">${t.local?'<span class="tag w">📍 Hecha en la Región de Murcia</span>':`<span class="tag">📍 ${esc(t.origen||'')}</span>`}</div>
+    <h1>${esc(b.name.replace(' Grain Free',''))}</h1><p class="mu" style="margin:4px 0 14px;font-size:17px">${esc(t.lema||b.sub)}</p>
+    <div class="card"><h3>Su historia</h3>${(t.historia||[]).map(x=>`<p style="margin:8px 0 0">${esc(x)}</p>`).join('')}</div>
+    <div class="card"><h3>Su filosofía</h3><p style="margin:8px 0 0">${esc(t.filosofia||b.desc)}</p></div>
+    <div class="card"><h3>Lo que la hace especial</h3>${(t.destacados||[]).map(([i,a,c])=>`<div class="feat"><span>${i}</span><div><b style="font-weight:500">${esc(a)}</b><br><span class="sm mu">${esc(c)}</span></div></div>`).join('')}</div>
+    <div class="card warm"><h3>Ideal para…</h3>${(t.ideal||[]).map(x=>`<p style="margin:8px 0 0">✓ ${esc(x)}</p>`).join('')}</div>
+    <div class="card"><h3>Sus recetas</h3><p class="sm mu" style="margin:4px 0 0">${pet?`Arriba, las que mejor le van a ${esc(pet.nombre)} por su tamaño y edad.`:'Toca una receta para ver sus tamaños y precios.'}</p>
+      ${vars.map(v=>{const g=gramos(v,pet),ps=prods(v);return `<div class="var"><div>${v.img?`<img src="../img/${v.id}.jpg" alt="" loading="lazy">`:'<div class="ph">🥣</div>'}</div><div><b style="font-weight:500">${esc(v.name)}</b> ${ok(v)?`<span class="tag s mini">Para ${esc(pet.nombre)}</span>`:''}
+        <div style="margin:4px 0">${(v.t||[]).map(k=>`<span class="tag mini">${esc(MARCAS.tags[k]||k)}</span>`).join(' ')}</div>
+        ${v.d?`<span class="sm">${esc(v.d)}</span><br>`:''}<span class="sm mu">${[v.p?`Proteína ${String(v.p).replace('.',',')} %`:'',v.f?`grasa ${String(v.f).replace('.',',')} %`:'',v.kcal?`${v.kcal} kcal/kg`:''].filter(Boolean).join(' · ')}</span>
+        ${g&&ok(v)?`<br><span class="sm" style="color:var(--teal)">A ${esc(pet.nombre)} (${pet.peso} kg) le tocan unos <b>${g} g al día</b></span>`:''}
+        ${ps.length?`<div class="chips" style="margin-top:8px;gap:6px">${ps.map(p=>`<button class="chip" style="padding:6px 10px;font-size:13px" data-add="${p.id}">${String(kgDe(p)).replace('.',',')} kg · ${eur(p.precio)}${g&&ok(v)?` · ${Math.round(kgDe(p)*1000/g)} días`:''}</button>`).join('')}</div>`:''}</div></div>`}).join('')}</div>
+    <div class="card"><h3>¿Cambias de pienso?</h3><p class="sm" style="margin:8px 0 0">Hazlo poco a poco durante una semana para que su tripa se acostumbre:</p><div class="list" style="margin-top:6px"><div class="sm">Días 1–2 · ¼ del nuevo y ¾ del de siempre</div><div class="sm">Días 3–4 · mitad y mitad</div><div class="sm">Días 5–6 · ¾ del nuevo</div><div class="sm">Día 7 · solo el nuevo</div></div><p class="sm mu" style="margin:8px 0 0">¿Dudas? Pregúntale a Doggy o a nuestro equipo.</p></div>`;
+  $('main').querySelectorAll('[data-add]').forEach(e=>e.onclick=()=>{const p=PROD.find(x=>x.id===e.dataset.add),c=CART.find(x=>x.p.id===p.id);if(c)c.q++;else CART.push({p,q:1});toast(`Añadido: ${p.nombre}`);barM()});
+  const barM=()=>{const n=CART.reduce((a,x)=>a+x.q,0);$('cartBar').style.display=n?'block':'none';$('cartBar').innerHTML=`<button class="btn p" id="cbGo">Pedir ${n} ${n>1?'sacos':'saco'} · ${eur(CART.reduce((a,x)=>a+x.q*x.p.precio,0))}</button>`;if(n)$('cbGo').onclick=pedirDlg};barM();
+}
+
+/* ---------- Doggy ---------- */
+let CHAT=null;const chatKey=()=>'doggy-'+ME.id;
+const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+async function contexto(){const ctx={cliente:ME.nombre,star:SUB?{plan:SUB.planName,banos:SUB.baths,pienso:`${SUB.brand||''} ${SUB.variety||''}`}:null,mascotas:[]};
+  const up=await ultimoPienso();
+  for(const p of PETS){const R=await vetDe(p.id);ctx.mascotas.push({nombre:p.nombre,especie:p.especie,raza:p.raza,sexo:p.sexo,peso:p.peso,edad:p.nacimiento?edad(p.nacimiento):'',esterilizado:p.esterilizado,alergias:p.alergias,
+    proximo:proximos(R).map(r=>`${r.proxima_que||r.tipo} el ${r.proxima}`),ultimas_visitas:R.slice(0,4).map(r=>`${r.tipo} ${r.fecha.slice(0,10)} ${r.diagnostico||r.producto||''}`.trim())})}
+  if(up)ctx.ultimo_pienso=`${up.prod.nombre} (${up.fecha.slice(0,10)})`;return {ctx,up}}
+function doggy(){
+  try{CHAT=CHAT||JSON.parse(sessionStorage.getItem(chatKey())||'null')}catch(e){}
+  const pn=CUR?.nombre||'tu mascota';
+  CHAT=CHAT||[{r:'b',t:`¡Hola, ${ME.nombre}! Soy **Doggy**, el asistente de Doogsy 🐾\nPregúntame lo que quieras sobre ${pn}: alimentación, salud, higiene, comportamiento… o sobre la tienda.\n\nTe oriento, pero no sustituyo a nuestro veterinario: si algo es urgente, llámanos o ve a urgencias.`}];
+  $('main').innerHTML=`<div class="row" style="margin:6px 0 14px"><img src="doggy-128.png" alt="" style="width:52px;height:52px;border-radius:50%"><div class="sp"><h2>Doggy</h2><span class="sm mu">Tu asistente de Doogsy${DEMO?' · modo prueba':''}</span></div>${CHAT.length>1?'<button class="btn sm" id="dgNew">Nueva charla</button>':''}</div>
+    <div class="chat" id="chat"></div>
+    <div class="cin"><div class="sugs" id="sugs">${[`¿Cuánto pienso le doy a ${pn}?`,'¿Cuándo le toca la vacuna?','Ha comido chocolate','¿Qué es la procesionaria?','¿Cada cuánto lo baño?','¿Qué pienso le va mejor?'].map(x=>`<button type="button">${esc(x)}</button>`).join('')}</div>
+      <form id="dgF"><input id="dgQ" placeholder="Escribe tu pregunta…" autocomplete="off" enterkeyhint="send"><button class="btn p" aria-label="Enviar">➤</button></form></div>`;
+  const draw=()=>{$('chat').innerHTML=CHAT.map(m=>m.r==='u'?`<div class="msg u">${esc(m.t)}</div>`:`<div class="mrow"><img src="doggy-128.png" alt=""><div class="msg b">${m.t==='…'?'<span class="typing"><span></span><span></span><span></span></span>':md(m.t)}${m.a?`<div style="margin-top:8px">${m.a.map(([l,v])=>`<button class="btn sm" data-go="${v}" style="margin:4px 4px 0 0">${esc(l)}</button>`).join('')}</div>`:''}</div></div>`).join('');
+    $('chat').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));window.scrollTo(0,document.body.scrollHeight)};
+  draw();
+  const send=async q=>{q=q.trim();if(!q)return;$('dgQ').value='';CHAT.push({r:'u',t:q});CHAT.push({r:'b',t:'…'});draw();
+    let ans;try{ans=DEMO?await respuestaDemo(q):await respuestaIA(q)}catch(e){ans={t:'Uy, ahora mismo no puedo contestar. Prueba en un rato o pregúntanos en la tienda.'}}
+    await new Promise(r=>setTimeout(r,DEMO?700:0));CHAT[CHAT.length-1]={r:'b',t:ans.t,a:ans.a};try{sessionStorage.setItem(chatKey(),JSON.stringify(CHAT.slice(-40)))}catch(e){}if(view==='doggy')draw()};
+  $('dgF').onsubmit=e=>{e.preventDefault();send($('dgQ').value)};
+  $('sugs').querySelectorAll('button').forEach(b=>b.onclick=()=>send(b.textContent));
+  if($('dgNew'))$('dgNew').onclick=()=>{CHAT=null;sessionStorage.removeItem(chatKey());doggy()};
+}
+async function respuestaIA(q){ // versión real: función doggy en el servidor (Claude)
+  const {ctx}=await contexto();const msgs=CHAT.filter(m=>m.t!=='…').slice(-12).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}));
+  const {data,error}=await sb.functions.invoke('doggy',{body:{messages:msgs,ctx}});if(error||!data?.text)throw error||new Error('sin respuesta');return {t:data.text}}
+async function respuestaDemo(q){
+  const n=norm(q),p=CUR||PETS[0],pn=p?.nombre||'tu mascota',has=(...w)=>w.some(x=>n.includes(x));
+  const urg='\n\n🚨 **Si ves dificultad para respirar, encías pálidas, convulsiones, la tripa hinchada con arcadas sin vomitar o un golpe fuerte, ve a urgencias ya.**';
+  if(has('chocolate','uva','pasa','cebolla','ajo','xilitol','chicle','veneno','envenen','raticida','caracolicida','ibuprofeno','paracetamol'))
+    return {t:`⚠️ **Esto puede ser una intoxicación. Llama ya al veterinario**, aunque ${pn} parezca estar bien: algunos síntomas tardan horas en aparecer.\n\nTen a mano qué ha comido, cuánto y a qué hora. **No le provoques el vómito por tu cuenta** salvo que te lo indique el veterinario.\n\nAlimentos tóxicos para perros: chocolate, uvas y pasas, cebolla y ajo, xilitol (chicles y dulces sin azúcar), alcohol, café y nueces de macadamia.`,a:TIENDA.tel?[['Llamar a Doogsy','perfil']]:null};
+  if(has('procesionaria','oruga'))return {t:`La **procesionaria** es una oruga de los pinos muy peligrosa para los perros. En Murcia sale sobre todo de **enero a abril**, cuando bajan en fila de los pinos.\n\nSi la toca o la lame: **lávale la boca o la zona con mucha agua sin frotar** y **ve al veterinario inmediatamente**. Puede hincharle la lengua y causar lesiones graves.\n\nConsejo: en esos meses evita pinares y lleva a ${pn} atado en zonas con pinos.`};
+  if(has('respira','convuls','sangr','atropell','golpe de calor','desmay','no puede','no se levanta','hinchad','torsion'))return {t:`Esto puede ser **una urgencia**. Llama al veterinario o ve a urgencias ahora mismo, no esperes a ver cómo evoluciona.${urg}`};
+  if(has('vomit','diarrea','no come','no quiere comer','vomita'))return {t:`Un vómito o una diarrea aislados, si ${pn} sigue animado y bebe agua, pueden vigilarse unas horas: agua siempre disponible y comida en poca cantidad.\n\n**Pide cita si** dura más de 24 horas, hay sangre, no bebe, está decaído, es cachorro o mayor, o vomita varias veces seguidas.${urg}`,a:[['Pedir cita con el veterinario','reservar']]};
+  if(has('cuanto pienso','cuanta comida','racion','gramos','cuanto le doy','cuanto come')){const up=await ultimoPienso(),v=up?varDeProd(up.prod):null,g=v?gramos(v,p):0,g2=g||racion(p);
+    return {t:g2?`${pn} pesa ${p.peso} kg${up?` y come **${up.prod.nombre}**`:''}. Le tocan unos **${g2} g al día**${g?' según la tabla del fabricante':' (cálculo aproximado por su peso)'}, mejor repartidos en 2 tomas.\n\nAjusta según su actividad: si engorda, quita un 10 %; si se le marcan mucho las costillas, añade un poco. Y agua fresca siempre.`:`Para decirte la ración necesito saber el peso de ${pn}. Puedes añadirlo en tu perfil o decírnoslo en la tienda.`,a:[['Ver mi pienso','pienso']]}}
+  if(has('vacuna','rabia')){const R=p?await vetDe(p.id):[],pr=proximos(R).filter(r=>r.tipo==='vacuna');
+    return {t:(pr.length?`A ${pn} le toca: ${pr.map(r=>`**${r.proxima_que||'vacuna'}** el ${dLarga(r.proxima+'T12:00')}`).join(', ')}.\n\n`:`No tengo registrada la próxima vacuna de ${pn}. `)+`En la Región de Murcia la **vacuna de la rabia es obligatoria** para perros y se pone cada año. La polivalente protege de moquillo, parvovirus y otras enfermedades; el veterinario te dirá cada cuánto.${SUB?.vacInc?'\n\n★ Con tu plan Star, la de la rabia está incluida.':''}`,a:[['Pedir cita','salud']]}}
+  if(has('desparasit','pulga','garrapata','gusano','lombriz','leishmania','mosquito','filaria')){const R=p?await vetDe(p.id):[],d=proximos(R).find(r=>r.tipo==='desparasitacion');
+    return {t:`${d?`La próxima desparasitación de ${pn} es el **${dLarga(d.proxima+'T12:00')}**.\n\n`:''}Como orientación general: **interna** cada 3 meses y **externa** (pulgas, garrapatas y mosquitos) todo el año, con más cuidado en primavera y verano.\n\nEn Murcia hay **leishmania**, que transmite un mosquito: pregunta a nuestro veterinario por collares o pipetas repelentes y por la vacuna. Tenemos collares antiparasitarios en la tienda.`,a:[['Ver su salud','salud']]}}
+  if(has('bañ','lavar','pelo','cepill','corte','nudo')){const pel=p?.pelo||'';return {t:`Para ${pn}${pel?` (pelo ${pel})`:''}: ${pel==='corto'?'un baño cada 6–8 semanas y cepillado semanal suele ser suficiente.':pel==='rizado'||pel==='largo'||pel==='especial'?'un baño con corte cada 4–6 semanas y cepillado varias veces por semana para evitar nudos.':'un baño cada 4–8 semanas según su pelo y su actividad.'}\n\nNo lo bañes demasiado a menudo: elimina la grasa natural que protege su piel.${SUB?`\n\n★ Con tu plan tienes ${SUB.baths} baños al año.`:''}`,a:[['Reservar baño','reservar']]}}
+  if(has('pienso','marca','comida','alimento','gosbi','amity','bravery','primal','alergi','picor')){const t=has('alergi','picor')?`Si ${pn} tiene picores o alergias, suele ir bien un pienso **sin cereales y con una sola proteína**, como **Bravery**, o el **Gosbi Grain Free**. Para descartar una alergia alimentaria, lo ideal es que lo valore nuestro veterinario.`:`Tenemos cuatro marcas: **Gosbi** (receta mediterránea sin cereales), **Bravery** (una sola proteína, hipoalergénico), **Amity** (calidad-precio, también para perros activos) y **Primal Spirit** (prensado en frío, muy apetecible). Tres de ellas se fabrican aquí en la Región de Murcia.`;
+    return {t:t+`\n\nEn cada marca te marco las recetas que mejor le van a ${pn} por tamaño y edad.`,a:[['Conocer las marcas','pienso']]}}
+  if(has('cita','reserv','hora','horario','abr'))return {t:`Abrimos ${horarioTxt().replace('Lunes','de lunes')}.\n\nPuedes reservar desde la app en un minuto y te confirmamos por WhatsApp.`,a:[['Reservar','reservar']]};
+  if(has('star','plan','suscrip'))return {t:SUB?`Tienes **${SUB.planName}**: ${SUB.baths} baños al año${+SUB.cuts?` (${SUB.cuts} con corte)`:''}, pienso, vacuna de la rabia y autolavados. En la pestaña Star ves todo lo que le toca este año.`:`Con **Cliente Star** pagas una cuota al mes y tienes baños, el pienso antes de que se acabe y la vacuna de la rabia. Cuidarle mejor, pagando mucho menos. Pregúntanos en la tienda.`,a:[['Ver Star','star']]};
+  if(has('calor','verano','agua'))return {t:`En verano: paseos a primera hora y al anochecer, nunca lo dejes en el coche, agua fresca siempre y cuidado con el asfalto caliente en las almohadillas.\n\nSeñales de **golpe de calor**: jadeo muy intenso, babeo, encías muy rojas, tambaleo. Si pasa, llévalo a la sombra, mójalo con agua fresca (no helada) y ve al veterinario.`};
+  return {t:`En la versión de prueba solo sé contestar a algunos temas: ración de pienso, vacunas, desparasitación, intoxicaciones, procesionaria, baños, marcas de pienso, citas y plan Star.\n\nCuando lancemos la app, **Doggy usará inteligencia artificial** y podrá responder a cualquier pregunta sobre ${pn}, teniendo en cuenta su ficha.`}
+}
 
 window.addEventListener('hashchange',()=>{if(ME){const v=location.hash.slice(1);if(v&&v!==view)go(v)}});
 (async()=>{await start();await preparaHuecos();CIT_CACHE=ME?await misCitas():null})();
