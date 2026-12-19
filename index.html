@@ -304,7 +304,7 @@ body.gest header::after{display:none}
 @media(max-width:600px){.pl .tag{flex-basis:100%;max-width:max-content;margin:0 0 4px}.plans{grid-template-columns:minmax(0,1fr)}.pl{flex-direction:row;flex-wrap:wrap;align-items:baseline;text-align:left!important;gap:4px 10px}.pl em{margin:0 0 0 auto}.pl small{flex-basis:100%;order:3}}
 .bdesc{margin:8px 0 2px;font-size:13.5px;line-height:1.45;color:var(--ink);opacity:.85}
 /* ====== Estilo cálido ====== */
-header{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='%23C98B55' fill-opacity='.10'%3E%3Cg transform='translate(30 34) rotate(-20)'%3E%3Cellipse cx='0' cy='8' rx='10' ry='8'/%3E%3Ccircle cx='-11' cy='-4' r='4'/%3E%3Ccircle cx='-4' cy='-11' r='4'/%3E%3Ccircle cx='4' cy='-11' r='4'/%3E%3Ccircle cx='11' cy='-4' r='4'/%3E%3C/g%3E%3Cg transform='translate(104 100) rotate(18)'%3E%3Cellipse cx='0' cy='8' rx='10' ry='8'/%3E%3Ccircle cx='-11' cy='-4' r='4'/%3E%3Ccircle cx='-4' cy='-11' r='4'/%3E%3Ccircle cx='4' cy='-11' r='4'/%3E%3Ccircle cx='11' cy='-4' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),linear-gradient(180deg,var(--card) 0%,var(--bg) 100%)!important;border-bottom:0!important}
+header{background:radial-gradient(120% 140% at 50% -40%,var(--warmbg) 0%,transparent 60%),linear-gradient(180deg,var(--card) 0%,var(--bg) 100%)!important;border-bottom:0!important}
 header::after{height:3px;border-radius:3px}
 .card{border-radius:24px!important;border:1px solid var(--line)!important;box-shadow:0 2px 0 rgba(120,72,30,.03),0 22px 44px -26px rgba(120,72,30,.28)!important}
 h2{letter-spacing:0!important}
@@ -338,7 +338,7 @@ button.p,button.s,button.g{border-radius:999px!important;font:600 15px var(--ui)
 .save{border-radius:22px!important;background:var(--field)!important}
 .save .bar,.save .bar i{border-radius:999px!important}
 .save .bar.sil i{background:linear-gradient(135deg,#D9C7B2,#F3E7D9 50%,#CDB79F)!important;color:#5A4A3C!important}
-.star{border-radius:24px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='%23C98B55' fill-opacity='.10'%3E%3Cg transform='translate(30 34) rotate(-20)'%3E%3Cellipse cx='0' cy='8' rx='10' ry='8'/%3E%3Ccircle cx='-11' cy='-4' r='4'/%3E%3Ccircle cx='-4' cy='-11' r='4'/%3E%3Ccircle cx='4' cy='-11' r='4'/%3E%3Ccircle cx='11' cy='-4' r='4'/%3E%3C/g%3E%3Cg transform='translate(104 100) rotate(18)'%3E%3Cellipse cx='0' cy='8' rx='10' ry='8'/%3E%3Ccircle cx='-11' cy='-4' r='4'/%3E%3Ccircle cx='-4' cy='-11' r='4'/%3E%3Ccircle cx='4' cy='-11' r='4'/%3E%3Ccircle cx='11' cy='-4' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),linear-gradient(var(--warmbg),var(--card)) padding-box,var(--goldg) border-box!important}
+.star{border-radius:24px!important;background:linear-gradient(var(--warmbg),var(--card)) padding-box,var(--goldg) border-box!important}
 .editor{border-radius:24px!important}
 .toast{background:#3A2E26!important;border:0!important;border-radius:999px!important}
 .lst .k img,.ben img{filter:drop-shadow(0 3px 6px rgba(120,72,30,.18))}
@@ -349,20 +349,17 @@ button.p,button.s,button.g{border-radius:999px!important;font:600 15px var(--ui)
 .plin{list-style:none;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line);display:grid;gap:5px;text-align:left;font-size:13px;line-height:1.3;color:var(--ink)}.plin li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:6px}.plin li::before{content:'✓';color:var(--warm);font-weight:700}.plin b{font:700 13.5px/1.3 var(--ui)!important}
 .pl{justify-content:flex-start}
 @media(max-width:600px){.plin{flex-basis:100%;order:3}}
-/* ====== Fondos de la tienda Doogsy ====== */
-html{background:var(--bg)}
-body{background:transparent!important;position:relative}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(250,244,235,.25),rgba(250,244,235,.55)),url("img/fondo.jpg") center/cover no-repeat}
-@media (prefers-color-scheme:dark){body::before{background:linear-gradient(180deg,rgba(18,15,12,.72),rgba(18,15,12,.84)),url("img/fondo.jpg") center/cover no-repeat}}
-header{background:#FDFAF5!important;padding-top:clamp(200px,30vw,270px)!important;border-bottom:0!important;box-shadow:0 18px 40px -30px rgba(60,40,20,.35);isolation:isolate}
-header::before{content:"";position:absolute;left:0;right:0;top:0;height:clamp(230px,34vw,310px);z-index:-1;background:linear-gradient(180deg,rgba(250,244,235,0) 0%,rgba(250,244,235,0) 55%,rgba(250,244,235,.75) 82%,rgba(253,250,245,1) 100%),url("img/tienda.jpg") center 45%/cover no-repeat}
-@media (prefers-color-scheme:dark){header{background:#181411!important}header::before{background:linear-gradient(180deg,rgba(24,20,17,.15) 0%,rgba(24,20,17,.2) 55%,rgba(24,20,17,.8) 82%,rgba(24,20,17,1) 100%),url("img/tienda.jpg") center 45%/cover no-repeat}}
-body.gest header{padding-top:clamp(120px,17vw,160px)!important}
-body.gest header::before{height:clamp(140px,20vw,190px);background-position:center 40%}
-.card{background:rgba(255,253,249,.84)!important;-webkit-backdrop-filter:blur(18px) saturate(1.15);backdrop-filter:blur(18px) saturate(1.15);border:1px solid rgba(255,255,255,.7)!important;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 26px 50px -28px rgba(70,45,20,.38)!important}
-@media (prefers-color-scheme:dark){.card{background:rgba(34,29,25,.82)!important;border-color:rgba(255,255,255,.08)!important}}
-.prog{background:rgba(255,253,249,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:999px;padding:8px 14px!important;border:1px solid rgba(255,255,255,.7)}
-.star{background:linear-gradient(var(--warmbg),var(--card)) padding-box,var(--goldg) border-box!important}
+/* ====== Acabado elegante ====== */
+:root{--copperg:linear-gradient(135deg,#7E4A22 0%,#C98D57 45%,#E7BE8F 55%,#9A6232 100%)}
+body{background:radial-gradient(900px 600px at 0% 0%,rgba(236,204,166,.28),transparent 70%),radial-gradient(900px 700px at 100% 100%,rgba(92,137,130,.10),transparent 70%),var(--bg)!important;min-height:100vh}
+header{border-bottom:1px solid var(--line)!important}
+header h1{letter-spacing:.03em!important}
+header .slogan{letter-spacing:.01em}
+.lst .k:not(:has(img)){background:var(--copperg)!important;-webkit-background-clip:text!important;background-clip:text!important}
+.save .fair,.price .fair{color:var(--warm)!important}
+.card h2{letter-spacing:-.005em}
+.card{box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 2px 0 rgba(120,72,30,.03),0 30px 60px -34px rgba(120,72,30,.32)!important}
+.p{background:var(--goldg)!important}
 
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
