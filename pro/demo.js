@@ -138,7 +138,13 @@ window.makeDemoDb=async function(){
     demo:true,
     from:t=>new Q(t),
     rpc:async(n,a)=>{try{if(n==='emitir_factura')return {data:await emitir(a.p),error:null};return {data:null,error:{message:'Función desconocida'}}}catch(e){return {data:null,error:{message:e.message}}}},
-    functions:{invoke:async(n,{body})=>{if(n==='staff-admin'&&body.action==='create'){D.staff.push({id:uid(),user_id:uid(),email:body.email,nombre:body.nombre,rol:body.rol,color:body.color,agenda:body.agenda,activo:true,orden:D.staff.length});save();return {data:{ok:true},error:null}}return {data:{ok:true},error:null}}},
+    functions:{invoke:async(n,{body})=>{if(n==='albaran-ia'){
+        // simulación: en modo prueba no se llama a la IA; devuelve un albarán de ejemplo con productos que ya existen y dos nuevos
+        await new Promise(r=>setTimeout(r,1800));const P=D.productos.filter(p=>p.activo),pick=t=>P.find(p=>p.nombre.startsWith(t))||null;
+        const L=[['Gosbi Grain Free Adult Mini Fish',6],['Bravery Adult Lamb',4],['Champú hipoalergénico',12],['Snack dental',24]].map(([t,q])=>{const p=pick(t);return {leido:p?p.nombre.toUpperCase():t,cantidad:q,producto_id:p?p.id:null}});
+        L.push({leido:'Arnés acolchado talla M rojo',cantidad:3,producto_id:null},{leido:'Spray desenredante 500 ml',cantidad:6,producto_id:null});
+        return {data:{proveedor:'Distribuciones Ejemplo S.L. (prueba)',numero:'A-'+(1000+Math.floor(Math.random()*9000)),lineas:L},error:null}}
+      if(n==='staff-admin'&&body.action==='create'){D.staff.push({id:uid(),user_id:uid(),email:body.email,nombre:body.nombre,rol:body.rol,color:body.color,agenda:body.agenda,activo:true,orden:D.staff.length});save();return {data:{ok:true},error:null}}return {data:{ok:true},error:null}}},
     auth:{getSession:async()=>({data:{session:{user:{id:D.staff.find(s=>s.id===ME_ID).user_id}}}}),signInWithPassword:async()=>({error:null}),signOut:async()=>({})},
     setMe:id=>{ME_ID=id},
     reset:async()=>{localStorage.removeItem(KEY);await seedAsync()}

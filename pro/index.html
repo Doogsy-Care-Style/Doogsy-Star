@@ -331,7 +331,7 @@ async function caja(arg){
   const itP=p=>`<button class="it ${p.controla_stock&&p.stock<=0?'out':''}" data-p="${p.id}" type="button"><b>${esc(p.nombre)}</b><div><span>${eur(p.precio)}</span> <small>${p.controla_stock?`· ${+p.stock} en stock`:''}</small></div></button>`;
   const itS=s=>`<button class="it" data-s="${s.id}" type="button"><b>${esc(s.nombre)}</b><div><span>${eur(s.precio)}</span> <small>· ${s.duracion} min</small></div></button>`;
   const addProd=p=>{if(!p)return;const l=CART.lineas.find(x=>x.tipo==='producto'&&x.ref_id===p.id);if(l)l.cantidad++;else CART.lineas.push({tipo:'producto',ref_id:p.id,nombre:p.nombre,cantidad:1,precio:+p.precio,iva:+p.iva,dto:0});
-    if(p.controla_stock&&p.stock<=0)toast(`Ojo: ${p.nombre} no tiene stock`);drawTicket()};
+    if(!+p.precio)toast(`Ojo: ${p.nombre} no tiene precio. Pónselo en el ticket o en Productos`);else if(p.controla_stock&&p.stock<=0)toast(`Ojo: ${p.nombre} no tiene stock`);drawTicket()};
   const addServ=s=>{if(!s)return;CART.lineas.push({tipo:'servicio',ref_id:s.id,nombre:s.nombre,cantidad:1,precio:+s.precio,iva:+s.iva,dto:0,categoria:s.categoria});drawTicket()};
   const drawCat=()=>{const q=norm($('scan').value);let h='';
     if(q){const ps=PROD.filter(p=>p.activo&&norm(`${p.nombre} ${p.marca} ${p.ean} ${p.categoria}`).includes(q)).slice(0,60),ss=SERV.filter(s=>s.activo&&norm(s.nombre).includes(q));h=(ss.length||ps.length)?`<div class="items">${ss.map(itS).join('')}${ps.map(itP).join('')}</div>`:'<div class="empty">Nada coincide.</div>'}
@@ -594,15 +594,15 @@ function vetForm(p,r){const isNew=!r;r=r||{tipo:'consulta',fecha:new Date().toIS
 function productos(){
   const cats=[...new Set(PROD.map(p=>p.categoria||'Tienda'))].sort();
   $('main').innerHTML=`<div class="top"><h1>Productos y stock</h1><span class="mu">${PROD.filter(p=>p.activo).length} productos</span><span class="sp"></span>
-    ${isAdmin()?'<button class="btn" id="pImp">Importar piensos de Star</button>':''}<button class="btn" id="pCsv">Exportar inventario</button><button class="btn p" id="pAdd">+ Producto</button></div>
+    ${isAdmin()?'<button class="btn" id="pImp">Importar piensos de Star</button>':''}<button class="btn" id="pCsv">Exportar inventario</button><button class="btn" id="pAlb">📷 Entrada por albarán</button><button class="btn p" id="pAdd">+ Producto</button></div>
     <div class="card" style="overflow:auto"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="srch" id="pq" placeholder="Buscar nombre, marca o código"><select id="pc" style="width:auto"><option value="">Todas las categorías</option>${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select>
-      <label class="ck" style="margin:0"><input type="checkbox" id="pl">Solo stock bajo</label></div><table id="pt" style="margin-top:10px"></table></div>`;
-  const draw=()=>{const q=norm($('pq').value),c=$('pc').value,low=$('pl').checked;
-    $('pt').innerHTML=`<tr><th>Producto</th><th>Categoría</th><th>Código</th><th class="r">PVP</th><th class="r">IVA</th><th class="r">Stock</th><th></th></tr>`+PROD.filter(p=>(!q||norm(`${p.nombre} ${p.marca} ${p.ean}`).includes(q))&&(!c||(p.categoria||'Tienda')===c)&&(!low||(p.controla_stock&&p.stock<=p.stock_min))).slice(0,500).map(p=>`<tr class="ck" data-p="${p.id}" style="${p.activo?'':'opacity:.5'}"><td><b style="font-weight:500">${esc(p.nombre)}</b></td><td>${esc(p.categoria)}</td><td class="mu sm">${esc(p.ean)}</td><td class="r nw">${eur(p.precio)}</td><td class="r">${p.iva}%</td><td class="r">${p.controla_stock?`<span class="tag ${p.stock<=0?'red':p.stock<=p.stock_min?'warm':'green'}">${+p.stock}</span>`:'—'}</td><td><button class="btn sm" data-in="${p.id}">+ Entrada</button></td></tr>`).join('');
+      <label class="ck" style="margin:0"><input type="checkbox" id="pl">Solo stock bajo</label><label class="ck" style="margin:0"><input type="checkbox" id="p0">Sin precio${PROD.some(p=>p.activo&&!+p.precio)?` (${PROD.filter(p=>p.activo&&!+p.precio).length})`:''}</label></div><table id="pt" style="margin-top:10px"></table></div>`;
+  const draw=()=>{const q=norm($('pq').value),c=$('pc').value,low=$('pl').checked,sinP=$('p0').checked;
+    $('pt').innerHTML=`<tr><th>Producto</th><th>Categoría</th><th>Código</th><th class="r">PVP</th><th class="r">IVA</th><th class="r">Stock</th><th></th></tr>`+PROD.filter(p=>(!q||norm(`${p.nombre} ${p.marca} ${p.ean}`).includes(q))&&(!c||(p.categoria||'Tienda')===c)&&(!low||(p.controla_stock&&p.stock<=p.stock_min))&&(!sinP||!+p.precio)).slice(0,500).map(p=>`<tr class="ck" data-p="${p.id}" style="${p.activo?'':'opacity:.5'}"><td><b style="font-weight:500">${esc(p.nombre)}</b></td><td>${esc(p.categoria)}</td><td class="mu sm">${esc(p.ean)}</td><td class="r nw">${eur(p.precio)}</td><td class="r">${p.iva}%</td><td class="r">${p.controla_stock?`<span class="tag ${p.stock<=0?'red':p.stock<=p.stock_min?'warm':'green'}">${+p.stock}</span>`:'—'}</td><td><button class="btn sm" data-in="${p.id}">+ Entrada</button></td></tr>`).join('');
     $('pt').querySelectorAll('tr[data-p]').forEach(tr=>tr.onclick=e=>{if(e.target.dataset.in)return;prodForm(PROD.find(p=>p.id===tr.dataset.p))});
     $('pt').querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>entrada(PROD.find(p=>p.id===b.dataset.in)))};
-  $('pq').oninput=$('pc').onchange=$('pl').onchange=draw;draw();
-  $('pAdd').onclick=()=>prodForm(null);
+  $('pq').oninput=$('pc').onchange=$('pl').onchange=$('p0').onchange=draw;draw();
+  $('pAdd').onclick=()=>prodForm(null);$('pAlb').onclick=albaran;
   $('pCsv').onclick=()=>csv([['Producto','Categoría','Marca','Código','PVP','IVA','Coste','Stock','Stock mínimo','Valor a coste'],...PROD.map(p=>[p.nombre,p.categoria,p.marca,p.ean,p.precio,p.iva,p.coste??'',p.stock,p.stock_min,r2((p.coste||0)*Math.max(0,p.stock))])],`inventario-${ymd(new Date())}.csv`);
   if($('pImp'))$('pImp').onclick=async()=>{const feeds=await (await fetch('catalogo-piensos.json')).json();let n=0;
     for(const [brand,name,kg,price] of feeds){const nombre=`${brand} ${name} ${String(kg).replace('.',',')} kg`;if(PROD.some(p=>p.nombre===nombre))continue;
@@ -626,6 +626,51 @@ function entrada(p,ajuste){modal(ajuste?`Ajustar stock · ${p.nombre}`:`Entrada 
   $('sOk').onclick=async()=>{const v=+$('sQ').value;if(isNaN(v)){toast('Pon un número');return}const delta=ajuste?v-p.stock:v;if(!delta){dlg.close();return}
     const {error}=await sb.from('productos').update({stock:+p.stock+delta}).eq('id',p.id);if(error){toast(error.message);return}
     await sb.from('stock_movs').insert({producto_id:p.id,cantidad:delta,motivo:ajuste?'ajuste':'compra',ref:$('sR').value.trim(),staff_id:ME.id});dlg.close();await loadBase();toast('Stock actualizado');productos()}}
+
+/* ---------- entrada por albarán (IA) ---------- */
+function fotoJpeg(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error('No se puede abrir la foto'))};im.src=u})}
+function albaran(){let fotos=[];
+  modal('Entrada por albarán',`<p class="mu">Haz una foto a cada página del albarán (o elígelas de la galería). La IA lee los productos y las cantidades, y antes de sumar nada al stock lo revisas tú.</p>
+    <label class="btn" style="display:inline-block;margin:6px 0">📷 Añadir fotos<input type="file" id="aF" accept="image/*" multiple style="display:none"></label>
+    <div id="aV" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>`,
+    `<button class="btn" type="button" onclick="dlg.close()">Cancelar</button><button class="btn p" id="aGo" type="button" disabled>Leer albarán</button>`);
+  const pinta=()=>{$('aV').innerHTML=fotos.map((f,i)=>`<div style="position:relative"><img src="${f}" style="width:90px;height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--line)"><button type="button" class="btn sm d" data-x="${i}" style="position:absolute;top:4px;right:4px;padding:0 8px" aria-label="Quitar foto">×</button></div>`).join('');
+    $('aV').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{fotos.splice(+b.dataset.x,1);pinta()});$('aGo').disabled=!fotos.length};
+  $('aF').onchange=async e=>{for(const f of e.target.files){if(fotos.length>=8){toast('Máximo 8 fotos por albarán');break}try{fotos.push(await fotoJpeg(f))}catch(x){toast(x.message)}}e.target.value='';pinta()};
+  $('aGo').onclick=async()=>{$('aGo').disabled=true;$('aGo').textContent='Leyendo… (unos segundos)';
+    const r=await fn('albaran-ia',{fotos});
+    if(r.error){toast('No se ha podido leer: '+r.error);$('aGo').disabled=false;$('aGo').textContent='Leer albarán';return}
+    if(!(r.data.lineas||[]).length){toast('No he encontrado productos en las fotos. Prueba con una foto más nítida.');$('aGo').disabled=false;$('aGo').textContent='Leer albarán';return}
+    albaranRevisar(r.data)}}
+function albaranRevisar(d){
+  const L=d.lineas.map(l=>({...l,cantidad:Math.max(0,Math.round(+l.cantidad||0)),producto_id:PROD.some(p=>p.id===l.producto_id)?l.producto_id:''}));
+  const act=PROD.filter(p=>p.activo).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+  const ref=['Albarán',d.numero,d.proveedor&&'· '+d.proveedor].filter(Boolean).join(' ');
+  modal('Revisa el albarán',`<p class="mu">Comprueba cada línea. Si un producto no está emparejado bien, elígelo en la lista. Los que queden como <b>nuevo</b> se crean con el nombre leído y <b>sin precio</b>: pónselo después (filtro «Sin precio» en Productos).</p>
+    <label>Referencia</label><input id="rR" value="${esc(ref)}" placeholder="Ej.: Albarán 1234 · Gosbi">
+    <div style="overflow:auto;margin-top:10px"><table id="rT"></table></div>`,
+    `<button class="btn" type="button" onclick="dlg.close()">Cancelar</button><button class="btn p" id="rOk" type="button">Sumar al stock</button>`,true);
+  const pinta=()=>{$('rT').innerHTML=`<tr><th>Leído en el albarán</th><th>Producto</th><th class="r">Unidades</th><th></th></tr>`+L.map((l,i)=>`<tr><td class="sm">${esc(l.leido)}</td>
+      <td><select data-p="${i}" style="min-width:220px;${l.producto_id?'':'border-color:var(--warm)'}"><option value="">➕ Producto nuevo</option>${act.map(p=>`<option value="${p.id}" ${p.id===l.producto_id?'selected':''}>${esc(p.nombre)}</option>`).join('')}</select></td>
+      <td class="r"><input data-q="${i}" type="number" min="0" step="1" value="${l.cantidad}" style="width:80px;text-align:right"></td>
+      <td><button type="button" class="btn sm d" data-rm="${i}" style="padding:2px 10px" aria-label="Quitar línea">×</button></td></tr>`).join('');
+    $('rT').querySelectorAll('[data-p]').forEach(s=>s.onchange=()=>{L[+s.dataset.p].producto_id=s.value;pinta()});
+    $('rT').querySelectorAll('[data-q]').forEach(s=>s.oninput=()=>{L[+s.dataset.q].cantidad=Math.max(0,+s.value||0)});
+    $('rT').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{L.splice(+b.dataset.rm,1);pinta()});
+    const nn=L.filter(l=>!l.producto_id).length;$('rOk').textContent=`Sumar al stock (${L.filter(l=>l.cantidad>0).length} líneas${nn?`, ${nn} nuevos`:''})`};
+  pinta();
+  $('rOk').onclick=async()=>{const ok=L.filter(l=>l.cantidad>0);if(!ok.length){toast('No hay unidades que sumar');return}
+    $('rOk').disabled=true;const R=$('rR').value.trim()||'Albarán';let n=0,nuevos=0,fallos=0;
+    const suma={};for(const l of ok)if(l.producto_id)suma[l.producto_id]=(suma[l.producto_id]||0)+l.cantidad;
+    for(const [id,q] of Object.entries(suma)){const p=PROD.find(x=>x.id===id);
+      const {error}=await sb.from('productos').update({stock:+p.stock+q}).eq('id',id);if(error){fallos++;continue}
+      await sb.from('stock_movs').insert({producto_id:id,cantidad:q,motivo:'compra',ref:R,staff_id:ME.id});n++}
+    for(const l of ok.filter(l=>!l.producto_id)){
+      const r=await sb.from('productos').insert({nombre:l.leido,categoria:'Tienda',marca:'',ean:'',precio:0,iva:21,stock:l.cantidad,stock_min:0,controla_stock:true,activo:true}).select().single();
+      if(r.error){fallos++;continue}await sb.from('stock_movs').insert({producto_id:r.data.id,cantidad:l.cantidad,motivo:'compra',ref:R,staff_id:ME.id});nuevos++}
+    dlg.close();await loadBase();productos();
+    toast(`Stock sumado: ${n} productos${nuevos?` y ${nuevos} nuevos sin precio`:''}${fallos?` · ${fallos} con error`:''}`);
+    if(nuevos){$('p0').checked=true;$('p0').onchange()}}}
 
 /* ---------- informes ---------- */
 let REP={r:'mes'};
