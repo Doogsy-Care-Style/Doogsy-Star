@@ -163,7 +163,7 @@ const PAGO={efectivo:'Efectivo',tarjeta:'Tarjeta',bizum:'Bizum',star:'Star'};
 const TIPOF={F1:'Factura',F2:'Ticket',R1:'Rectificativa',R5:'Devolución'};
 const VET_T={consulta:['Consulta','#5C8982'],vacuna:['Vacuna','#B9733F'],desparasitacion:['Desparasitación','#7C6BB0'],tratamiento:['Tratamiento','#3E8E7E'],cirugia:['Cirugía','#B4472F'],analitica:['Analítica','#8A6A44'],nota:['Nota','#86776A']};
 const rolL=r=>({admin:'Administración',mostrador:'Mostrador',peluqueria:'Peluquería',veterinario:'Veterinaria'}[r]||r);
-const MENU={admin:['agenda','caja','clientes','vet','productos','informes','servicios','equipo','ajustes'],mostrador:['agenda','caja','clientes','vet','productos'],peluqueria:['agenda','caja','clientes'],veterinario:['agenda','vet','clientes','caja']};
+const MENU={admin:['agenda','caja','clientes','vet','productos','ajustes'],mostrador:['agenda','caja','clientes','vet','productos'],peluqueria:['agenda','caja','clientes'],veterinario:['agenda','vet','clientes','caja']};
 const LBL={agenda:'Agenda',caja:'Caja',clientes:'Clientes',vet:'Veterinaria',productos:'Productos',informes:'Informes',servicios:'Servicios',equipo:'Equipo',ajustes:'Ajustes'};
 let ME=null,STAFF=[],CLI=[],PET=[],SERV=[],PROD=[],EMP={},view='agenda',day=new Date();day.setHours(0,0,0,0);
 const H0=8,H1=21,SLOT=15,HS=18;
@@ -203,9 +203,9 @@ async function refresh(){await loadBase();render()}
 function nav(){const items=(MENU[ME.rol]||MENU.mostrador);
   $('nav').innerHTML=items.map(k=>`<a data-v="${k}" class="${view===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${LBL[k]}</a>`).join('');
   $('nav').querySelectorAll('a').forEach(a=>a.onclick=()=>go(a.dataset.v))}
-function go(v){let k=v.split('/')[0];if(!(MENU[ME.rol]||[]).includes(k)){v=MENU[ME.rol][0];k=v}view=k;if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);nav();render(v)}
+function go(v){let k=v.split('/')[0];if(['informes','servicios','equipo'].includes(k)){v='ajustes/'+k;k='ajustes'}if(!(MENU[ME.rol]||[]).includes(k)){v=MENU[ME.rol][0];k=v}view=k;if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);nav();render(v)}
 function render(v){v=v||location.hash.slice(1)||view;const [k,arg]=v.split('/');
-  ({agenda,caja:()=>caja(arg),clientes:()=>arg?ficha(arg):clientes(),vet:()=>arg?historia(arg):vet(),productos,informes,servicios,equipo,ajustes}[k]||agenda)()}
+  ({agenda,caja:()=>caja(arg),clientes:()=>arg?ficha(arg):clientes(),vet:()=>arg?historia(arg):vet(),productos,ajustes:()=>({informes,servicios,equipo}[arg]||ajustes)()}[k]||agenda)()}
 window.addEventListener('hashchange',()=>{if(ME)go(location.hash.slice(1)||'agenda')});
 
 /* ---------- agenda ---------- */
@@ -698,7 +698,7 @@ async function informes(){
   const top=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k+` (${v[0]})`,v[1]]).sort((a,b)=>b[1]-a[1]).slice(0,10));
   const low=PROD.filter(p=>p.activo&&p.controla_stock&&p.stock<=p.stock_min);
   const last=new Date(to-864e5);
-  $('main').innerHTML=`<div class="top"><h1>Informes</h1><span class="sp"></span><div class="tabs" id="rr">${[['hoy','Hoy'],['semana','Semana'],['mes','Mes'],['30','30 días'],['anio','Año'],['custom','Fechas']].map(([k,l])=>`<button type="button" data-r="${k}" class="${REP.r===k?'on':''}">${l}</button>`).join('')}</div>
+  $('main').innerHTML=`${ajTabs('informes')}<div class="top"><h1>Informes</h1><span class="sp"></span><div class="tabs" id="rr">${[['hoy','Hoy'],['semana','Semana'],['mes','Mes'],['30','30 días'],['anio','Año'],['custom','Fechas']].map(([k,l])=>`<button type="button" data-r="${k}" class="${REP.r===k?'on':''}">${l}</button>`).join('')}</div>
       <span id="rc" style="${REP.r==='custom'?'':'display:none'}"><input type="date" id="rf" value="${REP.f||ymd(from)}" style="width:auto"> – <input type="date" id="rt" value="${REP.t||ymd(last)}" style="width:auto"></span></div>
     <p class="mu" style="margin-top:-6px">${fdate(from)} – ${fdate(last)}</p>
     <div class="grid4"><div class="kpi"><small>Ventas (IVA incl.)</small><b>${eur(tot)}</b></div><div class="kpi"><small>Tickets</small><b>${n}</b></div><div class="kpi"><small>Ticket medio</small><b>${eur(n?tot/n:0)}</b></div><div class="kpi"><small>Margen en productos</small><b>${eur(margen)}</b></div>
@@ -717,14 +717,14 @@ async function informes(){
 /* ---------- servicios, equipo, ajustes ---------- */
 function servicios(){
   const rows=SERV.map(s=>`<tr data-id="${s.id}"><td><input data-f="nombre" value="${esc(s.nombre)}"></td><td><select data-f="categoria">${['peluqueria','veterinaria','otro'].map(c=>`<option value="${c}" ${c===s.categoria?'selected':''}>${({peluqueria:'Peluquería',veterinaria:'Veterinaria',otro:'Otro'})[c]}</option>`).join('')}</select></td><td><input data-f="duracion" type="number" step="5" value="${s.duracion}" style="width:90px"></td><td><input data-f="precio" type="number" step="0.01" value="${s.precio}" style="width:100px"></td><td><input data-f="iva" type="number" value="${s.iva}" style="width:70px"></td><td><input data-f="activo" type="checkbox" ${s.activo?'checked':''}></td></tr>`).join('');
-  $('main').innerHTML=`<div class="top"><h1>Servicios y precios</h1><span class="sp"></span><button class="btn" id="sAdd">+ Servicio</button><button class="btn p" id="sSave">Guardar cambios</button></div>
+  $('main').innerHTML=`${ajTabs('servicios')}<div class="top"><h1>Servicios y precios</h1><span class="sp"></span><button class="btn" id="sAdd">+ Servicio</button><button class="btn p" id="sSave">Guardar cambios</button></div>
     <div class="card" style="overflow:auto"><table><tr><th>Nombre</th><th>Tipo</th><th>Minutos</th><th>Precio (IVA incl.)</th><th>IVA %</th><th>Activo</th></tr>${rows}</table></div>
     <p class="mu sm" style="margin-top:10px">Confirma con tu gestoría el IVA de los servicios veterinarios y de peluquería.</p>`;
   $('sAdd').onclick=async()=>{const {error}=await sb.from('servicios').insert({nombre:'Nuevo servicio',categoria:'peluqueria',duracion:60,precio:0,iva:21,activo:true,orden:SERV.length+1});if(error){toast(error.message);return}await loadBase();servicios()};
   $('sSave').onclick=async()=>{for(const tr of $('main').querySelectorAll('tr[data-id]')){const o={};tr.querySelectorAll('[data-f]').forEach(i=>o[i.dataset.f]=i.type==='checkbox'?i.checked:i.type==='number'?+i.value:i.value);
       const {error}=await sb.from('servicios').update(o).eq('id',tr.dataset.id);if(error){toast(error.message);return}}await loadBase();toast('Servicios guardados');servicios()}}
 function equipo(){
-  $('main').innerHTML=`<div class="top"><h1>Equipo</h1><span class="sp"></span><button class="btn p" id="eAdd">+ Persona</button></div>
+  $('main').innerHTML=`${ajTabs('equipo')}<div class="top"><h1>Equipo</h1><span class="sp"></span><button class="btn p" id="eAdd">+ Persona</button></div>
     <div class="card" style="overflow:auto"><table><tr><th>Nombre</th><th>Email</th><th>Puesto</th><th>Color</th><th>Sale en la agenda</th><th>Activo</th><th></th></tr>
     ${STAFF.map(s=>`<tr data-id="${s.id}"><td><input data-f="nombre" value="${esc(s.nombre)}"></td><td class="mu">${esc(s.email||'')}</td><td><select data-f="rol">${['admin','mostrador','peluqueria','veterinario'].map(r=>`<option value="${r}" ${r===s.rol?'selected':''}>${rolL(r)}</option>`).join('')}</select></td>
       <td><input data-f="color" type="color" value="${esc(s.color||'#5C8982')}" style="width:52px;padding:2px"></td><td><input data-f="agenda" type="checkbox" ${s.agenda?'checked':''}></td><td><input data-f="activo" type="checkbox" ${s.activo?'checked':''}></td>
@@ -740,9 +740,11 @@ function equipo(){
       <label class="ck"><input type="checkbox" id="aA" checked>Sale en la agenda</label>`,`<button class="btn" type="button" onclick="dlg.close()">Cancelar</button><button class="btn p" id="aOk" type="button">Crear cuenta</button>`);
     $('aOk').onclick=async()=>{$('aOk').disabled=true;const r=await fn('staff-admin',{action:'create',nombre:$('aN').value,email:$('aE').value,password:$('aP').value,rol:$('aR').value,color:$('aC').value,agenda:$('aA').checked});
       $('aOk').disabled=false;if(r.error){toast('No se ha podido: '+r.error);return}dlg.close();await loadBase();toast('Cuenta creada');equipo()}}}
+const AJ=[['','Empresa'],['informes','Informes'],['servicios','Servicios'],['equipo','Equipo']];
+const ajTabs=k=>`<div class="tabs" style="margin-bottom:14px">${AJ.map(([v,l])=>`<button type="button" class="${v===k?'on':''}" onclick="go('ajustes${v?'/'+v:''}')">${l}</button>`).join('')}</div>`;
 function ajustes(){
   const e=EMP;
-  $('main').innerHTML=`<div class="top"><h1>Ajustes</h1></div>
+  $('main').innerHTML=`${ajTabs('')}<div class="top"><h1>Ajustes</h1></div>
     <div class="card"><h2>Datos de la empresa</h2><p class="mu sm">Salen en los tickets y facturas. Sin razón social y NIF la caja no deja cobrar.</p>
       <div class="grid2"><div><label>Razón social</label><input id="jR" value="${esc(e.razon)}"></div><div><label>NIF</label><input id="jN" value="${esc(e.nif)}"></div></div>
       <label>Dirección</label><input id="jD" value="${esc(e.direccion)}"><div class="grid3"><div><label>Código postal</label><input id="jC" value="${esc(e.cp)}"></div><div><label>Ciudad</label><input id="jCi" value="${esc(e.ciudad)}"></div><div><label>Teléfono</label><input id="jT" value="${esc(e.tel)}"></div></div>
