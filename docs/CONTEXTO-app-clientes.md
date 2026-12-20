@@ -16,7 +16,9 @@
 
 **Pendiente de David:** horario real (puesto L-V 9:30–14 y 16:30–20, S 10–14), teléfono y WhatsApp de la tienda, entrada por SMS o por email, si las reservas se confirman solas o las confirma el equipo.
 
-**Para lanzar:** el cambio de entrega lo escribe ahora la app directamente en `subs.data`; en real debe hacerlo una función del servidor que compruebe los límites (y una política para que el cliente lea su propia fila de `subs`).  login real de clientes (Supabase Auth), aplicar SQL, desplegar la función doggy, quitar el modo prueba.
+**Cambios de entrega del pienso Star:** los guarda la función del servidor `star_mover_pienso` (en `supabase-gestion-3.sql`, con límites y saldo) y salen en Gestión › Tareas › «Cambios de los clientes». La próxima entrega deja de serlo cuando la tienda la marca como enviada/entregada (`data.done`). La política para que el cliente lea su propia fila de `subs` también está en `supabase-gestion-3.sql`.
+
+**Para lanzar:** login real de clientes (Supabase Auth), aplicar SQL, desplegar la función doggy, quitar el modo prueba.
 
 **Normas de David:** español; comentar cambios grandes antes; nunca pedir ni guardar claves secretas; primero diseño en prueba y después lanzar.
 Commits como `Doogsy-Care-Style <Doogsy-Care-Style@users.noreply.github.com>`.

@@ -260,7 +260,8 @@ const hasFeed=s=>!!(s&&+s.days>0&&(s.varId||s.brand)&&s.start);
 const feedEp=s=>s.ep||0;
 const feedShift=(s,k)=>(s.post||[]).filter(x=>x.k<=k&&(x.ep||0)===feedEp(s)).reduce((a,x)=>a+(+x.d||0),0);
 const feedDate=(s,k)=>addD(new Date(s.start+'T12:00:00'),k*s.days+feedShift(s,k));
-const feedSent=(s,k)=>!!(((s.sent||{})['pienso_e'+feedEp(s)+'_'+k])||{}).at;
+// una entrega deja de ser «la próxima» cuando la tienda la marca como enviada o entregada (data.done); el aviso (data.sent) no la cierra
+const feedSent=(s,k)=>!!(((s.done||{})['pienso_e'+feedEp(s)+'_'+k])||{}).at;
 function nextFeed(s,f){f=f||D0();for(let k=1;k<800;k++){const d=feedDate(s,k);if(d>=f&&!feedSent(s,k))return {k,d}}return {k:1,d:feedDate(s,1)}}
 const feedUnit=s=>(+s.bagPrice||0)*(1-((STAR_CFG&&STAR_CFG.feedDisc)??10)/100);
 const sacoTxt=s=>`${s.brand||''} ${s.variety||''}${+s.bag?` · saco de ${String(+s.bag).replace('.',',')} kg`:''}`.trim();
@@ -280,11 +281,12 @@ function cambiarEntrega(){const o=entregaOpciones(),pn=esc(SUB.dog||CUR?.nombre|
   $('mvOk').onclick=async()=>{if(!sel)return;$('mvOk').disabled=true;try{await moverEntrega(o.k,sel);dlg.close();toast('Entrega cambiada al '+dCorta(addD(o.d,sel)));go(view)}catch(e){$('mvOk').disabled=false;toast(e.message||'No se pudo cambiar')}}}
 async function moverEntrega(k,d){const {data:row}=await sb.from('subs').select('*').eq('id',ME.star_sub).maybeSingle();const s=row?.data;if(!s)throw new Error('No encontramos tu plan');
   if(nextFeed(s).k!==k)throw new Error('Tu entrega ha cambiado. Vuelve a intentarlo');await starCfg();
-  const now=new Date().toISOString(),ep=feedEp(s),C=TIENDA.piensoStar;let up;
-  if(d>0){if(d>C.retrasarMax)throw new Error('Demasiados días');const cr=r2(d/s.days*feedUnit(s));up={post:[...(s.post||[]),{k,d,ep,at:now,cr,by:'app'}],saldo:r2((+s.saldo||0)+cr)}}
-  else{if(-d>C.adelantarMax||!entregaOpciones().ad.includes(-d))throw new Error('No se puede adelantar tanto');
-    up={post:[...(s.post||[]),{k,d,ep,at:now,cr:0,by:'app'},{k:k+1,d:-d,ep,at:now,cr:0,by:'app'}]}}
-  const data={...s,...up};const {error}=await sb.from('subs').update({data}).eq('id',ME.star_sub);if(error)throw error;SUB=data}
+  const C=TIENDA.piensoStar;
+  if(d>0){if(d>C.retrasarMax)throw new Error('Demasiados días')}
+  else{if(-d>C.adelantarMax||!entregaOpciones().ad.includes(-d))throw new Error('No se puede adelantar tanto')}
+  // lo guarda la función del servidor star_mover_pienso (supabase-gestion-3.sql): retrasar = esta entrega y las siguientes, con saldo a favor; adelantar = solo esta
+  const {error}=await sb.rpc('star_mover_pienso',{p_sub:ME.star_sub,p_k:k,p_dias:d});if(error)throw error;
+  const {data:r}=await sb.from('subs').select('data').eq('id',ME.star_sub).maybeSingle();if(r&&r.data)SUB=r.data}
 function entregaCard(){if(!hasFeed(SUB))return '';const {d}=nextFeed(SUB),n=diasHasta(d),sig=[1,2].map(i=>feedDate(SUB,nextFeed(SUB).k+i));
   return `<div class="card star"><span class="mu sm">Pienso de tu plan Star</span><h2 style="color:#fff;margin-top:2px">${esc(SUB.brand||'')}</h2><p style="margin:2px 0 0;opacity:.9">${esc(`${SUB.variety||''}${+SUB.bag?` · saco de ${String(+SUB.bag).replace('.',',')} kg`:''}`)}</p>
     <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.2)"><span class="mu sm">Próxima entrega</span><br><b style="font-size:20px;font-weight:500">${dLarga(d)}</b> <span class="sm mu">· ${cuando(n)}</span></div>

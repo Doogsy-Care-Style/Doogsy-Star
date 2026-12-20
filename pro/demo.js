@@ -7,7 +7,10 @@ const BASE=(document.currentScript&&document.currentScript.src||location.href).r
 const uid=()=>crypto.randomUUID();
 const iso=d=>new Date(d).toISOString();
 let D=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+let LAST='';
+const save=()=>{try{LAST=JSON.stringify(D);localStorage.setItem(KEY,LAST)}catch(e){}};
+// si otra pestaña (la app de clientes o Gestión) ha cambiado los datos de prueba, se recogen antes de cada consulta
+const sync=()=>{try{const raw=localStorage.getItem(KEY);if(raw&&raw!==LAST){D=JSON.parse(raw);LAST=raw}}catch(e){}};
 async function sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase()}
 const pad=n=>String(n).padStart(2,'0');
 function madrid(d){const s=d.toLocaleString('sv-SE',{timeZone:'Europe/Madrid'}).replace(' ','T');const off=-Math.round((new Date(d.toLocaleString('en-US',{timeZone:'UTC'}))-new Date(d.toLocaleString('en-US',{timeZone:'Europe/Madrid'})))/60000);const sg=off>=0?'+':'-',a=Math.abs(off);return s+sg+pad(Math.floor(a/60))+':'+pad(a%60)}
@@ -59,14 +62,14 @@ class Q{
   update(x){this.op='update';this.patch=x;return this}
   delete(){this.op='delete';return this}
   then(a,b){return Promise.resolve().then(()=>this.run()).then(a,b)}
-  run(){
+  run(){sync();
     const T=D[this.t]||(D[this.t]=[]);const m=r=>this.f.every(fn=>fn(r));let out;
     if(this.t==='facturas'&&(this.op==='update'||this.op==='delete'))return {data:null,error:{message:'Las facturas no se pueden modificar ni borrar. Haz una factura rectificativa.'}};
     if(this.op==='select'){out=T.filter(m);for(const [k,asc] of [...this.os].reverse())out.sort((x,y)=>{const a=x[k],b=y[k];if(a==null&&b==null)return 0;if(a==null)return 1;if(b==null)return -1;return (typeof a==='number'&&typeof b==='number'?a-b:String(a).localeCompare(String(b),'es'))*(asc?1:-1)});
       const count=out.length;if(this.lim!=null)out=out.slice(0,this.lim);out=out.map(r=>JSON.parse(JSON.stringify(r)));
       if(this.one){if(!out.length)return this.one===2?{data:null,error:{message:'No encontrado'}}:{data:null,error:null};return {data:out[0],error:null}}
       return {data:this.head?null:out,error:null,count,status:200}}
-    if(this.op==='insert'||this.op==='upsert'){out=[];for(const r0 of this.rows){const r={id:uid(),created_at:iso(new Date()),...r0};if(this.op==='upsert'){const i=T.findIndex(x=>x.id===r.id);if(i>=0){Object.assign(T[i],r0);out.push(T[i]);continue}}T.push(r);out.push(r)}save();
+    if(this.op==='insert'||this.op==='upsert'){out=[];for(const r0 of this.rows){const r={id:uid(),created_at:iso(new Date()),...r0};if(this.op==='upsert'){const i=T.findIndex(x=>r0.clave!=null?x.clave===r0.clave:x.id===r.id);if(i>=0){Object.assign(T[i],r0);out.push(T[i]);continue}}T.push(r);out.push(r)}save();
       const o=JSON.parse(JSON.stringify(out));return {data:this.ret?(this.one?o[0]:o):null,error:null}}
     if(this.op==='update'){out=T.filter(m);out.forEach(r=>Object.assign(r,this.patch));save();return {data:this.ret?JSON.parse(JSON.stringify(this.one?out[0]:out)):null,error:null}}
     if(this.op==='delete'){D[this.t]=T.filter(r=>!m(r));save();return {data:null,error:null}}
@@ -101,6 +104,15 @@ function seed(){
     empresa:[{id:1,razon:'Doogsy Care Style (datos de prueba)',nif:'B00000000',direccion:'Molina de Segura, Murcia',cp:'30500',ciudad:'Molina de Segura',tel:'',email:'compras@doogsy.com',pie_ticket:'Gracias por cuidar de tu peludito con Doogsy',verifactu:false}],
     subs:[0,1,2].map(i=>({id:'demo-star-'+i,data:{dog:N[i][3],planName:['Star Plus','Star','Star Premium'][i],cuota:[29.9,24.9,52.9][i],pay:'activo',status:'activa',baths:[6,4,7][i],cuts:[1,0,2][i],autowash:[2,1,4][i],vacInc:true,brand:['Gosbi Grain Free','Amity','Gosbi Grain Free'][i],variety:['Adult Mini Fish with Lamb','Premium Lamb & Rice','Adult Mini Light'][i],kg:[7,15,2][i],bagDays:[87,40,22][i],start:iso(at(-[120,75,200][i],10)).slice(0,10)}}))};
 }
+
+// completa las suscripciones de prueba con lo que necesita el cálculo de avisos (pienso cada X días, vacuna, desparasitación, Seresto)
+function enrichSubs(){const t=new Date();t.setHours(12,0,0,0);const day=n=>{const x=new Date(t);x.setDate(x.getDate()+n);return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`};
+  (D.subs||[]).forEach((r,i)=>{const d=r.data;if(d.days&&d.owner)return;const c=D.clientes.find(x=>x.star_sub===r.id)||{};
+    const days=+d.bagDays||[87,40,22][i%3];
+    const pet=D.mascotas.find(m=>m.cliente_id===c.id),pr=D.productos.find(p=>p.categoria==='Pienso'&&d.brand&&p.nombre.startsWith(d.brand)&&p.nombre.includes(d.variety||'')&&p.nombre.includes(' '+String(d.bag||d.kg).replace('.',',')+' kg'));
+    Object.assign(d,{owner:{name:c.nombre||'',last:c.apellidos||'',tel:c.tel||''},days,bagDays:days,bag:d.bag||d.kg,kg:pet?+pet.peso:d.kg,varId:d.varId||'demo-'+i,bagPrice:pr?+pr.precio:[64.9,58.5,24.9][i%3],
+      start:day(-(days-[4,1,-2][i%3])),created:new Date(t.getTime()-[200,120,90][i%3]*864e5).toISOString(),
+      vacDate:day([-361,-200,-330][i%3]),lastDw:day([-88,-30,-60][i%3]),serDate:day([-238,-100,-20][i%3]),coat:['rizado','largo','largo'][i%3],birthday:i===2?day(2).replace(/^\d{4}/,'2019'):'',post:d.post||[],sent:d.sent||{},done:d.done||{},saldo:d.saldo||0})});save()}
 async function seedAsync(){
   D=seed();
   try{const feeds=await (await fetch(BASE+'catalogo-piensos.json')).json();
@@ -118,7 +130,7 @@ async function seedAsync(){
     try{await emitir({lineas:lines,pagos:[{metodo:['tarjeta','efectivo','bizum'][k%3],importe:Math.round(tot*100)/100}],cliente_id:D.clientes[k%D.clientes.length].id,cliente_nombre:''},when)}catch(e){console.warn(e)}}}
   // devolver el stock vendido para que el inventario de prueba sea coherente
   D.stock_movs=[];prods.forEach((p,i)=>p.stock=[0,2,4,6,8][i%5]+(p.iva===21?[12,3,1,20,15,6,0,9][i%8]:0));
-  ME_ID='st-admin';
+  ME_ID='st-admin';enrichSubs();
   const P=D.mascotas;const vr=(pi,dd,tipo,o)=>D.vet_registros.push({id:uid(),mascota_id:P[pi].id,staff_id:'st-vet',fecha:iso(new Date(Date.now()+dd*864e5)),tipo,motivo:'',anamnesis:'',exploracion:'',diagnostico:'',tratamiento:'',peso:P[pi].peso,temperatura:null,producto:'',lote:'',proxima:null,proxima_que:'',medicamentos:[],created_at:iso(new Date()),...o});
   const ymd=d=>{const x=new Date(Date.now()+d*864e5);return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`};
   vr(0,-350,'vacuna',{producto:'Rabisin',lote:'L2311A',proxima:ymd(15),proxima_que:'Vacuna de la rabia'});
@@ -134,6 +146,7 @@ async function seedAsync(){
 window.makeDemoDb=async function(){
   try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null}
   if(!D)await seedAsync();
+  if((D.subs||[]).some(r=>!r.data.days||!r.data.owner))enrichSubs();
   if(!D.servicios.some(s=>/autolavado/i.test(s.nombre))){D.servicios.push({id:uid(),nombre:'Autolavado (ficha)',categoria:'peluqueria',duracion:15,precio:6,iva:21,activo:true,orden:30});save()}
   // suscripciones de prueba con los mismos campos que la app Star: days (un saco cada X días), bag (kg del saco), kg (peso del perro), varId, bagPrice
   let ch=0;(D.subs||[]).forEach((s,i)=>{const d=s.data;if(!d||d.days||!d.bagDays)return;const cli=D.clientes.find(c=>c.star_sub===s.id),pet=cli&&D.mascotas.find(m=>m.cliente_id===cli.id);
@@ -142,7 +155,15 @@ window.makeDemoDb=async function(){
   return {
     demo:true,
     from:t=>new Q(t),
-    rpc:async(n,a)=>{try{if(n==='emitir_factura')return {data:await emitir(a.p),error:null};return {data:null,error:{message:'Función desconocida'}}}catch(e){return {data:null,error:{message:e.message}}}},
+    rpc:async(n,a)=>{sync();try{if(n==='emitir_factura')return {data:await emitir(a.p),error:null};
+      if(n==='star_mover_pienso'){const r=D.subs.find(x=>x.id===a.p_sub);if(!r)throw new Error('Suscripción no encontrada');const d=r.data,dias=+a.p_dias,k=+a.p_k,ep=d.ep||0;
+        if(!(k>=1)||!dias||dias>30||dias<-14)throw new Error('Se puede retrasar hasta 30 días o adelantar hasta 14');if(((d.done||{})['pienso_e'+ep+'_'+k]||{}).at)throw new Error('Esa entrega ya está enviada');
+        const by=/\/app\//.test(location.pathname)?'app':'tienda',at=new Date().toISOString();let cr=0;
+        if(dias>0){cr=Math.round(dias/d.days*(+d.bagPrice||0)*0.9*100)/100;d.post=[...(d.post||[]),{k,d:dias,ep,at,cr,by}];d.saldo=Math.round(((+d.saldo||0)+cr)*100)/100}
+        else d.post=[...(d.post||[]),{k,d:dias,ep,at,cr:0,by},{k:k+1,d:-dias,ep,at,cr:0,by}];save();return {data:{ok:true,by,cr},error:null}}
+      if(n==='star_marcar'){const r=D.subs.find(x=>x.id===a.p_sub);if(!r)throw new Error('Suscripción no encontrada');const d=r.data,f=a.p_campo;if(!['sent','done'].includes(f))throw new Error('Campo no válido');
+        d[f]={...(d[f]||{}),[a.p_clave]:{...((d[f]||{})[a.p_clave]||{}),at:new Date().toISOString(),...(a.p_eleccion?{choice:a.p_eleccion}:{})}};save();return {data:{ok:true},error:null}}
+      return {data:null,error:{message:'Función desconocida'}}}catch(e){return {data:null,error:{message:e.message}}}},
     functions:{invoke:async(n,{body})=>{if(n==='albaran-ia'){
         // simulación: en modo prueba no se llama a la IA; devuelve un albarán de ejemplo con productos que ya existen y dos nuevos
         await new Promise(r=>setTimeout(r,1800));const P=D.productos.filter(p=>p.activo),pick=t=>P.find(p=>p.nombre.startsWith(t))||null;

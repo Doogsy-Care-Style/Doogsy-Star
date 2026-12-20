@@ -11,6 +11,7 @@
 <script src="../supabase.js"></script>
 <script src="qrcode.js"></script>
 <script src="demo.js"></script>
+<script src="star-calc.js"></script>
 <style>
 :root{color-scheme:light;--bg:#FAF4EC;--card:#FFFDF9;--ink:#2F2722;--mu:#86776A;--line:#EEE2D3;--sand:#F6EBDD;--field:#FFFBF5;--teal:#3F6A63;--warm:#B9733F;--warmbg:#FBEBDD;--red:#B4472F;--green:#3F7A4A;
 --goldg:linear-gradient(120deg,#2E524C 0%,#5C8982 35%,#9EC2BB 50%,#4A7A72 65%,#2B4C46 100%);--copper:linear-gradient(120deg,#7E4A22,#C98D57 45%,#E7BE8F 55%,#9A6232);--ui:Jost,system-ui,sans-serif;--serif:'Cormorant Garamond',Georgia,serif}
@@ -40,6 +41,9 @@ h1{font-size:30px}h2{font-size:23px}h3{font-size:19px}
 .brand b{font:500 22px var(--serif);display:block;line-height:1}.brand small{color:var(--mu);font-size:12px}
 .nav{display:flex;flex-direction:column;gap:2px}
 .nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:500;cursor:pointer}
+.nav a{position:relative}.nav a .nb{margin-left:auto;background:var(--warm);color:#fff;border-radius:99px;font-size:11px;font-weight:600;padding:1px 7px;line-height:16px}
+.tsec h2 small{font-size:13px;color:var(--mu);font-weight:500;margin-left:6px}.tarea{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.tarea>.tag{flex:none;margin-top:2px}.tarea .tx{flex:1;min-width:0}.tarea .ac{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:52%}
+@media(max-width:700px){.tarea{flex-wrap:wrap}.tarea .ac{max-width:none;width:100%;justify-content:flex-start}.nav a .nb{position:absolute;top:0;right:2px;margin:0}}
 .nav a.on{background:var(--warmbg);color:var(--warm)}
 .nav a svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .me{margin-top:auto;font-size:13px;color:var(--mu);padding:8px}
@@ -155,7 +159,7 @@ const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3200)};
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
 const waLink=(tel,t)=>{let n=String(tel).replace(/\D/g,'');if(n.length===9)n='34'+n;return `https://wa.me/${n}?text=${encodeURIComponent(t)}`};
-const ICON={agenda:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',caja:'<rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',clientes:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+const ICON={tareas:'<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 3v2h6V3"/>',agenda:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',caja:'<rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',clientes:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   vet:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/><path d="M12 9v6M9 12h6"/>',productos:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',informes:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
   servicios:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',equipo:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'};
 const ESTADOS=[['pendiente','Pendiente'],['confirmada','Confirmada'],['en_curso','En curso'],['terminada','Terminada'],['no_vino','No vino'],['cancelada','Cancelada']];
@@ -164,8 +168,8 @@ const PAGO={efectivo:'Efectivo',tarjeta:'Tarjeta',bizum:'Bizum',star:'Star'};
 const TIPOF={F1:'Factura',F2:'Ticket',R1:'Rectificativa',R5:'Devolución'};
 const VET_T={consulta:['Consulta','#5C8982'],vacuna:['Vacuna','#B9733F'],desparasitacion:['Desparasitación','#7C6BB0'],tratamiento:['Tratamiento','#3E8E7E'],cirugia:['Cirugía','#B4472F'],analitica:['Analítica','#8A6A44'],nota:['Nota','#86776A']};
 const rolL=r=>({admin:'Administración',mostrador:'Mostrador',peluqueria:'Peluquería',veterinario:'Veterinaria'}[r]||r);
-const MENU={admin:['agenda','caja','clientes','vet','productos','ajustes'],mostrador:['agenda','caja','clientes','vet','productos'],peluqueria:['agenda','caja','clientes'],veterinario:['agenda','vet','clientes','caja']};
-const LBL={agenda:'Agenda',caja:'Caja',clientes:'Clientes',vet:'Veterinaria',productos:'Productos',informes:'Informes',servicios:'Servicios',equipo:'Equipo',ajustes:'Ajustes'};
+const MENU={admin:['tareas','agenda','caja','clientes','vet','productos','ajustes'],mostrador:['tareas','agenda','caja','clientes','vet','productos'],peluqueria:['agenda','caja','clientes'],veterinario:['agenda','vet','clientes','caja']};
+const LBL={tareas:'Tareas',agenda:'Agenda',caja:'Caja',clientes:'Clientes',vet:'Veterinaria',productos:'Productos',informes:'Informes',servicios:'Servicios',equipo:'Equipo',ajustes:'Ajustes'};
 let ME=null,STAFF=[],CLI=[],PET=[],SERV=[],PROD=[],EMP={},view='agenda',day=new Date();day.setHours(0,0,0,0);
 const H0=8,H1=21,SLOT=15,HS=18;
 const isAdmin=()=>ME&&ME.rol==='admin';
@@ -194,6 +198,7 @@ async function boot(){
     $('demoAs').onchange=e=>{sb.setMe(e.target.value);ME=stOf(e.target.value);$('meName').textContent=ME.nombre+' · '+rolL(ME.rol);go(MENU[ME.rol][0])};
     $('demoReset').onclick=async e=>{e.preventDefault();if(!confirm('¿Borrar todo lo que has probado y volver a los datos de ejemplo?'))return;await sb.reset();location.reload()}}
   go(location.hash.slice(1)||'agenda');
+  if((MENU[ME.rol]||[]).includes('tareas')){contarTareas();setInterval(()=>{if(!document.hidden&&view!=='tareas')contarTareas()},300000)}
   setInterval(()=>{if(!dlg.open&&document.visibilityState==='visible'&&view==='agenda')refresh()},30000);
 }
 async function loadBase(){
@@ -202,12 +207,86 @@ async function loadBase(){
 }
 async function refresh(){await loadBase();render()}
 function nav(){const items=(MENU[ME.rol]||MENU.mostrador);
-  $('nav').innerHTML=items.map(k=>`<a data-v="${k}" class="${view===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${LBL[k]}</a>`).join('');
+  $('nav').innerHTML=items.map(k=>`<a data-v="${k}" class="${view===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${LBL[k]}${k==='tareas'&&TAREAS_N?`<span class="nb">${TAREAS_N}</span>`:''}</a>`).join('');
   $('nav').querySelectorAll('a').forEach(a=>a.onclick=()=>go(a.dataset.v))}
 function go(v){let k=v.split('/')[0];if(['informes','servicios','equipo'].includes(k)){v='ajustes/'+k;k='ajustes'}if(!(MENU[ME.rol]||[]).includes(k)){v=MENU[ME.rol][0];k=v}view=k;if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);nav();render(v)}
 function render(v){v=v||location.hash.slice(1)||view;const [k,arg]=v.split('/');
-  ({agenda,caja:()=>caja(arg),clientes:()=>arg?ficha(arg):clientes(),vet:()=>arg?historia(arg):vet(),productos,ajustes:()=>({informes,servicios,equipo}[arg]||ajustes)()}[k]||agenda)()}
+  ({tareas,agenda,caja:()=>caja(arg),clientes:()=>arg?ficha(arg):clientes(),vet:()=>arg?historia(arg):vet(),productos,ajustes:()=>({informes,servicios,equipo}[arg]||ajustes)()}[k]||agenda)()}
 window.addEventListener('hashchange',()=>{if(ME)go(location.hash.slice(1)||'agenda')});
+
+/* ---------- tareas del día ---------- */
+// Todo lo que hay que hacer cada día: avisos a clientes (5 días antes), envíos de pienso, pedidos y citas de la app, y cambios que hacen los clientes desde la app.
+// Las marcas (avisado, hecho, visto) se guardan en la tabla «tareas». Para los Star también se leen las marcas antiguas de la app Star (data.sent / data.done).
+let TAREAS_N=0;
+const TT={pienso:['Pienso','#B9733F'],desp:['Desparasitación','#5C8982'],vacuna:['Vacuna','#3F6A63'],seresto:['Seresto','#7E4A22'],bano:['Baño','#5C8982'],cumple:['Cumpleaños','#B9733F'],impago:['Cobro fallido','#B4472F'],vet:['Veterinaria','#3F6A63'],pedido:['Pedido app','#B9733F'],cita:['Cita app','#3F6A63'],post:['Retraso','#B4472F']};
+async function tareasDatos(){
+  const SC=StarCalc,t=SC.day0(),q=async pr=>{try{const r=await pr;return r.error?[]:(r.data||[])}catch(_){return []}};
+  const [subs,cfg,marks,vr,peds,cits]=await Promise.all([q(sb.from('subs').select('id,data')),q(sb.from('config').select('data').eq('id','main')),q(sb.from('tareas').select('*').limit(50000)),
+    q(sb.from('vet_registros').select('id,mascota_id,tipo,fecha,proxima,proxima_que').limit(50000)),q(sb.from('pedidos').select('*').eq('estado','pendiente')),
+    q(sb.from('citas').select('*').eq('origen','app').eq('estado','pendiente').gte('inicio',new Date().toISOString()))]);
+  SC.setCfg(cfg[0]?.data||{});const lead=SC.P('avisoDias'),M={};marks.forEach(m=>M[m.clave]=m);
+  const O={cambios:[],avisar:[],hacer:[],lead,subs};
+  // veterinaria (todos los clientes): lo que el veterinario dejó como «próxima»
+  const kind=r=>{const x=norm(`${r.tipo} ${r.proxima_que}`);return /rabia|vacun/.test(x)?'vacuna':/desparasit/.test(x)?'desp':'otro'};
+  const kindsCli={};vr.forEach(r=>{const p=petOf(r.mascota_id);if(p)(kindsCli[p.cliente_id]=kindsCli[p.cliente_id]||new Set()).add(kind(r))});
+  for(const r of vr){if(!r.proxima)continue;const d=SC.dt(r.proxima);if(d<SC.addD(t,-14)||SC.addD(d,-lead)>t)continue;
+    if(vr.some(x=>x.id!==r.id&&x.mascota_id===r.mascota_id&&kind(x)===kind(r)&&norm(x.proxima_que)===norm(r.proxima_que)&&x.fecha>r.fecha))continue;
+    const clave='vet:'+r.id,m=M[clave]||{};if(m.avisado_at||m.hecho_at)continue;const p=petOf(r.mascota_id),c=cliOf(p?.cliente_id);
+    O.avisar.push({t:kind(r)==='otro'?'vet':kind(r),clave,d,p,c,txt:r.proxima_que||'Revisión',msg:`¡Hola ${c?.nombre||''}! Hacia el ${SC.fmtDL(d)} le toca a ${p?.nombre||'tu peludito'}: ${r.proxima_que||'revisión'}. ¿Te damos cita en Doogsy? Contéstanos con el día que te venga mejor o reserva en la app de Doogsy.`})}
+  // Cliente Star
+  for(const r of subs){const s=r.data||{};if(!s.start)continue;const c=CLI.find(x=>x.star_sub===r.id),p=c?petsOf(c.id).find(x=>norm(x.nombre)===norm(s.dog))||petsOf(c.id)[0]:null;
+    const ks=kindsCli[c?.id]||new Set(),o={nombre:c?.nombre||(s.owner||{}).name,mascota:p?.nombre,portal:SC.cfg().portal,regalo:SC.cfg().bday};
+    for(const e of SC.events(s,SC.addD(t,-14),SC.addD(t,lead))){if((e.t==='desp'||e.t==='vacuna')&&ks.has(e.t))continue;
+      const clave='star:'+r.id+':'+e.key,m=M[clave]||{},lg=(s.sent||{})[e.key]||{},ld=(s.done||{})[e.key]||{};
+      if(m.hecho_at||ld.at)continue;const it={t:e.t,clave,key:e.key,d:e.d,p,c,s,sid:r.id,k:e.k,txt:SC.T[e.t],msg:SC.msg(s,e,o),eleccion:lg.choice||m.eleccion||''};
+      if(!(m.avisado_at||lg.at)){if(SC.addD(e.d,-e.lead)<=t)O.avisar.push(it)}else if(e.t==='pienso'&&e.d<=SC.addD(t,2))O.hacer.push(it)}
+    // cambios de entrega hechos por el cliente desde la app (adelantar = dos apuntes con la misma hora: -X en esta entrega y +X en la siguiente)
+    const PS=(s.post||[]).filter(x=>(x.by==='app'||x.por==='cliente')&&new Date(x.at)>=SC.addD(t,-14));
+    for(const x of PS){const par=PS.find(y=>y!==x&&y.at===x.at);if(par&&x.d>0)continue;const clave='post:'+r.id+':'+x.at;if((M[clave]||{}).visto_at)continue;
+      const nd=SC.feedDate(s,x.k);O.cambios.push({t:'post',clave,d:new Date(x.at),p,c,s,txt:x.d>0?`Ha retrasado su pienso ${x.d} días desde la app`:`Ha adelantado su pienso ${-x.d} días desde la app`,nd,od:SC.addD(nd,-x.d),ad:x.d<0})}}
+  for(const x of peds){const c=cliOf(x.cliente_id);O.hacer.push({t:'pedido',clave:'ped:'+x.id,ped:x,d:new Date(x.created_at),c,p:petOf(x.mascota_id),txt:'Preparar pedido: '+(x.lineas||[]).map(l=>l.cantidad+' × '+l.nombre).join(', ')})}
+  for(const x of cits){const c=cliOf(x.cliente_id);O.hacer.push({t:'cita',clave:'cita:'+x.id,cita:x,d:new Date(x.inicio),c,p:petOf(x.mascota_id),txt:`Ha pedido cita desde la app: ${fdt(x.inicio)} · ${(x.servicios||[]).map(s=>s.nombre).join(', ')}`})}
+  O.avisar.sort((a,b)=>a.d-b.d);O.hacer.sort((a,b)=>a.d-b.d);
+  TAREAS_N=O.avisar.length+O.hacer.length+O.cambios.length;return O}
+async function contarTareas(){try{await tareasDatos();if(ME)nav()}catch(_){}}
+// lo de Star se guarda en la propia suscripción (data.sent / data.done, como la app Star) para que la app de clientes lo vea; lo demás en «tareas»
+async function marcaIt(it,campo,eleccion){if(it.sid){const {error}=await sb.rpc('star_marcar',{p_sub:it.sid,p_clave:it.key,p_campo:campo,p_eleccion:eleccion||null});if(error){toast(error.message);return false}return true}
+  return marca(it.clave,it.t,campo==='done'?{hecho_at:new Date().toISOString()}:{avisado_at:new Date().toISOString(),...(eleccion?{eleccion}:{})})}
+async function marca(clave,tipo,patch){const {error}=await sb.from('tareas').upsert({clave,tipo,...patch,staff_id:ME.id,updated_at:new Date().toISOString()});if(error){toast(error.message);return false}return true}
+async function tareas(){
+  $('main').innerHTML='<div class="empty">Cargando tareas…</div>';
+  const O=await tareasDatos(),SC=StarCalc,t=SC.day0();nav();
+  const tag=k=>`<span class="tag" style="background:${TT[k][1]};color:#fff">${TT[k][0]}</span>`;
+  const quien=it=>`<b>${esc(it.p?.nombre||it.s?.dog||'')}</b>${it.c?` · ${esc(cliName(it.c))}`:''}${it.c?.tel?` <span class="mu sm">· ${esc(it.c.tel)}</span>`:''}${it.s?' <span class="tag star">★</span>':''}`;
+  const cuando=it=>{const dd=Math.round((new Date(it.d).setHours(12,0,0,0)-t)/864e5);return dd<0?`<span style="color:var(--red)">le tocaba hace ${-dd} día${dd<-1?'s':''} (${SC.fmtD(it.d)})</span>`:dd===0?'le toca <b>hoy</b>':dd===1?'le toca <b>mañana</b>':`le toca el ${SC.fmtDL(it.d)}`};
+  const retr=(it)=>it.t==='pienso'&&it.k>0?`<span class="nw"><select data-rd="${esc(it.clave)}" style="width:auto;padding:4px 6px">${[3,5,7,10,14,21,30].map(n=>`<option value="${n}" ${n===7?'selected':''}>${n} días</option>`).join('')}</select> <button class="btn sm" data-rt="${esc(it.clave)}">Retrasar</button></span>`:'';
+  const fila=(it,acts,extra)=>`<div class="tarea">${tag(it.t)}<div class="tx"><div>${quien(it)} · ${esc(it.txt)}</div>${extra||''}</div><div class="ac">${acts}</div></div>`;
+  const wa=it=>it.c?.tel&&it.msg?`<a class="btn sm" href="${waLink(it.c.tel,it.msg)}" target="_blank" rel="noopener" data-wa="${esc(it.clave)}">WhatsApp</a>`:'';
+  const secAv=O.avisar.map(it=>fila(it,`${wa(it)}${it.t==='pienso'?`<button class="btn sm p" data-av="${esc(it.clave)}" data-el="casa">Avisado · a casa</button><button class="btn sm p" data-av="${esc(it.clave)}" data-el="tienda">Avisado · recoge</button>${retr(it)}`:`<button class="btn sm p" data-av="${esc(it.clave)}">Avisado ✓</button>`}`,
+    `<div class="mu sm">${cuando(it)}</div><details><summary class="mu sm">Ver mensaje</summary><p class="sm" style="margin:6px 0 0">${esc(it.msg)}</p></details>`)).join('');
+  const secHa=O.hacer.map(it=>{
+    if(it.t==='pienso'){const dir=it.c?[it.c.direccion,it.c.cp,it.c.ciudad].filter(Boolean).join(', '):'';const que=it.eleccion==='casa'?`📦 <b>Enviar por agencia</b>${dir?' a '+esc(dir):' <span style="color:var(--red)">(falta la dirección en su ficha)</span>'}`:it.eleccion==='tienda'?'🏪 <b>Preparar para que lo recoja</b> en la tienda':'❓ Aún no ha dicho si lo quiere en casa o lo recoge';
+      return fila(it,`${it.eleccion?'':`<button class="btn sm" data-el2="${esc(it.clave)}" data-el="casa">A casa</button><button class="btn sm" data-el2="${esc(it.clave)}" data-el="tienda">Recoge</button>`}<button class="btn sm p" data-he="${esc(it.clave)}">${it.eleccion==='casa'?'Enviado ✓':'Entregado ✓'}</button>${retr(it)}`,`<div class="sm">${que} · ${esc(it.s?.brand||'')} ${esc(it.s?.variety||'')}</div><div class="mu sm">${cuando(it)}</div>`)}
+    if(it.t==='pedido')return fila(it,`<button class="btn sm p" data-pp="${it.ped.id}">Preparado ✓</button>`,`<div class="mu sm">Pedido el ${fdt(it.d)} · ${eur(it.ped.total)}${it.ped.notas?' · '+esc(it.ped.notas):''}</div>`);
+    return fila(it,`<button class="btn sm" onclick="day=new Date('${it.cita.inicio}');day.setHours(0,0,0,0);go('agenda')">Ver en agenda</button><button class="btn sm p" data-cc="${it.cita.id}">Confirmar ✓</button>`,'')}).join('');
+  const secCa=O.cambios.map(it=>fila(it,`<button class="btn sm p" data-vi="${esc(it.clave)}">Visto ✓</button>`,`<div class="sm">Nueva entrega: <b>${SC.fmtDL(it.nd)}</b> (iba a ser el ${SC.fmtD(it.od)}). <b>${it.ad?'Hay que tenerlo listo antes.':'No enviarlo hasta entonces.'}</b></div><div class="mu sm">Lo hizo el ${fdt(it.d)}</div>`)).join('');
+  $('main').innerHTML=`<div class="top"><h1>Tareas</h1><span class="mu">${SC.fmtDL(t)}</span><span class="sp"></span><button class="btn" id="tRef">Actualizar</button></div>
+    ${secCa?`<div class="card tsec" style="margin-bottom:14px;border-color:var(--red)"><h2>Cambios de los clientes <small>${O.cambios.length}</small></h2>${secCa}</div>`:''}
+    <div class="card tsec" style="margin-bottom:14px"><h2>Hacer hoy <small>${O.hacer.length}</small></h2>${secHa||'<div class="empty" style="padding:14px">Nada pendiente. 🎉</div>'}</div>
+    <div class="card tsec"><h2>Avisar a clientes <small>${O.avisar.length}</small></h2><p class="mu sm" style="margin-top:-4px">Se avisa ${O.lead} días antes. Pulsa WhatsApp, envía el mensaje y marca «Avisado».</p>${secAv||'<div class="empty" style="padding:14px">No hay que avisar a nadie hoy.</div>'}</div>`;
+  const all=[...O.avisar,...O.hacer,...O.cambios],it=c=>all.find(x=>x.clave===c),M=$('main');
+  $('tRef').onclick=tareas;
+  M.querySelectorAll('[data-av]').forEach(b=>b.onclick=async()=>{if(await marcaIt(it(b.dataset.av),'sent',b.dataset.el))tareas()});
+  M.querySelectorAll('[data-el2]').forEach(b=>b.onclick=async()=>{if(await marcaIt(it(b.dataset.el2),'sent',b.dataset.el))tareas()});
+  M.querySelectorAll('[data-he]').forEach(b=>b.onclick=async()=>{if(await marcaIt(it(b.dataset.he),'done')){toast('Hecho ✓');tareas()}});
+  M.querySelectorAll('[data-vi]').forEach(b=>b.onclick=async()=>{if(await marca(b.dataset.vi,'post',{visto_at:new Date().toISOString()}))tareas()});
+  M.querySelectorAll('[data-rt]').forEach(b=>b.onclick=async()=>{const x=it(b.dataset.rt),n=+M.querySelector(`[data-rd="${CSS.escape(b.dataset.rt)}"]`).value;
+    const {error}=await sb.rpc('star_mover_pienso',{p_sub:x.sid,p_k:x.k,p_dias:n});if(error){toast('No se ha podido: '+error.message);return}toast(`Pienso retrasado ${n} días`);tareas()});
+  M.querySelectorAll('[data-pp]').forEach(b=>b.onclick=async()=>{const x=O.hacer.find(y=>y.ped?.id===b.dataset.pp);await sb.from('pedidos').update({estado:'preparado',preparado_at:new Date().toISOString()}).eq('id',x.ped.id);
+    if(x.c?.tel&&confirm('Pedido preparado. ¿Avisar al cliente por WhatsApp?'))window.open(waLink(x.c.tel,`¡Hola ${x.c.nombre}! Tu pedido (${(x.ped.lineas||[]).map(l=>l.nombre).join(', ')}) ya está preparado en Doogsy. ¡Te esperamos!`),'_blank');tareas()});
+  M.querySelectorAll('[data-cc]').forEach(b=>b.onclick=async()=>{const x=O.hacer.find(y=>y.cita?.id===b.dataset.cc);const {error}=await sb.from('citas').update({estado:'confirmada'}).eq('id',x.cita.id);if(error){toast(error.message);return}
+    if(x.c?.tel&&confirm('Cita confirmada. ¿Avisar al cliente por WhatsApp?'))window.open(waLink(x.c.tel,`¡Hola ${x.c.nombre}! Te confirmamos la cita de ${x.p?.nombre||'tu peludito'} en Doogsy el ${fdt(x.cita.inicio)}. ¡Te esperamos!`),'_blank');tareas()});
+}
 
 /* ---------- agenda ---------- */
 let CITAS=[];
