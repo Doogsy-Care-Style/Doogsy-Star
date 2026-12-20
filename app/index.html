@@ -79,6 +79,8 @@ nav.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.
 .brand.on{border-color:var(--warm);box-shadow:0 0 0 3px rgba(185,115,63,.18)}
 .bar{height:9px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:#F1D3B0;border-radius:9px}
 .bar.d{background:var(--sand)}.bar.d i{background:var(--copper)}
+.sbars{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-top:12px}.sb{min-width:0}.bar.sx{display:flex;margin-top:5px}.bar.sx i{border-radius:0}.bar.sx i.n{background:repeating-linear-gradient(135deg,rgba(241,211,176,.75) 0 4px,rgba(241,211,176,.4) 4px 8px)}
+@media(max-width:360px){.sbars{grid-template-columns:1fr}}
 .tl{border-left:2px solid var(--line);margin-left:9px;padding-left:18px}
 .te{position:relative;padding-bottom:14px}.te::before{content:'';position:absolute;left:-25px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--c,#5C8982);border:2px solid var(--bg)}
 .te.done{opacity:.55}.te.done::before{background:#9CB89E}
@@ -195,6 +197,7 @@ async function load(){
   if(!TIENDA.tel&&e.data?.tel)TIENDA.tel=e.data.tel;
   if(!CUR||!PETS.find(x=>x.id===CUR.id))CUR=PETS[0]||null;
   SUB=null;if(ME.star_sub){const {data}=await sb.from('subs').select('*').eq('id',ME.star_sub).maybeSingle();if(data&&data.data?.status!=='baja'&&data.data?.status!=='cancelada')SUB=data.data}
+  if(SUB)await starGastado();
 }
 function go(v){view=v;if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);
   $('tabs').innerHTML=TABS.map(([k,l])=>`<a data-v="${k}" class="${view.split('/')[0]===k||(k==='pienso'&&view.startsWith('marca'))?'on':''}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}</a>`).join('');
@@ -223,9 +226,30 @@ const kgDe=p=>{const m=String(p.nombre).match(/([\d,.]+)\s*kg\b/i);return m?+m[1
 function racion(pet){if(!pet?.peso)return 0;const w=+pet.peso;let kcal=70*Math.pow(w,.75)*(pet.esterilizado?1.4:1.6);if(pet.especie==='gato')kcal=70*Math.pow(w,.75)*1.2;return Math.round(kcal/3.7)} // gramos/día aprox. (pienso ~370 kcal/100 g)
 function duracionSaco(up,pet){if(SUB?.bagDays&&SUB.kg&&Math.abs(kgDe(up.prod)-SUB.kg)<.01)return SUB.bagDays;const g=racion(pet);const kg=kgDe(up.prod)*up.cantidad;return g&&kg?Math.round(kg*1000/g):0}
 function tamano(pet){const w=+pet?.peso||0;return w<=10?'pequeño':w<=25?'mediano':w<=40?'grande':'gigante'}
-function anioPlan(){if(!SUB?.start)return null;const s=new Date(SUB.start+'T00:00'),t=new Date();let a=new Date(t.getFullYear(),s.getMonth(),s.getDate());if(a>t)a=new Date(t.getFullYear()-1,s.getMonth(),s.getDate());return [a,new Date(a.getFullYear()+1,a.getMonth(),a.getDate())]}
-function usoStar(cs){const r=anioPlan();if(!r)return {banos:0,cortes:0};const u=cs.filter(c=>c.star&&!['cancelada','no_vino'].includes(c.estado)&&new Date(c.inicio)>=r[0]&&new Date(c.inicio)<r[1]);
-  return {banos:u.length,cortes:u.filter(c=>(c.servicios||[]).some(s=>/corte/i.test(s.nombre))).length,citas:u}}
+/* ---------- Star: lo incluido y lo gastado ----------
+   Mismo cálculo que Gestión (pro/index.html, starCuotas/starAnio/starInfo): lo gastado = líneas cobradas en caja con star:[claves]
+   dentro del año del plan (las devoluciones restan). Además, las citas Star reservadas que aún no se han cobrado se ven como «reservado». */
+const STAR_IT=[{k:'bano',l:'Baños',ico:'🛁'},{k:'corte',l:'Cortes',ico:'✂️'},{k:'seresto',l:'Seresto',ico:'🛡️'},{k:'despara',l:'Desparasitaciones',ico:'💊'},
+  {k:'vacuna',l:'Vacuna de la rabia',ico:'💉'},{k:'autolavado',l:'Autolavados',ico:'🚿'},{k:'pienso',l:'Sacos de pienso',ico:'🥣'}];
+let STAR_CFG=null,STAR_USED={};
+async function starCfg(){if(STAR_CFG)return STAR_CFG;let p={};try{const {data}=await sb.from('config').select('data').eq('id','main').maybeSingle();p=data?.data?.p||{}}catch(_){}
+  const n=(k,d)=>{const v=parseFloat(p[k]);return isFinite(v)?v:d};return STAR_CFG={dewormYear:n('dewormYear',4),serestoMonths:n('serestoMonths',8),autoN:n('autoN',4)}}
+function starCuotas(d,cfg){cfg=cfg||STAR_CFG||{dewormYear:4,serestoMonths:8,autoN:4};const days=+d.days||+d.bagDays||0;
+  return {bano:+d.baths||0,corte:(d.cutInc===false?0:+d.cuts||0),seresto:Math.max(1,Math.floor(12/(cfg.serestoMonths||8))),despara:cfg.dewormYear,vacuna:d.vacInc?1:0,
+    autolavado:d.autowash!=null?+d.autowash:cfg.autoN,pienso:days&&(d.varId||d.brand)?Math.round(365/days):0}}
+function anioPlan(){if(!SUB)return null;const s=SUB.start?new Date(SUB.start+'T00:00'):SUB.created?new Date(SUB.created):null,t=new Date();if(!s||isNaN(s))return [new Date(t.getFullYear(),0,1),new Date(t.getFullYear()+1,0,1)];
+  let a=new Date(t.getFullYear(),s.getMonth(),s.getDate());if(a>t)a=new Date(t.getFullYear()-1,s.getMonth(),s.getDate());return [a,new Date(a.getFullYear()+1,a.getMonth(),a.getDate())]}
+async function starGastado(){STAR_USED={};const r=anioPlan();if(!SUB||!r)return STAR_USED;await starCfg();
+  const {data:F}=await sb.from('facturas').select('lineas,fecha').eq('cliente_id',ME.id).gte('fecha',r[0].toISOString()).lt('fecha',r[1].toISOString()).limit(2000);
+  for(const f of F||[])for(const l of f.lineas||[])for(const k of [].concat(l.star||[]))STAR_USED[k]=(STAR_USED[k]||0)+(+l.cantidad||0);return STAR_USED}
+const citaStarKeys=s=>[/bañ/i.test(s.nombre)?'bano':'',/corte/i.test(s.nombre)&&!/uñas/i.test(s.nombre)?'corte':''].filter(Boolean);
+function usoStar(cs){const r=anioPlan(),res={};if(!r)return {res,citas:[]};
+  const u=(cs||[]).filter(c=>c.star&&!['cancelada','no_vino'].includes(c.estado)&&new Date(c.inicio)>=r[0]&&new Date(c.inicio)<r[1]);
+  u.filter(c=>!c.factura_id).forEach(c=>(c.servicios||[]).forEach(s=>citaStarKeys(s).forEach(k=>res[k]=(res[k]||0)+1)));
+  return {res,citas:u}} // res = reservado sin cobrar todavía
+function starBarsHTML(cs){if(!SUB)return '';const q=starCuotas(SUB),{res}=usoStar(cs),it=STAR_IT.filter(x=>q[x.k]>0);if(!it.length)return '';const pct=(v,n)=>Math.min(100,v/n*100);
+  return `<div class="sbars">${it.map(x=>{const n=q[x.k],u=Math.max(0,STAR_USED[x.k]||0),e=res[x.k]||0;
+    return `<div class="sb"><div class="sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x.ico} ${x.l==='Desparasitaciones'?'Desparasitación':x.l==='Vacuna de la rabia'?'Vacuna rabia':x.l}</div><div class="bar sx"><i style="width:${pct(u,n)}%"></i>${e?`<i class="n" style="width:${Math.min(pct(e,n),100-pct(u,n))}%"></i>`:''}</div><div class="sm" style="margin-top:3px"><b>${u} de ${n}</b>${e?` <span class="mu">· ${e} reservado${e>1?'s':''}</span>`:''}</div></div>`}).join('')}</div>`}
 
 /* ---------- inicio ---------- */
 async function inicio(){
@@ -324,7 +348,7 @@ function huecos(day,dur){const tr=TIENDA.horario[day.getDay()];if(!tr||!CIT_ALL)
   for(const [a,b] of tr)for(let m=a*60;m+dur<=b*60;m+=30){const t=new Date(day);t.setHours(0,m,0,0);if(t<lim)continue;const e=new Date(t.getTime()+dur*6e4);
     const libre=pros.find(s=>!CIT_ALL.some(c=>c.staff_id===s.id&&new Date(c.inicio)<e&&new Date(c.fin)>t));if(libre)out.push({h:hm(t),staff:libre.id})}
   return out}
-function starRest(){const u=usoStar(CIT_CACHE||[]);return {banos:Math.max(0,(+SUB.baths||0)-u.banos),cortes:Math.max(0,(+SUB.cuts||0)-u.cortes)}}
+function starRest(){const q=starCuotas(SUB),{res}=usoStar(CIT_CACHE||[]),r=k=>Math.max(0,q[k]-(STAR_USED[k]||0)-(res[k]||0));return {banos:r('bano'),cortes:r('corte')}}
 let CIT_CACHE=null;
 function incluido(s,inc){if(!inc||!/^Baño/.test(s.nombre)||inc.banos<=0)return false;if(/corte/i.test(s.nombre))return inc.cortes>0;return true}
 async function confirmarReserva(){
@@ -401,14 +425,14 @@ async function star(){
   if(!SUB){$('main').innerHTML=`<h1 style="margin:6px 0 12px">Cliente Star</h1><div class="card star"><span style="font-size:34px">★</span><h2 style="color:#fff;margin-top:6px">Cuidarle mejor,<br>pagando mucho menos.</h2><p style="opacity:.9">Con una cuota al mes tienes todo lo que necesita tu mascota:</p>
     <div class="list" style="color:#fff">${['Baños durante todo el año','Su pienso, a tiempo antes de que se acabe','Vacuna de la rabia incluida','Autolavados de regalo','Te avisamos de todo lo que le toca'].map(t=>`<div style="border-color:rgba(255,255,255,.2)">✓ ${t}</div>`).join('')}</div></div>
     <div class="card warm"><b>¿Te interesa?</b><p class="sm" style="margin:6px 0 10px">Pregúntanos en la tienda: te calculamos la cuota para tu mascota en un momento.</p>${wa('¡Hola! Me interesa Cliente Star para mi mascota.')?`<a class="btn p w" href="${wa('¡Hola! Me interesa Cliente Star para mi mascota.')}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>`:''}</div>`;return}
-  const cs=await misCitas();CIT_CACHE=cs;const u=usoStar(cs),r=anioPlan(),pet=PETS.find(p=>norm(p.nombre)===norm(SUB.dog))||CUR;
+  const [cs]=await Promise.all([misCitas(),starGastado()]);CIT_CACHE=cs;const u=usoStar(cs),r=anioPlan(),pet=PETS.find(p=>norm(p.nombre)===norm(SUB.dog))||CUR;
   const R=pet?await vetDe(pet.id):[],up=await ultimoPienso();
   // programación del año del plan
   const ev=[],ini=r?r[0]:D0(),fin=r?r[1]:addD(D0(),365),span=fin-ini;
-  const nb=+SUB.baths||0,hechos=(u.citas||[]).filter(c=>new Date(c.inicio)<new Date()||c.estado==='terminada'),reservados=(u.citas||[]).filter(c=>!hechos.includes(c));
+  const hechos=(u.citas||[]).filter(c=>c.factura_id||new Date(c.inicio)<new Date()||c.estado==='terminada'),reservados=(u.citas||[]).filter(c=>!hechos.includes(c));
   hechos.forEach(c=>ev.push({d:new Date(c.inicio),ico:'🛁',t:(c.servicios||[]).some(s=>/corte/i.test(s.nombre))?'Baño y corte':'Baño',s:'Hecho',done:true,c:'#5C8982'}));
   reservados.forEach(c=>ev.push({d:new Date(c.inicio),ico:'🛁',t:(c.servicios||[]).some(s=>/corte/i.test(s.nombre))?'Baño y corte':'Baño',s:`Reservado · ${hm(new Date(c.inicio))}`,c:'#5C8982'}));
-  const quedan=Math.max(0,nb-u.banos);let cortesQ=Math.max(0,(+SUB.cuts||0)-u.cortes);
+  const nb=+SUB.baths||0,rest=starRest(),quedan=rest.banos;let cortesQ=rest.cortes;
   const desde=new Date(Math.max(addD(D0(),7),...reservados.map(c=>+addD(new Date(c.inicio),14))));
   const PASO=Math.max(1,Math.floor(quedan/Math.max(1,cortesQ)));
   for(let i=0;i<quedan;i++){const d=new Date(desde.getTime()+(fin-desde)*(i+.5)/quedan);const corte=cortesQ>0&&i%PASO===0;if(corte)cortesQ--;
@@ -422,9 +446,8 @@ async function star(){
     return h+`<div class="te ${e.done?'done':''}" style="--c:${e.c}"><div class="row"><span style="font-size:20px">${e.ico}</span><div class="sp"><b style="font-weight:500">${e.t}</b> <span class="sm mu">· ${dCorta(e.d)}</span><br><span class="sm mu">${esc(e.s)}</span></div>${e.res&&e.d>new Date()?`<button class="btn sm" data-rb="1">Reservar</button>`:''}${e.vac&&e.d>new Date()?`<button class="btn sm" data-rv="1">Pedir cita</button>`:''}</div></div>`}).join('');
   $('main').innerHTML=`<h1 style="margin:6px 0 12px">Mi plan Star</h1>
     <div class="card star"><div class="row"><div><span class="mu sm">${esc(SUB.dog||pet?.nombre||'')}</span><h2 style="color:#fff">${esc(SUB.planName||'Star')}</h2></div><span class="sp"></span><div style="text-align:right"><b style="font-size:24px">${eur(SUB.cuota)}</b><br><span class="sm mu">al mes</span></div></div>
-      <div style="margin-top:14px"><div class="row sm"><span>Baños este año</span><span class="sp"></span><b>${u.banos} de ${nb}</b></div><div class="bar"><i style="width:${nb?u.banos/nb*100:0}%"></i></div></div>
-      ${+SUB.cuts?`<div style="margin-top:10px"><div class="row sm"><span>Cortes incluidos</span><span class="sp"></span><b>${u.cortes} de ${SUB.cuts}</b></div><div class="bar"><i style="width:${u.cortes/SUB.cuts*100}%"></i></div></div>`:''}
-      <p class="sm mu" style="margin:12px 0 0">Año del plan: ${r?r[0].toLocaleDateString('es-ES'):''} – ${r?addD(r[1],-1).toLocaleDateString('es-ES'):''}</p></div>
+      <p class="sm mu" style="margin:14px 0 0">Lo que llevas gastado este año de plan (${r?r[0].toLocaleDateString('es-ES'):''} – ${r?addD(r[1],-1).toLocaleDateString('es-ES'):''}):</p>
+      ${starBarsHTML(cs)}</div>
     <div class="card"><h3>Incluido en tu plan</h3><div class="list" style="margin-top:6px">
       <div>🛁 ${nb} baños al año${+SUB.cuts?`, ${SUB.cuts} con corte`:''}</div>${SUB.brand?`<div>🥣 Pienso ${esc(SUB.brand)} ${esc(SUB.variety||'')} ${SUB.kg?SUB.kg+' kg':''}${bd?` · un saco cada ${bd} días aprox.`:''}</div>`:''}
       ${SUB.vacInc?'<div>💉 Vacuna de la rabia anual</div>':''}${+SUB.autowash?`<div>🚿 ${SUB.autowash} autolavados de regalo</div>`:''}<div>🔔 Avisos de todo lo que le toca</div></div></div>
@@ -541,7 +564,7 @@ async function respuestaDemo(q){
 
 window.addEventListener('hashchange',()=>{if(ME){const v=location.hash.slice(1);if(v&&v!==view)go(v)}});
 (async()=>{await start();await preparaHuecos();CIT_CACHE=ME?await misCitas():null})();
-const _go=go;go=function(v){if(v==='reservar'){Promise.all([preparaHuecos(),misCitas().then(c=>CIT_CACHE=c)]).then(()=>_go(v))}else _go(v)};
+const _go=go;go=function(v){if(v==='reservar'){Promise.all([preparaHuecos(),misCitas().then(c=>CIT_CACHE=c),SUB?starGastado():0]).then(()=>_go(v))}else _go(v)};
 </script>
 </body>
 </html>

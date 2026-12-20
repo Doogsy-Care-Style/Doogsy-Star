@@ -8,7 +8,7 @@
 - Comparte datos de prueba con el programa de gestión (`../pro/demo.js`, localStorage `doogsy-demo-v4`): reservas y pedidos hechos en la app salen en `/pro/?demo` (agenda con etiqueta «App», Caja → «Pedidos app»).
 
 **Archivos**
-- `app/index.html`: toda la app. Pestañas Inicio (avisos), Citas (+ reservar con huecos libres reales), Pienso (pedidos para recoger en tienda, marcas), Salud (vacunas, desparasitación, historial), Star (plan y calendario del año), Perfil. Ajustes de la tienda en el objeto `TIENDA` arriba del script.
+- `app/index.html`: toda la app. Pestañas Inicio (avisos), Citas (+ reservar con huecos libres reales), Pienso (pedidos para recoger en tienda, marcas), Salud (vacunas, desparasitación, historial), Star (barras de lo incluido y lo gastado, iguales que en Gestión: cuenta lo cobrado en caja con `star:[claves]` en su año de plan + citas Star reservadas sin cobrar; y calendario del año), Perfil. Ajustes de la tienda en el objeto `TIENDA` arriba del script.
 - `app/marcas-datos.json` (recetas, tablas de ración, extraído de la app Star) y `app/marcas-texto.json` (historia y textos de Gosbi, Amity, Bravery, Primal Spirit). Logos recortados en `app/logos/`.
 - Doggy, asistente: avatar `app/doggy.svg` (cachorro golden). En prueba contesta con respuestas preparadas (`respuestaDemo`). Versión real: `supabase/functions/doggy/index.ts` (Claude `claude-haiku-5-5`, necesita el secreto `ANTHROPIC_API_KEY` que pone David; límite 40 mensajes/día por cliente). No desplegada.
 - `supabase-app-clientes.sql`: tablas `pedidos`, `doggy_uso`, `clientes.auth_id`, políticas RLS de clientes (**no aplicado**; requiere antes `supabase-gestion-2.sql`).
