@@ -17,6 +17,8 @@
 - `supabase/functions/staff-admin`: alta de personal y contraseñas (desplegada).
 - `supabase/functions/albaran-ia`: lee fotos de albaranes con Claude (usa `ANTHROPIC_API_KEY`, la de Doggy) y devuelve producto + cantidad; el stock se suma tras revisar en Productos › «Entrada por albarán». Productos nuevos se crean sin precio (filtro «Sin precio»). **NO desplegada todavía**: en modo prueba se simula.
 
+**Star en Gestión:** barras de lo incluido (baños, cortes, Seresto, desparasitaciones, vacuna rabia, autolavados, sacos de pienso) en la ficha del cliente y en caja. En caja se marca solo como «Incluido en Star» (0 €) si le queda; cada línea guarda `star:[claves]` en la factura y lo gastado = suma de esas líneas en su año de plan. Se reconoce por el nombre (baño, corte, seresto, desparasit, rabia, autolavado, pienso de su marca). Cuotas: datos de la suscripción + config de Star (dewormYear, serestoMonths, autoN). La app de clientes aún cuenta baños por citas.
+
 **Facturación:** preparada para Verifactu (series T/F/R por año, huella SHA-256 encadenada, QR AEAT, facturas no modificables). Falta el envío real a la AEAT (certificado). Exporta libro de facturas CSV para la gestoría.
 
 **Pendiente**

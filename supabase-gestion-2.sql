@@ -117,7 +117,7 @@ begin
     base := round(imp / (1 + (l->>'iva')::numeric/100), 2);
     k := (l->>'iva')::numeric::text;
     des := jsonb_set(des, array[k], jsonb_build_object('iva',(l->>'iva')::numeric,'base',coalesce((des->k->>'base')::numeric,0)+base,'cuota',coalesce((des->k->>'cuota')::numeric,0)+(imp-base)));
-    ln := ln || jsonb_build_object('tipo',l->>'tipo','ref_id',l->>'ref_id','nombre',l->>'nombre','cantidad',signo*abs((l->>'cantidad')::numeric),'precio',(l->>'precio')::numeric,'iva',(l->>'iva')::numeric,'dto',coalesce((l->>'dto')::numeric,0),'importe',imp);
+    ln := ln || jsonb_build_object('tipo',l->>'tipo','ref_id',l->>'ref_id','nombre',l->>'nombre','cantidad',signo*abs((l->>'cantidad')::numeric),'precio',(l->>'precio')::numeric,'iva',(l->>'iva')::numeric,'dto',coalesce((l->>'dto')::numeric,0),'importe',imp,'star',l->'star');
     t_total := t_total + imp; t_base := t_base + base;
   end loop;
   select coalesce(sum((x->>'importe')::numeric),0) into pag from jsonb_array_elements(coalesce(p->'pagos','[]')) x;

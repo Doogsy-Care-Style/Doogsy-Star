@@ -71,6 +71,7 @@ th{font-size:12px;text-align:left;color:var(--mu);font-weight:500;padding:8px;bo
 td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 tr.ck{cursor:pointer}tr.ck:hover td{background:var(--sand)}
 .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:500;background:var(--sand);color:var(--mu);white-space:nowrap}
+.sbars{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 16px;margin-top:10px}.sb .row{display:flex;justify-content:space-between;gap:6px;font-size:13px}.sb .bar{height:8px;border-radius:99px;background:var(--line);margin-top:4px;display:flex;overflow:hidden}.sb .bar i{display:block;height:100%;background:var(--teal)}.sb .bar i.n{background:var(--warm)}.tk .sbars{grid-template-columns:1fr 1fr;gap:6px 12px;margin:6px 0 10px}.tk .sb .row{font-size:12px}
 .tag.star{background:var(--goldg);color:#fff}.tag.red{background:#F6E1DC;color:#9A3A26}.tag.green{background:#E5F0E2;color:#3F6A3A}.tag.warm{background:var(--warmbg);color:var(--warm)}
 .tag.est-pendiente{background:#F6EBDD;color:#8A6A44}.tag.est-confirmada{background:#E3EFEC;color:#2E524C}.tag.est-en_curso{background:#E7E3F3;color:#4C3E8A}.tag.est-terminada{background:#E5F0E2;color:#3F6A3A}.tag.est-no_vino,.tag.est-cancelada{background:#F6E1DC;color:#9A3A26}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -306,11 +307,40 @@ function quickClient(done){
     const {data:pet,error:e2}=await sb.from('mascotas').insert({cliente_id:cli.id,nombre:$('pN').value.trim(),raza:$('pR').value.trim(),peso:+$('pW').value||null,pelo:$('pP').value,especie:$('pS').value}).select().single();if(e2){toast(e2.message);return}
     CLI.push(cli);PET.push(pet);done({cli,pet})}}
 
+/* ---------- Star: lo incluido en la suscripción y lo gastado ---------- */
+// Cada línea cobrada que entra en el plan lleva star:[claves]. Lo gastado = suma de esas líneas en las facturas del año del plan (las devoluciones restan).
+const STAR_IT=[
+  {k:'bano',l:'Baños',ico:'🛁',m:l=>l.tipo==='servicio'&&/bañ/i.test(l.nombre)},
+  {k:'corte',l:'Cortes',ico:'✂️',m:l=>l.tipo==='servicio'&&/corte/i.test(l.nombre)&&!/uñas/i.test(l.nombre)},
+  {k:'seresto',l:'Seresto',ico:'🛡️',m:l=>/seresto/i.test(l.nombre)},
+  {k:'despara',l:'Desparasitaciones',ico:'💊',m:l=>/desparasit|milbemax|drontal/i.test(l.nombre)},
+  {k:'vacuna',l:'Vacuna de la rabia',ico:'💉',m:l=>/rabia/i.test(l.nombre)},
+  {k:'autolavado',l:'Autolavados',ico:'🚿',m:l=>/autolavado/i.test(l.nombre)},
+  {k:'pienso',l:'Sacos de pienso',ico:'🥣',m:(l,d)=>l.tipo==='producto'&&!!d.brand&&(PROD.find(p=>p.id===l.ref_id)?.categoria==='Pienso')&&norm(l.nombre).includes(norm(d.brand))}];
+let STAR_CFG=null;
+async function starCfg(){if(STAR_CFG)return STAR_CFG;let p={};try{const {data}=await sb.from('config').select('data').eq('id','main').maybeSingle();p=data?.data?.p||{}}catch(_){}
+  const n=(k,d)=>{const v=parseFloat(p[k]);return isFinite(v)?v:d};return STAR_CFG={dewormYear:n('dewormYear',4),serestoMonths:n('serestoMonths',8),autoN:n('autoN',4)}}
+function starCuotas(d,cfg){const days=+d.days||+d.bagDays||0;
+  return {bano:+d.baths||0,corte:(d.cutInc===false?0:+d.cuts||0),seresto:Math.max(1,Math.floor(12/(cfg.serestoMonths||8))),despara:cfg.dewormYear,vacuna:d.vacInc?1:0,
+    autolavado:d.autowash!=null?+d.autowash:cfg.autoN,pienso:days&&(d.varId||d.brand)?Math.round(365/days):0}}
+function starAnio(d){const s=d.start?new Date(d.start+'T00:00'):d.created?new Date(d.created):null,t=new Date();if(!s||isNaN(s))return [new Date(t.getFullYear(),0,1),new Date(t.getFullYear()+1,0,1)];
+  let a=new Date(t.getFullYear(),s.getMonth(),s.getDate());if(a>t)a=new Date(t.getFullYear()-1,s.getMonth(),s.getDate());return [a,new Date(a.getFullYear()+1,a.getMonth(),a.getDate())]}
+const starKeys=(l,d)=>STAR_IT.filter(it=>it.m(l,d)).map(it=>it.k);
+async function starInfo(cli){if(!cli?.star_sub)return null;
+  const [{data:s},cfg]=await Promise.all([sb.from('subs').select('data').eq('id',cli.star_sub).maybeSingle(),starCfg()]);const d=s?.data;if(!d||d.status==='baja')return null;
+  const [a,b]=starAnio(d);const {data:F}=await sb.from('facturas').select('lineas,fecha').eq('cliente_id',cli.id).gte('fecha',a.toISOString()).lt('fecha',b.toISOString()).limit(2000);
+  const used={};for(const f of F||[])for(const l of f.lineas||[])for(const k of [].concat(l.star||[]))used[k]=(used[k]||0)+(+l.cantidad||0);
+  return {d,cuota:starCuotas(d,cfg),used,desde:a,hasta:b}}
+function starBars(si,extra){if(!si)return '';extra=extra||{};
+  const it=STAR_IT.filter(x=>si.cuota[x.k]>0);if(!it.length)return '';
+  return `<div class="sbars">${it.map(x=>{const q=si.cuota[x.k],u=Math.max(0,(si.used[x.k]||0)),e=extra[x.k]||0,pct=v=>Math.min(100,v/q*100);
+    return `<div class="sb"><div class="row"><span>${x.ico} ${x.l}</span><b>${u+e} / ${q}</b></div><div class="bar"><i style="width:${pct(u)}%"></i>${e?`<i class="n" style="width:${Math.min(pct(e),100-pct(u))}%"></i>`:''}</div></div>`}).join('')}</div>`}
+
 /* ---------- caja ---------- */
 const emptyCart=()=>({lineas:[],cliente_id:null,cita_id:null,completa:false,nif:'',nombre:'',dir:''});
 let CART=emptyCart(),POS_TAB='citas';
 function cartFromCita(c){const cl=cliOf(c.cliente_id),p=petOf(c.mascota_id);
-  CART={...emptyCart(),lineas:(c.servicios||[]).map(s=>({tipo:'servicio',ref_id:s.id,nombre:s.nombre+(p?` (${p.nombre})`:''),cantidad:1,precio:c.star?0:+s.precio,iva:+(s.iva??servOf(s.id)?.iva??21),dto:0,categoria:s.categoria||servOf(s.id)?.categoria})),cliente_id:c.cliente_id,cita_id:c.id,nif:cl?.dni||'',nombre:cliName(cl),dir:cl?[cl.direccion,cl.cp,cl.ciudad].filter(Boolean).join(', '):''};
+  CART={...emptyCart(),lineas:(c.servicios||[]).map(s=>({tipo:'servicio',ref_id:s.id,nombre:s.nombre+(p?` (${p.nombre})`:''),cantidad:1,precio:c.star?0:+s.precio,iva:+(s.iva??servOf(s.id)?.iva??21),dto:0,categoria:s.categoria||servOf(s.id)?.categoria,...(c.star?{star:starKeys({tipo:'servicio',nombre:s.nombre},{}),starFixed:true}:{})})),cliente_id:c.cliente_id,cita_id:c.id,nif:cl?.dni||'',nombre:cliName(cl),dir:cl?[cl.direccion,cl.cp,cl.ciudad].filter(Boolean).join(', '):''};
   if(!c.star&&c.precio!=null&&CART.lineas.length){const sum=sumBy(CART.lineas,l=>l.precio);if(sum>0&&Math.abs(sum-c.precio)>0.005){const f=c.precio/sum;CART.lineas.forEach(l=>l.precio=r2(l.precio*f))}}}
 const lineImp=l=>r2(l.cantidad*l.precio*(1-(+l.dto||0)/100));
 async function caja(arg){
@@ -356,12 +386,22 @@ async function caja(arg){
   $('cierre').onclick=cierreCaja;
   drawCat();drawTicket();
 }
+function applyStar(){const si=CART.si,L=CART.lineas;
+  L.forEach(l=>{if(l.starAuto){l.precio=l.precio0;delete l.star;delete l.starAuto;delete l.precio0}});
+  if(!si)return null;const cart={};L.forEach(l=>{if(l.star)for(const k of l.star)cart[k]=(cart[k]||0)+l.cantidad});
+  for(const l of L){if(l.star||l.noStar)continue;const ks=starKeys(l,si.d).filter(k=>si.cuota[k]>0);if(!ks.length)continue;
+    if(ks.every(k=>si.cuota[k]-(si.used[k]||0)-(cart[k]||0)>=l.cantidad)){l.star=ks;l.starAuto=true;l.precio0=l.precio;l.precio=0;ks.forEach(k=>cart[k]=(cart[k]||0)+l.cantidad)}}
+  return cart}
 function drawTicket(){
+  if((CART.cliente_id||null)!==(CART.siFor||null)){const id=CART.cliente_id||null;CART.siFor=id;CART.si=null;
+    if(id){const c=cliOf(id);if(c?.star_sub)starInfo(c).then(si=>{if(CART.siFor===id){CART.si=si;if($('ticket'))drawTicket()}})}}
+  const cartStar=applyStar();
   const L=CART.lineas,tot=r2(sumBy(L,lineImp)),cl=cliOf(CART.cliente_id),dis=L.length?'':'disabled';
   $('ticket').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">Ticket</h2>${L.length?'<button class="btn sm" id="tClr" type="button">Vaciar</button>':''}</div>
     <div style="margin:8px 0"><input id="tCli" placeholder="Cliente (opcional)" value="${esc(cl?cliName(cl):'')}" autocomplete="off"><div class="sug" id="tSug" style="display:none"></div></div>
+    ${CART.si?`<div class="mu sm"><b style="color:var(--teal)">★ Cliente Star</b> · lo incluido que lleva gastado (en naranja, lo de este ticket)</div>${starBars(CART.si,cartStar)}`:''}
     ${CART.cita_id?'<span class="tag warm">Cobro de cita</span>':''}${CART.pedido_id?'<span class="tag warm">Pedido de la app</span>':''}
-    <div>${L.map((l,i)=>`<div class="tl"><div><b style="font-weight:500">${esc(l.nombre)}</b><div class="q" style="margin-top:4px"><button type="button" data-m="${i}">−</button><b>${l.cantidad}</b><button type="button" data-pl="${i}">+</button>
+    <div>${L.map((l,i)=>`<div class="tl"><div><b style="font-weight:500">${esc(l.nombre)}</b>${l.star?` <span class="tag star">★ Incluido en Star</span>${l.starFixed?'':` <button type="button" class="btn sm" data-ns="${i}" style="padding:1px 8px">Cobrar</button>`}`:l.noStar?` <button type="button" class="btn sm" data-ys="${i}" style="padding:1px 8px">★ Star</button>`:''}<div class="q" style="margin-top:4px"><button type="button" data-m="${i}">−</button><b>${l.cantidad}</b><button type="button" data-pl="${i}">+</button>
       <input type="number" step="0.01" data-pr="${i}" value="${l.precio}" title="Precio unidad"> <input type="number" step="1" min="0" max="100" data-dt="${i}" value="${l.dto||''}" placeholder="% dto" title="Descuento %" style="width:64px"></div></div>
       <div class="r"><b>${eur(lineImp(l))}</b><br><button type="button" class="btn sm d" data-rm="${i}" style="margin-top:6px;padding:2px 10px" aria-label="Quitar">×</button></div></div>`).join('')||'<div class="empty" style="padding:20px">Añade productos, servicios o una cita de hoy.</div>'}</div>
     <label class="ck" style="margin-top:10px"><input type="checkbox" id="tFull" ${CART.completa?'checked':''}>Factura completa (con NIF)</label>
@@ -373,7 +413,9 @@ function drawTicket(){
   T.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const l=L[+b.dataset.m];l.cantidad=Math.max(1,l.cantidad-1);drawTicket()});
   T.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{L[+b.dataset.pl].cantidad++;drawTicket()});
   T.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{L.splice(+b.dataset.rm,1);if(!L.length)CART.cita_id=null;drawTicket()});
-  T.querySelectorAll('[data-pr]').forEach(i=>i.onchange=()=>{L[+i.dataset.pr].precio=Math.max(0,+i.value||0);drawTicket()});
+  T.querySelectorAll('[data-pr]').forEach(i=>i.onchange=()=>{const l=L[+i.dataset.pr];if(l.starAuto){delete l.star;delete l.starAuto;l.noStar=true}l.precio=Math.max(0,+i.value||0);drawTicket()});
+  T.querySelectorAll('[data-ns]').forEach(b=>b.onclick=()=>{L[+b.dataset.ns].noStar=true;drawTicket()});
+  T.querySelectorAll('[data-ys]').forEach(b=>b.onclick=()=>{const l=L[+b.dataset.ys];delete l.noStar;drawTicket();if(!l.star)toast('Ya no le queda de esto incluido en su plan')});
   T.querySelectorAll('[data-dt]').forEach(i=>i.onchange=()=>{L[+i.dataset.dt].dto=Math.min(100,Math.max(0,+i.value||0));drawTicket()});
   if($('tClr'))$('tClr').onclick=()=>{CART=emptyCart();drawTicket()};
   $('tFull').onchange=e=>{CART.completa=e.target.checked;$('tFullBox').style.display=CART.completa?'':'none'};
@@ -400,7 +442,7 @@ function cobrar(m,tot){
 }
 async function emitir(pagos,cambio){
   const btn=$('dF').querySelector('.btn.p');if(btn)btn.disabled=true;
-  const p={lineas:CART.lineas.map(({tipo,ref_id,nombre,cantidad,precio,iva,dto,categoria})=>({tipo,ref_id,nombre,cantidad,precio,iva,dto,categoria})),pagos,cliente_id:CART.cliente_id,cita_id:CART.cita_id,completa:CART.completa,cliente_nif:CART.completa?CART.nif.trim():'',cliente_nombre:CART.completa?CART.nombre.trim():(cliName(cliOf(CART.cliente_id))||''),cliente_dir:CART.completa?CART.dir.trim():''};
+  const p={lineas:CART.lineas.map(({tipo,ref_id,nombre,cantidad,precio,iva,dto,categoria,star})=>({tipo,ref_id,nombre,cantidad,precio,iva,dto,categoria,...(star&&star.length?{star}:{})})),pagos,cliente_id:CART.cliente_id,cita_id:CART.cita_id,completa:CART.completa,cliente_nif:CART.completa?CART.nif.trim():'',cliente_nombre:CART.completa?CART.nombre.trim():(cliName(cliOf(CART.cliente_id))||''),cliente_dir:CART.completa?CART.dir.trim():''};
   if(CART.completa&&(!p.cliente_nif||!p.cliente_nombre)){if(btn)btn.disabled=false;toast('Para factura completa pon nombre y NIF');return}
   const {data,error}=await sb.rpc('emitir_factura',{p});if(btn)btn.disabled=false;
   if(error){toast('No se ha podido emitir: '+error.message);return}
@@ -433,7 +475,7 @@ async function devolucion(f){
     ${f.lineas.map((l,i)=>{const max=l.cantidad-(ya[l.ref_id+'|'+l.nombre]||0);return `<div class="tl"><label class="ck" style="margin:0"><input type="checkbox" data-i="${i}" ${max>0?'':'disabled'}>${esc(l.nombre)} <span class="mu">(${eur(l.importe)})</span>${max>0?'':' <span class="tag">ya devuelto</span>'}</label><input type="number" min="1" max="${max}" value="${Math.max(0,max)}" data-q="${i}" style="width:70px" ${max>0?'':'disabled'}></div>`}).join('')}
     <label>Se devuelve en</label><select id="dM">${Object.entries(PAGO).filter(([k])=>k!=='star').map(([k,v])=>`<option value="${k}" ${(f.pagos[0]?.metodo===k)?'selected':''}>${v}</option>`).join('')}</select>`,
     `<button class="btn" type="button" onclick="dlg.close()">Cancelar</button><button class="btn d" id="dOk" type="button">Hacer devolución</button>`);
-  $('dOk').onclick=async()=>{const lin=[];$('dB').querySelectorAll('[data-i]:checked').forEach(c=>{const l=f.lineas[+c.dataset.i],max=+$('dB').querySelector(`[data-q="${c.dataset.i}"]`).max,q=Math.min(Math.max(1,+$('dB').querySelector(`[data-q="${c.dataset.i}"]`).value||1),max);lin.push({tipo:l.tipo,ref_id:l.ref_id,nombre:l.nombre,cantidad:q,precio:l.precio,iva:l.iva,dto:l.dto})});
+  $('dOk').onclick=async()=>{const lin=[];$('dB').querySelectorAll('[data-i]:checked').forEach(c=>{const l=f.lineas[+c.dataset.i],max=+$('dB').querySelector(`[data-q="${c.dataset.i}"]`).max,q=Math.min(Math.max(1,+$('dB').querySelector(`[data-q="${c.dataset.i}"]`).value||1),max);lin.push({tipo:l.tipo,ref_id:l.ref_id,nombre:l.nombre,cantidad:q,precio:l.precio,iva:l.iva,dto:l.dto,...(l.star?{star:l.star}:{})})});
     if(!lin.length){toast('Marca algo para devolver');return}
     const tot=r2(sumBy(lin,l=>-r2(l.cantidad*l.precio*(1-(l.dto||0)/100))));
     const {data,error}=await sb.rpc('emitir_factura',{p:{rectifica_id:f.id,lineas:lin,pagos:tot?[{metodo:$('dM').value,importe:tot}]:[],cliente_id:f.cliente_id,cliente_nombre:f.cliente_nombre,cliente_nif:f.cliente_nif,cliente_dir:f.cliente_dir}});
@@ -491,8 +533,9 @@ async function importStar(){
 async function ficha(id){
   const c=cliOf(id);if(!c){$('main').innerHTML='<div class="empty">Cliente no encontrado.</div>';return}
   const pets=petsOf(id);const [{data:cs},{data:fs}]=await Promise.all([sb.from('citas').select('*').eq('cliente_id',id).order('inicio',{ascending:false}).limit(100),sb.from('facturas').select('*').eq('cliente_id',id).order('fecha',{ascending:false}).limit(100)]);
-  let star='';if(c.star_sub){const {data:s}=await sb.from('subs').select('data').eq('id',c.star_sub).maybeSingle();const d=s?.data||{};
-    star=`<div class="card" style="margin-top:14px;background:var(--warmbg)"><b>★ Cliente Star</b> · ${esc(d.planName||'')} · ${eur(d.cuota)}/mes · pago: <b>${esc(d.pay||'')}</b>${d.status==='baja'?' · <span style="color:var(--red)">de baja</span>':''}${d.baths?` · ${esc(d.baths)} baños al año`:''}${d.brand?` · pienso ${esc(d.brand)} ${esc(d.variety||'')}`:''}</div>`}
+  let star='';if(c.star_sub){const {data:s}=await sb.from('subs').select('data').eq('id',c.star_sub).maybeSingle();const d=s?.data||{};const si=d.status==='baja'?null:await starInfo(c);
+    star=`<div class="card" style="margin-top:14px;background:var(--warmbg)"><b>★ Cliente Star</b> · ${esc(d.planName||'')} · ${eur(d.cuota)}/mes · pago: <b>${esc(d.pay||'')}</b>${d.status==='baja'?' · <span style="color:var(--red)">de baja</span>':''}${d.brand?` · pienso ${esc(d.brand)} ${esc(d.variety||'')}`:''}
+      ${si?`<div class="mu sm" style="margin-top:6px">Gastado en su año de plan (${fdate(si.desde)} – ${fdate(new Date(si.hasta-864e5))}):</div>${starBars(si)}`:''}</div>`}
   const gasto=sumBy(fs||[],f=>f.total),ult=(cs||[]).find(x=>new Date(x.inicio)<new Date()&&x.estado==='terminada');
   $('main').innerHTML=`<div class="top"><button class="btn sm" onclick="go('clientes')">‹ Clientes</button><h1>${esc(cliName(c))}</h1>${c.star_sub?'<span class="tag star">★ Star</span>':''}<span class="sp"></span>
       ${c.tel?`<a class="btn" href="${waLink(c.tel,`¡Hola ${c.nombre}! Te escribimos de Doogsy.`)}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="btn p" id="fCita">+ Cita</button></div>

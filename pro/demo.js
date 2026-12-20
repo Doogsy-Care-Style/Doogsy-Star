@@ -25,7 +25,7 @@ async function emitir(p,when){
   let tot=0,tb=0;const des={},ln=[];
   for(const l of p.lineas){const imp=Math.round(signo*Math.abs(+l.cantidad)*(+l.precio)*(1-(+l.dto||0)/100)*100)/100,base=Math.round(imp/(1+(+l.iva)/100)*100)/100,k=String(+l.iva);
     des[k]={iva:+l.iva,base:(des[k]?.base||0)+base,cuota:(des[k]?.cuota||0)+(imp-base)};
-    ln.push({tipo:l.tipo,ref_id:l.ref_id||null,nombre:l.nombre,cantidad:signo*Math.abs(+l.cantidad),precio:+l.precio,iva:+l.iva,dto:+l.dto||0,importe:imp});tot+=imp;tb+=base}
+    ln.push({tipo:l.tipo,ref_id:l.ref_id||null,nombre:l.nombre,cantidad:signo*Math.abs(+l.cantidad),precio:+l.precio,iva:+l.iva,dto:+l.dto||0,importe:imp,star:l.star||null});tot+=imp;tb+=base}
   tot=Math.round(tot*100)/100;tb=Math.round(tb*100)/100;
   const pag=(p.pagos||[]).reduce((a,x)=>a+(+x.importe),0);if(Math.round(pag*100)!==Math.round(tot*100))throw new Error(`Los pagos (${f2(pag)}) no suman el total (${f2(tot)})`);
   const num=Math.max(0,...D.facturas.filter(f=>f.serie===serie).map(f=>f.numero))+1,numc=serie+'-'+String(num).padStart(6,'0');
@@ -134,6 +134,7 @@ async function seedAsync(){
 window.makeDemoDb=async function(){
   try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null}
   if(!D)await seedAsync();
+  if(!D.servicios.some(s=>/autolavado/i.test(s.nombre))){D.servicios.push({id:uid(),nombre:'Autolavado (ficha)',categoria:'peluqueria',duracion:15,precio:6,iva:21,activo:true,orden:30});save()}
   return {
     demo:true,
     from:t=>new Q(t),
