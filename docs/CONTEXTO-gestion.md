@@ -9,12 +9,13 @@
 - Supabase proyecto `komscqlkohrrzddmjsay`. Stripe solo lo usa la app Star.
 
 **Archivos**
-- `pro/index.html`: toda la app (agenda, caja/TPV, clientes, veterinaria, productos/stock, informes, servicios, equipo, ajustes). Roles: admin, mostrador, peluqueria, veterinario.
+- `pro/index.html`: toda la app. Menú: agenda, caja/TPV, clientes, veterinaria, productos/stock, ajustes (pestañas Empresa · Informes · Servicios · Equipo). Roles: admin, mostrador, peluqueria, veterinario.
 - `pro/demo.js`: simulador de Supabase en el navegador (localStorage `doogsy-demo-v4`) con datos de ejemplo y réplica de `emitir_factura`. Lo usa también la app de clientes.
 - `pro/qrcode.js`, `pro/catalogo-piensos.json` (135 piensos), `pro/logo-mask.png`.
 - `supabase-gestion.sql`: fase 1 (YA aplicado: staff, clientes, mascotas, servicios, citas).
 - `supabase-gestion-2.sql`: empresa, productos, stock_movs, facturas (inmutables), caja_cierres, vet_registros, función `emitir_factura` (**NO aplicado todavía**).
 - `supabase/functions/staff-admin`: alta de personal y contraseñas (desplegada).
+- `supabase/functions/albaran-ia`: lee fotos de albaranes con Claude (usa `ANTHROPIC_API_KEY`, la de Doggy) y devuelve producto + cantidad; el stock se suma tras revisar en Productos › «Entrada por albarán». Productos nuevos se crean sin precio (filtro «Sin precio»). **NO desplegada todavía**: en modo prueba se simula.
 
 **Facturación:** preparada para Verifactu (series T/F/R por año, huella SHA-256 encadenada, QR AEAT, facturas no modificables). Falta el envío real a la AEAT (certificado). Exporta libro de facturas CSV para la gestoría.
 
@@ -23,5 +24,5 @@
 - Para lanzar: ejecutar `supabase-gestion-2.sql` (David lo pega en el SQL Editor), rellenar empresa (razón social, NIF — posiblemente Timur Levante S.L., sin confirmar), revisar precios e IVA de servicios (inventados), crear cuentas del equipo, importar clientes Star y piensos.
 - Más adelante: vinculación con Booksy, envío Verifactu a la AEAT, importar clientes de Booksy (CSV).
 
-**Normas de David:** hablar en español; comentar los cambios grandes antes de hacerlos; nunca pedir ni guardar claves secretas (Stripe sk/rk, whsec, service_role): las pone él en Supabase; primero diseño y funcionalidad en modo prueba, luego lanzar.
+**Normas de David:** hablar en español; comentar los cambios grandes antes de hacerlos; nunca pedir ni guardar claves secretas (Stripe sk/rk, whsec, service_role): las pone él en Supabase; primero diseño y funcionalidad en modo prueba, luego lanzar; **después de cada cambio, darle el enlace del modo prueba**.
 Commits como `Doogsy-Care-Style <Doogsy-Care-Style@users.noreply.github.com>`.
