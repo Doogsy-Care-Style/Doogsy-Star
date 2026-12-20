@@ -1,0 +1,27 @@
+# Doogsy Gestión — contexto para continuar
+
+**Qué es:** programa de gestión propio de Doogsy Care Style (peluquería canina, tienda y veterinaria, Molina de Segura, Murcia). Dueño: David (compras@doogsy.com, admin).
+
+**Dónde está**
+- Repo GitHub `Doogsy-Care-Style/Doogsy-Star`, rama `main`, carpeta `/pro/` (GitHub Pages).
+- Modo prueba (datos de ejemplo en el navegador): https://doogsy-care-style.github.io/Doogsy-Star/pro/?demo
+- Real (aún sin lanzar): https://doogsy-care-style.github.io/Doogsy-Star/pro/
+- Supabase proyecto `komscqlkohrrzddmjsay`. Stripe solo lo usa la app Star.
+
+**Archivos**
+- `pro/index.html`: toda la app (agenda, caja/TPV, clientes, veterinaria, productos/stock, informes, servicios, equipo, ajustes). Roles: admin, mostrador, peluqueria, veterinario.
+- `pro/demo.js`: simulador de Supabase en el navegador (localStorage `doogsy-demo-v4`) con datos de ejemplo y réplica de `emitir_factura`. Lo usa también la app de clientes.
+- `pro/qrcode.js`, `pro/catalogo-piensos.json` (135 piensos), `pro/logo-mask.png`.
+- `supabase-gestion.sql`: fase 1 (YA aplicado: staff, clientes, mascotas, servicios, citas).
+- `supabase-gestion-2.sql`: empresa, productos, stock_movs, facturas (inmutables), caja_cierres, vet_registros, función `emitir_factura` (**NO aplicado todavía**).
+- `supabase/functions/staff-admin`: alta de personal y contraseñas (desplegada).
+
+**Facturación:** preparada para Verifactu (series T/F/R por año, huella SHA-256 encadenada, QR AEAT, facturas no modificables). Falta el envío real a la AEAT (certificado). Exporta libro de facturas CSV para la gestoría.
+
+**Pendiente**
+- David está probando el modo prueba. Ideas ofrecidas: pantalla de categorías de productos e informe de ventas por categoría.
+- Para lanzar: ejecutar `supabase-gestion-2.sql` (David lo pega en el SQL Editor), rellenar empresa (razón social, NIF — posiblemente Timur Levante S.L., sin confirmar), revisar precios e IVA de servicios (inventados), crear cuentas del equipo, importar clientes Star y piensos.
+- Más adelante: vinculación con Booksy, envío Verifactu a la AEAT, importar clientes de Booksy (CSV).
+
+**Normas de David:** hablar en español; comentar los cambios grandes antes de hacerlos; nunca pedir ni guardar claves secretas (Stripe sk/rk, whsec, service_role): las pone él en Supabase; primero diseño y funcionalidad en modo prueba, luego lanzar.
+Commits como `Doogsy-Care-Style <Doogsy-Care-Style@users.noreply.github.com>`.
