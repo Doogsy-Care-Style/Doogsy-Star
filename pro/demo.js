@@ -135,6 +135,10 @@ window.makeDemoDb=async function(){
   try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null}
   if(!D)await seedAsync();
   if(!D.servicios.some(s=>/autolavado/i.test(s.nombre))){D.servicios.push({id:uid(),nombre:'Autolavado (ficha)',categoria:'peluqueria',duracion:15,precio:6,iva:21,activo:true,orden:30});save()}
+  // suscripciones de prueba con los mismos campos que la app Star: days (un saco cada X días), bag (kg del saco), kg (peso del perro), varId, bagPrice
+  let ch=0;(D.subs||[]).forEach((s,i)=>{const d=s.data;if(!d||d.days||!d.bagDays)return;const cli=D.clientes.find(c=>c.star_sub===s.id),pet=cli&&D.mascotas.find(m=>m.cliente_id===cli.id);
+    const pr=D.productos.find(p=>p.categoria==='Pienso'&&p.nombre.startsWith(d.brand)&&p.nombre.includes(d.variety)&&p.nombre.includes(' '+String(d.kg).replace('.',',')+' kg'));
+    Object.assign(d,{days:d.bagDays,bag:d.kg,kg:pet?+pet.peso:d.kg,varId:'demo-'+i,bagPrice:pr?+pr.precio:45});ch=1});if(ch)save();
   return {
     demo:true,
     from:t=>new Q(t),

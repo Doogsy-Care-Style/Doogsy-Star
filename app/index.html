@@ -139,7 +139,9 @@ dialog::backdrop{background:rgba(47,39,34,.4)}
 /* ===== Ajustes de la tienda (revisar antes de lanzar) ===== */
 const TIENDA={nombre:'Doogsy Care Style',tel:'',whatsapp:'',direccion:'Molina de Segura, Murcia',mapa:'https://www.google.com/maps/search/?api=1&query=Doogsy+Molina+de+Segura',
   horario:{1:[[9.5,14],[16.5,20]],2:[[9.5,14],[16.5,20]],3:[[9.5,14],[16.5,20]],4:[[9.5,14],[16.5,20]],5:[[9.5,14],[16.5,20]],6:[[10,14]]},
-  antelacionHoras:3,diasReserva:21,cancelarHastaHoras:24,portal:'https://billing.stripe.com/p/login/dRm8wP95j9ou9cicfCfEk00'};
+  antelacionHoras:3,diasReserva:21,cancelarHastaHoras:24,
+  piensoStar:{cambioHastaDias:2,adelantarMax:14,retrasarMax:30}, // clientes Star: hasta cuántos días antes pueden mover la entrega, y cuánto pueden adelantarla o retrasarla
+  portal:'https://billing.stripe.com/p/login/dRm8wP95j9ou9cicfCfEk00'};
 const DEMO=true; // hasta que se lance, la app funciona en modo prueba
 /* ========================================================= */
 let MARCAS=null,sb,ME=null,PETS=[],CUR=null,SERV=[],STAFF=[],PROD=[],SUB=null,view='inicio',CART=[];
@@ -224,7 +226,7 @@ async function ultimoPienso(){
   return null}
 const kgDe=p=>{const m=String(p.nombre).match(/([\d,.]+)\s*kg\b/i);return m?+m[1].replace(',','.'):0};
 function racion(pet){if(!pet?.peso)return 0;const w=+pet.peso;let kcal=70*Math.pow(w,.75)*(pet.esterilizado?1.4:1.6);if(pet.especie==='gato')kcal=70*Math.pow(w,.75)*1.2;return Math.round(kcal/3.7)} // gramos/día aprox. (pienso ~370 kcal/100 g)
-function duracionSaco(up,pet){if(SUB?.bagDays&&SUB.kg&&Math.abs(kgDe(up.prod)-SUB.kg)<.01)return SUB.bagDays;const g=racion(pet);const kg=kgDe(up.prod)*up.cantidad;return g&&kg?Math.round(kg*1000/g):0}
+function duracionSaco(up,pet){if(+SUB?.days&&+SUB.bag&&Math.abs(kgDe(up.prod)-SUB.bag)<.01)return +SUB.days;const g=racion(pet);const kg=kgDe(up.prod)*up.cantidad;return g&&kg?Math.round(kg*1000/g):0}
 function tamano(pet){const w=+pet?.peso||0;return w<=10?'pequeño':w<=25?'mediano':w<=40?'grande':'gigante'}
 /* ---------- Star: lo incluido y lo gastado ----------
    Mismo cálculo que Gestión (pro/index.html, starCuotas/starAnio/starInfo): lo gastado = líneas cobradas en caja con star:[claves]
@@ -233,7 +235,7 @@ const STAR_IT=[{k:'bano',l:'Baños',ico:'🛁'},{k:'corte',l:'Cortes',ico:'✂�
   {k:'vacuna',l:'Vacuna de la rabia',ico:'💉'},{k:'autolavado',l:'Autolavados',ico:'🚿'},{k:'pienso',l:'Sacos de pienso',ico:'🥣'}];
 let STAR_CFG=null,STAR_USED={};
 async function starCfg(){if(STAR_CFG)return STAR_CFG;let p={};try{const {data}=await sb.from('config').select('data').eq('id','main').maybeSingle();p=data?.data?.p||{}}catch(_){}
-  const n=(k,d)=>{const v=parseFloat(p[k]);return isFinite(v)?v:d};return STAR_CFG={dewormYear:n('dewormYear',4),serestoMonths:n('serestoMonths',8),autoN:n('autoN',4)}}
+  const n=(k,d)=>{const v=parseFloat(p[k]);return isFinite(v)?v:d};return STAR_CFG={dewormYear:n('dewormYear',4),serestoMonths:n('serestoMonths',8),autoN:n('autoN',4),feedDisc:n('feedDisc',10)}}
 function starCuotas(d,cfg){cfg=cfg||STAR_CFG||{dewormYear:4,serestoMonths:8,autoN:4};const days=+d.days||+d.bagDays||0;
   return {bano:+d.baths||0,corte:(d.cutInc===false?0:+d.cuts||0),seresto:Math.max(1,Math.floor(12/(cfg.serestoMonths||8))),despara:cfg.dewormYear,vacuna:d.vacInc?1:0,
     autolavado:d.autowash!=null?+d.autowash:cfg.autoN,pienso:days&&(d.varId||d.brand)?Math.round(365/days):0}}
@@ -250,6 +252,44 @@ function usoStar(cs){const r=anioPlan(),res={};if(!r)return {res,citas:[]};
 function starBarsHTML(cs){if(!SUB)return '';const q=starCuotas(SUB),{res}=usoStar(cs),it=STAR_IT.filter(x=>q[x.k]>0);if(!it.length)return '';const pct=(v,n)=>Math.min(100,v/n*100);
   return `<div class="sbars">${it.map(x=>{const n=q[x.k],u=Math.max(0,STAR_USED[x.k]||0),e=res[x.k]||0;
     return `<div class="sb"><div class="sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x.ico} ${x.l==='Desparasitaciones'?'Desparasitación':x.l==='Vacuna de la rabia'?'Vacuna rabia':x.l}</div><div class="bar sx"><i style="width:${pct(u,n)}%"></i>${e?`<i class="n" style="width:${Math.min(pct(e,n),100-pct(u,n))}%"></i>`:''}</div><div class="sm" style="margin-top:3px"><b>${u} de ${n}</b>${e?` <span class="mu">· ${e} reservado${e>1?'s':''}</span>`:''}</div></div>`}).join('')}</div>`}
+/* ---------- Star: pienso del plan ----------
+   Mismo calendario que la app Star (index.html: feedDate/nextFeed): un saco cada `days` días desde `start`, más lo pospuesto en `post`.
+   Retrasar = igual que «Posponer» en la app Star (mueve esta entrega y las siguientes y da saldo a favor; la app Star propone luego bajar la cuota).
+   Adelantar = solo esta entrega; la siguiente sigue en su fecha, así nunca se entregan más sacos de los del plan. */
+const hasFeed=s=>!!(s&&+s.days>0&&(s.varId||s.brand)&&s.start);
+const feedEp=s=>s.ep||0;
+const feedShift=(s,k)=>(s.post||[]).filter(x=>x.k<=k&&(x.ep||0)===feedEp(s)).reduce((a,x)=>a+(+x.d||0),0);
+const feedDate=(s,k)=>addD(new Date(s.start+'T12:00:00'),k*s.days+feedShift(s,k));
+const feedSent=(s,k)=>!!(((s.sent||{})['pienso_e'+feedEp(s)+'_'+k])||{}).at;
+function nextFeed(s,f){f=f||D0();for(let k=1;k<800;k++){const d=feedDate(s,k);if(d>=f&&!feedSent(s,k))return {k,d}}return {k:1,d:feedDate(s,1)}}
+const feedUnit=s=>(+s.bagPrice||0)*(1-((STAR_CFG&&STAR_CFG.feedDisc)??10)/100);
+const sacoTxt=s=>`${s.brand||''} ${s.variety||''}${+s.bag?` · saco de ${String(+s.bag).replace('.',',')} kg`:''}`.trim();
+function entregaOpciones(){const s=SUB,{k,d}=nextFeed(s),C=TIENDA.piensoStar,n=diasHasta(d);
+  if(n<C.cambioHastaDias)return {k,d,bloq:true,ad:[],re:[]};
+  const prev=k>1?feedDate(s,k-1):new Date(s.start+'T12:00:00'),minN=Math.max(C.cambioHastaDias,diasHasta(prev)+1);
+  return {k,d,ad:[3,7,10,14].filter(x=>x<=C.adelantarMax&&n-x>=minN),re:[3,7,14,21,30].filter(x=>x<=C.retrasarMax)}}
+function cambiarEntrega(){const o=entregaOpciones(),pn=esc(SUB.dog||CUR?.nombre||'tu mascota');
+  if(o.bloq){modal('Cambiar la entrega',`<p>El saco de ${pn} ya lo estamos preparando para el <b>${dLarga(o.d)}</b>.</p><p class="sm mu">Si necesitas cambiarlo, escríbenos o llámanos y lo vemos.</p>${wa('¡Hola! Necesito cambiar la entrega del pienso de '+(SUB.dog||''))?`<a class="btn p w" href="${wa('¡Hola! Necesito cambiar la entrega del pienso de '+(SUB.dog||''))}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>`:''}`);return}
+  let sel=0;const ch=(x,sg)=>{const nd=addD(o.d,sg*x);return `<button class="chip" data-mv="${sg*x}" style="display:block;text-align:left;width:100%"><b>${sg<0?'−':'+'}${x} días</b> <span class="mu sm">· ${dLarga(nd)}</span></button>`};
+  modal('Cambiar la entrega',`<p style="margin:0 0 4px">Ahora: <b>${dLarga(o.d)}</b></p><p class="sm mu" style="margin:0 0 12px">${esc(sacoTxt(SUB))}</p>
+    ${o.ad.length?`<h3>Adelantar</h3><p class="sm mu" style="margin:4px 0 8px">Solo esta entrega. La siguiente llega en su fecha, como siempre.</p><div class="chips" style="flex-direction:column">${o.ad.map(x=>ch(x,-1)).join('')}</div>`:`<p class="sm mu">No se puede adelantar más: el saco anterior es muy reciente.</p>`}
+    <h3 style="margin-top:16px">Retrasar</h3><p class="sm mu" style="margin:4px 0 8px">Si aún le queda pienso. Se retrasan esta entrega y las siguientes, y lo que ya has pagado de pienso se te descuenta en la cuota.</p><div class="chips" style="flex-direction:column">${o.re.map(x=>ch(x,1)).join('')}</div>
+    <div id="mvInfo"></div><button class="btn p w" id="mvOk" style="margin-top:14px" disabled>Cambiar la fecha</button>`);
+  $('dB').querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{sel=+b.dataset.mv;$('dB').querySelectorAll('[data-mv]').forEach(x=>x.classList.toggle('on',x===b));$('mvOk').disabled=false;
+    const cr=sel>0?r2(sel/SUB.days*feedUnit(SUB)):0;$('mvInfo').innerHTML=`<div class="card warm" style="margin:14px 0 0;padding:12px 14px"><span class="sm">Nueva fecha: <b>${dLarga(addD(o.d,sel))}</b>${cr>0?`<br>Tendrás <b>${eur(cr)}</b> de saldo a favor, que se descuenta de tu cuota.`:''}</span></div>`});
+  $('mvOk').onclick=async()=>{if(!sel)return;$('mvOk').disabled=true;try{await moverEntrega(o.k,sel);dlg.close();toast('Entrega cambiada al '+dCorta(addD(o.d,sel)));go(view)}catch(e){$('mvOk').disabled=false;toast(e.message||'No se pudo cambiar')}}}
+async function moverEntrega(k,d){const {data:row}=await sb.from('subs').select('*').eq('id',ME.star_sub).maybeSingle();const s=row?.data;if(!s)throw new Error('No encontramos tu plan');
+  if(nextFeed(s).k!==k)throw new Error('Tu entrega ha cambiado. Vuelve a intentarlo');await starCfg();
+  const now=new Date().toISOString(),ep=feedEp(s),C=TIENDA.piensoStar;let up;
+  if(d>0){if(d>C.retrasarMax)throw new Error('Demasiados días');const cr=r2(d/s.days*feedUnit(s));up={post:[...(s.post||[]),{k,d,ep,at:now,cr,by:'app'}],saldo:r2((+s.saldo||0)+cr)}}
+  else{if(-d>C.adelantarMax||!entregaOpciones().ad.includes(-d))throw new Error('No se puede adelantar tanto');
+    up={post:[...(s.post||[]),{k,d,ep,at:now,cr:0,by:'app'},{k:k+1,d:-d,ep,at:now,cr:0,by:'app'}]}}
+  const data={...s,...up};const {error}=await sb.from('subs').update({data}).eq('id',ME.star_sub);if(error)throw error;SUB=data}
+function entregaCard(){if(!hasFeed(SUB))return '';const {d}=nextFeed(SUB),n=diasHasta(d),sig=[1,2].map(i=>feedDate(SUB,nextFeed(SUB).k+i));
+  return `<div class="card star"><span class="mu sm">Pienso de tu plan Star</span><h2 style="color:#fff;margin-top:2px">${esc(SUB.brand||'')}</h2><p style="margin:2px 0 0;opacity:.9">${esc(`${SUB.variety||''}${+SUB.bag?` · saco de ${String(+SUB.bag).replace('.',',')} kg`:''}`)}</p>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.2)"><span class="mu sm">Próxima entrega</span><br><b style="font-size:20px;font-weight:500">${dLarga(d)}</b> <span class="sm mu">· ${cuando(n)}</span></div>
+    <p class="sm mu" style="margin:8px 0 0">Después: ${sig.map(x=>dCorta(x)).join(' y ')} · un saco cada ${SUB.days} días</p>
+    <button class="btn w" id="mvBtn" style="margin-top:14px">Adelantar o retrasar</button></div>`}
 
 /* ---------- inicio ---------- */
 async function inicio(){
@@ -259,7 +299,8 @@ async function inicio(){
   (peds||[]).filter(x=>x.estado==='preparado').forEach(x=>av.push(['🛍️',`Tu pedido de pienso está listo para recoger`,'Te lo guardamos en la tienda','pienso']));
   if(prox[0]&&diasHasta(prox[0].inicio)<=1)av.push(['📅',`${petName(prox[0].mascota_id)} tiene cita ${cuando(diasHasta(prox[0].inicio))} a las ${hm(new Date(prox[0].inicio))}`,(prox[0].servicios||[]).map(s=>s.nombre).join(', '),'citas']);
   for(const pt of PETS){const RR=pt.id===p?.id?R:await vetDe(pt.id);proximos(RR).forEach(r=>{const n=diasHasta(r.proxima);if(n<=21)av.push([r.tipo==='vacuna'?'💉':r.tipo==='desparasitacion'?'🛡️':'🩺',`A ${pt.nombre} le toca ${String(r.proxima_que||'revisión').toLowerCase()}`,n<0?`Desde hace ${-n} días`:`${cuando(n)[0].toUpperCase()+cuando(n).slice(1)} · ${dCorta(r.proxima+'T12:00')}`,'salud',n<0])})}
-  let pienso='';if(up){const dur=duracionSaco(up,p),fin=addD(new Date(up.fecha),dur),n=diasHasta(fin),usado=dur?Math.min(1,Math.max(0,1-n/dur)):0;
+  let pienso='';if(hasFeed(SUB)){await starCfg();const nf=nextFeed(SUB),n=diasHasta(nf.d);if(n<=7)av.push(['🥣',`El próximo saco de ${SUB.dog||p?.nombre||'tu mascota'} llega ${cuando(n)}`,`${dLarga(nf.d)} · ¿Mejor otro día?`,'pienso']);pienso=entregaCard()}
+  else if(up){const dur=duracionSaco(up,p),fin=addD(new Date(up.fecha),dur),n=diasHasta(fin),usado=dur?Math.min(1,Math.max(0,1-n/dur)):0;
     if(dur&&n<=7)av.push(['🥣',`El saco de ${p?.nombre||'tu mascota'} se acaba ${n<0?'ya':cuando(n)}`,'¿Te guardamos otro?','pienso']);
     pienso=`<div class="card"><div class="row"><div class="ic">🥣</div><div class="sp"><span class="mu sm">Último saco · ${dCorta(up.fecha)}</span><br><b style="font-weight:500">${esc(up.prod.nombre)}</b></div></div>
       ${dur?`<div class="bar d"><i style="width:${Math.round((1-usado)*100)}%"></i></div><p class="sm mu" style="margin:6px 0 0">Le quedan unos <b style="color:var(--ink)">${Math.max(0,n)} días</b> (calculado con ${SUB?.bagDays?'tu plan':'su peso, aprox.'})</p>`:''}
@@ -273,7 +314,7 @@ async function inicio(){
     ${pienso}
     ${!SUB?`<div class="card warm" id="hStar"><b>★ ¿Conoces Cliente Star?</b><p class="sm" style="margin:6px 0 0">Baños, pienso a domicilio y vacuna de la rabia en una cuota al mes. Cuidarle mejor, pagando mucho menos. Pregúntanos en la tienda.</p></div>`:''}`;
   bindPets(inicio);$('main').querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>go(e.dataset.go));
-  if($('hRep'))$('hRep').onclick=()=>{CART=[{p:up.prod,q:1}];pedirDlg()};
+  if($('hRep'))$('hRep').onclick=()=>{CART=[{p:up.prod,q:1}];pedirDlg()};if($('mvBtn'))$('mvBtn').onclick=cambiarEntrega;
   $('main').querySelectorAll('[data-cita]').forEach(e=>e.onclick=()=>verCita(cs.find(c=>c.id===e.dataset.cita)));
 }
 const petName=id=>PETS.find(p=>p.id===id)?.nombre||'';
@@ -366,6 +407,7 @@ async function confirmarReserva(){
 /* ---------- pienso ---------- */
 let PBRAND='',PQ='';
 async function pienso(){
+  if(hasFeed(SUB))return piensoStar();
   const [up,{data:peds}]=await Promise.all([ultimoPienso(),sb.from('pedidos').select('*').eq('cliente_id',ME.id).order('created_at',{ascending:false}).limit(20)]);
   const brands=[...new Set(PROD.map(p=>p.marca))].sort();
   const logo=b=>{const k=norm(b).split(' ')[0];return ['gosbi','amity','bravery','primal'].includes(k)?`../img/logo-${k}.jpg`:''};
@@ -388,6 +430,14 @@ async function pienso(){
   $('main').querySelectorAll('[data-cx]').forEach(b=>b.onclick=async()=>{if(!confirm('¿Cancelar este pedido?'))return;await sb.from('pedidos').update({estado:'cancelado'}).eq('id',b.dataset.cx);toast('Pedido cancelado');pienso()});
   draw();bar();
 }
+async function piensoStar(){await starCfg();const {data:peds}=await sb.from('pedidos').select('*').eq('cliente_id',ME.id).in('estado',['pendiente','preparado']).order('created_at',{ascending:false});
+  const b=MARCAS.brands.find(x=>norm(SUB.brand||'').startsWith(norm(x.name))||norm(x.name).startsWith(norm(SUB.brand||'').split(' ')[0]));
+  $('main').innerHTML=`<h1 style="margin:6px 0 4px">Pienso</h1><p class="mu" style="margin:0 0 14px">El pienso va incluido en tu plan Star. Te lo tenemos listo antes de que se le acabe.</p>
+    ${(peds||[]).map(pedHTML).join('')}${entregaCard()}
+    ${b?`<div class="card" data-mk="${b.id}" style="cursor:pointer"><div class="row"><div class="sp"><b style="font-weight:500">Conoce ${esc(b.name)}</b><br><span class="sm mu">Su historia, ingredientes y ración</span></div><span style="color:var(--warm)">›</span></div></div>`:''}
+    <p class="sm mu c">¿Quieres cambiar de pienso o de tamaño de saco? Díselo a nuestro equipo en la tienda.</p>`;
+  $('cartBar').style.display='none';$('mvBtn').onclick=cambiarEntrega;$('main').querySelectorAll('[data-mk]').forEach(e=>e.onclick=()=>go('marca/'+e.dataset.mk));
+  $('main').querySelectorAll('[data-cx]').forEach(x=>x.onclick=async()=>{if(!confirm('¿Cancelar este pedido?'))return;await sb.from('pedidos').update({estado:'cancelado'}).eq('id',x.dataset.cx);toast('Pedido cancelado');pienso()})}
 function pedHTML(x){return `<div class="card ${x.estado==='preparado'?'star':'warm'}"><div class="row"><b style="flex:1">${x.estado==='preparado'?'🛍️ ¡Listo para recoger!':'Pedido recibido'}</b><span class="sm ${x.estado==='preparado'?'':'mu'}">${new Date(x.created_at).toLocaleDateString('es-ES')}</span></div>
   <p class="sm" style="margin:6px 0">${esc(x.lineas.map(l=>`${l.cantidad} × ${l.nombre}`).join(', '))} · <b>${eur(x.total)}</b></p><p class="sm" style="margin:0;${x.estado==='preparado'?'':'color:var(--mu)'}">${x.estado==='preparado'?'Te lo guardamos en la tienda. Se paga al recogerlo.':'Te avisamos cuando esté preparado.'}</p>
   ${x.estado==='pendiente'?`<button class="btn sm d" data-cx="${x.id}" style="margin-top:10px">Cancelar pedido</button>`:''}</div>`}
@@ -440,20 +490,21 @@ async function star(){
   const vr=proximos(R).find(x=>/rabia/i.test(x.proxima_que))||null;const lastVac=R.find(x=>x.tipo==='vacuna'&&/rabi/i.test(x.producto+x.proxima_que));
   ev.push({d:vr?new Date(vr.proxima+'T12:00'):lastVac?addD(new Date(lastVac.fecha),365):addD(ini,30),ico:'💉',t:'Vacuna de la rabia',s:'Incluida en tu plan',c:'#B9733F',vac:1});
   proximos(R).filter(x=>x.tipo==='desparasitacion').forEach(x=>ev.push({d:new Date(x.proxima+'T12:00'),ico:'🛡️',t:'Desparasitación',s:x.producto||'',c:'#7C6BB0'}));
-  const bd=+SUB.bagDays||0;if(bd){let d=up?addD(new Date(up.fecha),bd):addD(D0(),7);while(d<fin){if(d>=addD(D0(),-1))ev.push({d,ico:'🥣',t:'Nuevo saco de pienso',s:`${SUB.brand||''} ${SUB.variety||''} ${SUB.kg?SUB.kg+' kg':''}`,c:'#8A6A44',pi:1});d=addD(d,bd)}}
+  const bd=+SUB.days||0;if(hasFeed(SUB)){const nf=nextFeed(SUB);for(let k=nf.k;k<nf.k+30;k++){const d=feedDate(SUB,k);if(d>=fin)break;ev.push({d,ico:'🥣',t:'Nuevo saco de pienso',s:sacoTxt(SUB),c:'#8A6A44',pi:1,mv:k===nf.k})}}
   ev.sort((a,b)=>a.d-b.d);const fut=ev.filter(e=>e.d>=addD(D0(),-60));
   let mes='';const tl=fut.map(e=>{const m=e.d.toLocaleDateString('es-ES',{month:'long',year:'numeric'});const h=m!==mes?`<div class="month">${m}</div>`:'';mes=m;
-    return h+`<div class="te ${e.done?'done':''}" style="--c:${e.c}"><div class="row"><span style="font-size:20px">${e.ico}</span><div class="sp"><b style="font-weight:500">${e.t}</b> <span class="sm mu">· ${dCorta(e.d)}</span><br><span class="sm mu">${esc(e.s)}</span></div>${e.res&&e.d>new Date()?`<button class="btn sm" data-rb="1">Reservar</button>`:''}${e.vac&&e.d>new Date()?`<button class="btn sm" data-rv="1">Pedir cita</button>`:''}</div></div>`}).join('');
+    return h+`<div class="te ${e.done?'done':''}" style="--c:${e.c}"><div class="row"><span style="font-size:20px">${e.ico}</span><div class="sp"><b style="font-weight:500">${e.t}</b> <span class="sm mu">· ${dCorta(e.d)}</span><br><span class="sm mu">${esc(e.s)}</span></div>${e.res&&e.d>new Date()?`<button class="btn sm" data-rb="1">Reservar</button>`:''}${e.vac&&e.d>new Date()?`<button class="btn sm" data-rv="1">Pedir cita</button>`:''}${e.mv?`<button class="btn sm" data-mvb="1">Cambiar</button>`:''}</div></div>`}).join('');
   $('main').innerHTML=`<h1 style="margin:6px 0 12px">Mi plan Star</h1>
     <div class="card star"><div class="row"><div><span class="mu sm">${esc(SUB.dog||pet?.nombre||'')}</span><h2 style="color:#fff">${esc(SUB.planName||'Star')}</h2></div><span class="sp"></span><div style="text-align:right"><b style="font-size:24px">${eur(SUB.cuota)}</b><br><span class="sm mu">al mes</span></div></div>
       <p class="sm mu" style="margin:14px 0 0">Lo que llevas gastado este año de plan (${r?r[0].toLocaleDateString('es-ES'):''} – ${r?addD(r[1],-1).toLocaleDateString('es-ES'):''}):</p>
       ${starBarsHTML(cs)}</div>
     <div class="card"><h3>Incluido en tu plan</h3><div class="list" style="margin-top:6px">
-      <div>🛁 ${nb} baños al año${+SUB.cuts?`, ${SUB.cuts} con corte`:''}</div>${SUB.brand?`<div>🥣 Pienso ${esc(SUB.brand)} ${esc(SUB.variety||'')} ${SUB.kg?SUB.kg+' kg':''}${bd?` · un saco cada ${bd} días aprox.`:''}</div>`:''}
+      <div>🛁 ${nb} baños al año${+SUB.cuts?`, ${SUB.cuts} con corte`:''}</div>${SUB.brand?`<div>🥣 Pienso ${esc(sacoTxt(SUB))}${bd?` · un saco cada ${bd} días`:''}</div>`:''}
       ${SUB.vacInc?'<div>💉 Vacuna de la rabia anual</div>':''}${+SUB.autowash?`<div>🚿 ${SUB.autowash} autolavados de regalo</div>`:''}<div>🔔 Avisos de todo lo que le toca</div></div></div>
     <div class="card"><h3>Lo que le toca</h3><p class="sm mu" style="margin:4px 0 6px">Fechas recomendadas. Reserva cuando mejor te venga.</p><div class="tl">${tl}</div></div>
     <div class="card"><h3>Pago y facturas</h3><p class="sm mu" style="margin:6px 0 10px">Cambia tu tarjeta o descarga tus facturas de la cuota.</p><a class="btn w" href="${TIENDA.portal}" target="_blank" rel="noopener">Gestionar mi pago</a>
       <p class="sm mu" style="margin:10px 0 0">¿Quieres cambiar de plan o de pienso? Díselo a nuestro equipo en la tienda.</p></div>`;
+  $('main').querySelectorAll('[data-mvb]').forEach(b=>b.onclick=cambiarEntrega);
   $('main').querySelectorAll('[data-rb]').forEach(b=>b.onclick=()=>{RES={pet:pet?.id,cat:'peluqueria',servs:[],step:2,staff:'',notas:''};go('reservar')});
   $('main').querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const s=SERV.find(x=>/rabia/i.test(x.nombre));RES={pet:pet?.id,cat:'veterinaria',servs:s?[s.id]:[],step:s?3:2,staff:'',notas:'Vacuna de la rabia (plan Star)'};go('reservar')});
 }
@@ -503,7 +554,7 @@ function marca(id){
         <div style="margin:4px 0">${(v.t||[]).map(k=>`<span class="tag mini">${esc(MARCAS.tags[k]||k)}</span>`).join(' ')}</div>
         ${v.d?`<span class="sm">${esc(v.d)}</span><br>`:''}<span class="sm mu">${[v.p?`Proteína ${String(v.p).replace('.',',')} %`:'',v.f?`grasa ${String(v.f).replace('.',',')} %`:'',v.kcal?`${v.kcal} kcal/kg`:''].filter(Boolean).join(' · ')}</span>
         ${g&&ok(v)?`<br><span class="sm" style="color:var(--teal)">A ${esc(pet.nombre)} (${pet.peso} kg) le tocan unos <b>${g} g al día</b></span>`:''}
-        ${ps.length?`<div class="chips" style="margin-top:8px;gap:6px">${ps.map(p=>`<button class="chip" style="padding:6px 10px;font-size:13px" data-add="${p.id}">${String(kgDe(p)).replace('.',',')} kg · ${eur(p.precio)}${g&&ok(v)?` · ${Math.round(kgDe(p)*1000/g)} días`:''}</button>`).join('')}</div>`:''}</div></div>`}).join('')}</div>
+        ${ps.length&&!hasFeed(SUB)?`<div class="chips" style="margin-top:8px;gap:6px">${ps.map(p=>`<button class="chip" style="padding:6px 10px;font-size:13px" data-add="${p.id}">${String(kgDe(p)).replace('.',',')} kg · ${eur(p.precio)}${g&&ok(v)?` · ${Math.round(kgDe(p)*1000/g)} días`:''}</button>`).join('')}</div>`:''}</div></div>`}).join('')}</div>
     <div class="card"><h3>¿Cambias de pienso?</h3><p class="sm" style="margin:8px 0 0">Hazlo poco a poco durante una semana para que su tripa se acostumbre:</p><div class="list" style="margin-top:6px"><div class="sm">Días 1–2 · ¼ del nuevo y ¾ del de siempre</div><div class="sm">Días 3–4 · mitad y mitad</div><div class="sm">Días 5–6 · ¾ del nuevo</div><div class="sm">Día 7 · solo el nuevo</div></div><p class="sm mu" style="margin:8px 0 0">¿Dudas? Pregúntale a Doggy o a nuestro equipo.</p></div>`;
   $('main').querySelectorAll('[data-add]').forEach(e=>e.onclick=()=>{const p=PROD.find(x=>x.id===e.dataset.add),c=CART.find(x=>x.p.id===p.id);if(c)c.q++;else CART.push({p,q:1});toast(`Añadido: ${p.nombre}`);barM()});
   const barM=()=>{const n=CART.reduce((a,x)=>a+x.q,0);$('cartBar').style.display=n?'block':'none';$('cartBar').innerHTML=`<button class="btn p" id="cbGo">Pedir ${n} ${n>1?'sacos':'saco'} · ${eur(CART.reduce((a,x)=>a+x.q*x.p.precio,0))}</button>`;if(n)$('cbGo').onclick=pedirDlg};barM();
