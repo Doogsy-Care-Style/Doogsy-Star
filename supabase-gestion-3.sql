@@ -73,7 +73,8 @@ begin
   if p_campo not in ('sent','done') then raise exception 'Campo no válido'; end if;
   select data into d from subs where id = p_sub for update;
   if d is null then raise exception 'Suscripción no encontrada'; end if;
-  v := coalesce(d->p_campo->p_clave, '{}'::jsonb) || jsonb_build_object('at', to_char(now() at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS"Z"'));
+  v := coalesce(d->p_campo->p_clave, '{}'::jsonb) || jsonb_build_object('at', to_char(now() at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+         'staff', (select id from staff where user_id = auth.uid() limit 1));
   if p_eleccion is not null and p_eleccion <> '' then v := v || jsonb_build_object('choice', p_eleccion); end if;
   d := jsonb_set(d, array[p_campo], coalesce(d->p_campo,'{}'::jsonb) || jsonb_build_object(p_clave, v));
   update subs set data = d, updated_at = now() where id = p_sub;
@@ -81,6 +82,22 @@ begin
 end $$;
 revoke all on function public.star_marcar(uuid,text,text,text) from public, anon;
 grant execute on function public.star_marcar(uuid,text,text,text) to authenticated;
+
+-- Deshacer una marca de star_marcar (por si se marcó por error). Solo el equipo.
+create or replace function public.star_desmarcar(p_sub uuid, p_clave text, p_campo text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare d jsonb;
+begin
+  if not public.is_staff() then raise exception 'No autorizado'; end if;
+  if p_campo not in ('sent','done') then raise exception 'Campo no válido'; end if;
+  select data into d from subs where id = p_sub for update;
+  if d is null then raise exception 'Suscripción no encontrada'; end if;
+  d := jsonb_set(d, array[p_campo], coalesce(d->p_campo,'{}'::jsonb) - p_clave);
+  update subs set data = d, updated_at = now() where id = p_sub;
+  return jsonb_build_object('ok', true);
+end $$;
+revoke all on function public.star_desmarcar(uuid,text,text) from public, anon;
+grant execute on function public.star_desmarcar(uuid,text,text) to authenticated;
 
 -- El cliente puede leer su propia suscripción (la app la necesita para enseñar su plan y su pienso).
 drop policy if exists subs_cli_read on public.subs;

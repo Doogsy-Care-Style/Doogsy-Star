@@ -162,7 +162,8 @@ window.makeDemoDb=async function(){
         if(dias>0){cr=Math.round(dias/d.days*(+d.bagPrice||0)*0.9*100)/100;d.post=[...(d.post||[]),{k,d:dias,ep,at,cr,by}];d.saldo=Math.round(((+d.saldo||0)+cr)*100)/100}
         else d.post=[...(d.post||[]),{k,d:dias,ep,at,cr:0,by},{k:k+1,d:-dias,ep,at,cr:0,by}];save();return {data:{ok:true,by,cr},error:null}}
       if(n==='star_marcar'){const r=D.subs.find(x=>x.id===a.p_sub);if(!r)throw new Error('Suscripción no encontrada');const d=r.data,f=a.p_campo;if(!['sent','done'].includes(f))throw new Error('Campo no válido');
-        d[f]={...(d[f]||{}),[a.p_clave]:{...((d[f]||{})[a.p_clave]||{}),at:new Date().toISOString(),...(a.p_eleccion?{choice:a.p_eleccion}:{})}};save();return {data:{ok:true},error:null}}
+        d[f]={...(d[f]||{}),[a.p_clave]:{...((d[f]||{})[a.p_clave]||{}),at:new Date().toISOString(),staff:ME_ID,...(a.p_eleccion?{choice:a.p_eleccion}:{})}};save();return {data:{ok:true},error:null}}
+      if(n==='star_desmarcar'){const r=D.subs.find(x=>x.id===a.p_sub);if(!r)throw new Error('Suscripción no encontrada');const d=r.data;if(d[a.p_campo])delete d[a.p_campo][a.p_clave];save();return {data:{ok:true},error:null}}
       return {data:null,error:{message:'Función desconocida'}}}catch(e){return {data:null,error:{message:e.message}}}},
     functions:{invoke:async(n,{body})=>{if(n==='albaran-ia'){
         // simulación: en modo prueba no se llama a la IA; devuelve un albarán de ejemplo con productos que ya existen y dos nuevos

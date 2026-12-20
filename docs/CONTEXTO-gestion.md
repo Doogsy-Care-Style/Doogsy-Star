@@ -15,7 +15,7 @@
 - `pro/qrcode.js`, `pro/catalogo-piensos.json` (135 piensos), `pro/logo-mask.png`.
 - `supabase-gestion.sql`: fase 1 (YA aplicado: staff, clientes, mascotas, servicios, citas).
 - `supabase-gestion-2.sql`: empresa, productos, stock_movs, facturas (inmutables), caja_cierres, vet_registros, función `emitir_factura` (**NO aplicado todavía**).
-- `supabase-gestion-3.sql`: tabla `tareas` (marcas avisado/hecho/visto/eleccion casa-tienda) funciones `star_mover_pienso(sub,k,dias)` (retrasar +X con saldo / adelantar −X solo esa entrega; equipo o el propio cliente) y `star_marcar(sub,clave,'sent'|'done',eleccion)` (Tareas guarda lo de Star en la propia suscripción, como la app Star), y política para que el cliente lea su `subs`. **NO aplicado** (después de gestion-2 y app-clientes).
+- `supabase-gestion-3.sql`: tabla `tareas` (marcas avisado/hecho/visto/eleccion casa-tienda) funciones `star_mover_pienso(sub,k,dias)` (retrasar +X con saldo / adelantar −X solo esa entrega; equipo o el propio cliente) `star_marcar(sub,clave,'sent'|'done',eleccion)` (guarda también quién) y `star_desmarcar` (Tareas guarda lo de Star en la propia suscripción, como la app Star), y política para que el cliente lea su `subs`. **NO aplicado** (después de gestion-2 y app-clientes).
 - `supabase/functions/staff-admin`: alta de personal y contraseñas (desplegada).
 - `supabase/functions/albaran-ia`: lee fotos de albaranes con Claude (usa `ANTHROPIC_API_KEY`, la de Doggy) y devuelve producto + cantidad; el stock se suma tras revisar en Productos › «Entrada por albarán». Productos nuevos se crean sin precio (filtro «Sin precio»). **NO desplegada todavía**: en modo prueba se simula.
 
@@ -23,7 +23,7 @@
 
 **Facturación:** preparada para Verifactu (series T/F/R por año, huella SHA-256 encadenada, QR AEAT, facturas no modificables). Falta el envío real a la AEAT (certificado). Exporta libro de facturas CSV para la gestoría.
 
-**Tareas (menú, admin y mostrador, con contador):** Cambios de los clientes (retrasos y adelantos de pienso hechos en la app, `post` con `by:'app'`) · Hacer hoy (envíos de pienso: agencia a casa o recoger; pedidos y citas de la app) · Avisar a clientes (5 días antes, `avisoDias`: pienso, vacuna, desparasitación, Seresto, baño, cumpleaños, cobro fallido, y «próximas» de veterinaria de todos los clientes).
+**Tareas (menú, admin y mostrador, con contador):** lo marcado hoy sigue saliendo en gris con hora, quién y «Deshacer». Cambios de los clientes (retrasos y adelantos de pienso hechos en la app, `post` con `by:'app'`) · Hacer hoy (envíos de pienso: agencia a casa o recoger; pedidos y citas de la app) · Avisar a clientes (5 días antes, `avisoDias`: pienso, vacuna, desparasitación, Seresto, baño, cumpleaños, cobro fallido, y «próximas» de veterinaria de todos los clientes).
 
 **Objetivo de David:** Gestión debe sustituir del todo a la app Star de administración (`/index.html`). Falta pasar: altas de suscripción (calculadora + PDF), resumen, ficha/edición de suscripción, revisión de cuota y Stripe, catálogo de piensos, ajustes de Star, avisos de pesaje (dieta).
 
