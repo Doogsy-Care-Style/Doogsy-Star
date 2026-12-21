@@ -16,7 +16,9 @@
 
 **Tienda:** Avenida Alto de Atalayas, esquina calle Poeta Vicen, 3 (bajo) · 30110 Cabezo de Torres, Murcia · teléfono y WhatsApp 694908980.
 
-**Pendiente de David:** horario real (puesto L-V 9:30–14 y 16:30–20, S 10–14), entrada por SMS o por email, si las reservas se confirman solas o las confirma el equipo.
+**Horario:** lunes a viernes de 10 a 20 h (sábados cerrado).
+
+**Pendiente de David:** entrada por SMS o por email, si las reservas se confirman solas o las confirma el equipo.
 
 **Cambios de entrega del pienso Star:** los guarda la función del servidor `star_mover_pienso` (en `supabase-gestion-3.sql`, con límites y saldo) y salen en Gestión › Tareas › «Cambios de los clientes». La próxima entrega deja de serlo cuando la tienda la marca como enviada/entregada (`data.done`). La política para que el cliente lea su propia fila de `subs` también está en `supabase-gestion-3.sql`.
 
