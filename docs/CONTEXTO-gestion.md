@@ -30,7 +30,8 @@
 **Pendiente**
 - David está probando el modo prueba. Ideas ofrecidas: pantalla de categorías de productos e informe de ventas por categoría.
 - 21/12/2026: aplicados en Supabase `supabase-gestion-2.sql`, `supabase-app-clientes.sql` (con disparador `clientes_proteger`: el cliente no puede cambiar auth_id/star_sub/origen/notas) y `supabase-gestion-3.sql`; cargados los 135 piensos del catálogo (45 sin precio, IVA 10 %). Las 6 suscripciones en `subs` son pruebas de David (no se pasaron a Clientes).
-- Para lanzar: rellenar empresa (razón social, NIF — posiblemente Timur Levante S.L., sin confirmar), revisar precios e IVA de servicios (inventados), crear cuentas del equipo, importar clientes Star y piensos.
+- Empresa (21/12/2026): Doogsy Care Style SL · B24887853 · Avenida Alto de Atalayas, esquina calle Poeta Vicen, 3 · 30110 Cabezo de Torres, Murcia · 694908980 (guardado en la tabla empresa).
+- Para lanzar: revisar precios e IVA de servicios (inventados), crear cuentas del equipo, importar clientes Star y piensos.
 - Más adelante: vinculación con Booksy, envío Verifactu a la AEAT, importar clientes de Booksy (CSV).
 
 **Normas de David:** hablar en español; comentar los cambios grandes antes de hacerlos; nunca pedir ni guardar claves secretas (Stripe sk/rk, whsec, service_role): las pone él en Supabase; primero diseño y funcionalidad en modo prueba, luego lanzar; **después de cada cambio, darle el enlace del modo prueba**.
