@@ -26,7 +26,17 @@ create policy pedidos_cli_sel on public.pedidos for select to authenticated usin
 create policy pedidos_cli_ins on public.pedidos for insert to authenticated with check (cliente_id = mi_cliente() and estado='pendiente');
 create policy pedidos_cli_cancel on public.pedidos for update to authenticated using (cliente_id = mi_cliente() and estado='pendiente') with check (estado in ('pendiente','cancelado'));
 create policy cli_self_sel on public.clientes for select to authenticated using (id = mi_cliente());
-create policy cli_self_upd on public.clientes for update to authenticated using (id = mi_cliente());
+create policy cli_self_upd on public.clientes for update to authenticated using (id = mi_cliente()) with check (id = mi_cliente());
+-- El cliente solo puede cambiar sus datos de contacto: lo que vincula su cuenta y su suscripción Star lo cambia solo el equipo
+create or replace function public.clientes_proteger() returns trigger language plpgsql security definer set search_path=public as $$
+begin
+  if not public.is_staff() then
+    new.auth_id := old.auth_id; new.star_sub := old.star_sub; new.origen := old.origen; new.notas := old.notas;
+  end if;
+  return new;
+end $$;
+drop trigger if exists clientes_proteger on public.clientes;
+create trigger clientes_proteger before update on public.clientes for each row execute function public.clientes_proteger();
 create policy masc_cli_sel on public.mascotas for select to authenticated using (cliente_id = mi_cliente());
 create policy masc_cli_ins on public.mascotas for insert to authenticated with check (cliente_id = mi_cliente());
 create policy citas_cli_sel on public.citas for select to authenticated using (cliente_id = mi_cliente());

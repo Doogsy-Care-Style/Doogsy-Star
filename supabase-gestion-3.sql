@@ -102,3 +102,11 @@ grant execute on function public.star_desmarcar(uuid,text,text) to authenticated
 -- El cliente puede leer su propia suscripción (la app la necesita para enseñar su plan y su pienso).
 drop policy if exists subs_cli_read on public.subs;
 create policy subs_cli_read on public.subs for select to authenticated using (exists (select 1 from clientes c where c.auth_id = auth.uid() and c.star_sub = subs.id));
+
+-- Seguridad (avisos de Supabase): ninguna función se puede llamar sin iniciar sesión, y el disparador de clientes no se llama desde fuera
+alter function public.facturas_inmutables() set search_path = public;
+revoke all on function public.clientes_proteger() from public, anon, authenticated;
+revoke all on function public.huecos_ocupados(timestamptz,timestamptz) from public, anon;
+grant execute on function public.huecos_ocupados(timestamptz,timestamptz) to authenticated;
+revoke all on function public.mi_cliente() from public, anon;
+grant execute on function public.mi_cliente() to authenticated;
