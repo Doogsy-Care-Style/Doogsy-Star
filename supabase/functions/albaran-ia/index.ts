@@ -14,7 +14,7 @@ function adminKey() {
 }
 const db = createClient(Deno.env.get("SUPABASE_URL")!, adminKey(), { auth: { persistSession: false } });
 
-const SISTEMA = `Lees albaranes de entrada de mercancía de una tienda de mascotas (Doogsy, Molina de Segura).
+const SISTEMA = `Lees albaranes de entrada de mercancía de una tienda de mascotas (Doogsy, Cabezo de Torres, Murcia).
 Te paso fotos de un albarán (pueden ser varias páginas) y la lista de productos que ya tiene la tienda, cada uno con un número.
 Para cada línea de producto del albarán devuelve:
 - "leido": el nombre del producto tal como aparece, completo (marca, variedad y tamaño o peso si salen).
