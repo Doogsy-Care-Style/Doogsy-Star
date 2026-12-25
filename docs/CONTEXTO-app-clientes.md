@@ -1,3 +1,5 @@
+**EN REAL (25/12/2026):** `app/` sin `?demo` usa la base de datos real; con `?demo` sigue con datos de ejemplo. Entrada con código por email (Supabase Auth `signInWithOtp`/`verifyOtp`, también vale el enlace del email). `vincular_cliente()` une la cuenta a la ficha con ese email o crea una nueva; la primera vez pide nombre, apellidos y móvil. Equipo y pienso se leen con `staff_agenda()` y `catalogo_pienso()` (sin emails ni costes), huecos con `huecos_ocupados`. SQL en `supabase-app-clientes-2.sql` (aplicado). Doggy usa respuestas sin IA hasta que se despliegue la función `doggy`. **Configurar en Supabase (David):** plantillas de email con `{{ .Token }}`, URL de la app en Auth › URL Configuration, y SMTP propio (el de Supabase solo envía a miembros del equipo).
+
 # App de clientes Doogsy — contexto para continuar
 
 **Qué es:** app móvil (web instalable) para los clientes de Doogsy Care Style (peluquería, tienda y veterinaria en Molina de Segura, Murcia). Dueño: David.

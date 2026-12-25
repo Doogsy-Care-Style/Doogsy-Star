@@ -142,7 +142,8 @@ const TIENDA={nombre:'Doogsy Care Style',tel:'694908980',whatsapp:'694908980',di
   antelacionHoras:3,diasReserva:21,cancelarHastaHoras:24,
   piensoStar:{cambioHastaDias:2,adelantarMax:14,retrasarMax:30}, // clientes Star: hasta cuántos días antes pueden mover la entrega, y cuánto pueden adelantarla o retrasarla
   portal:'https://billing.stripe.com/p/login/dRm8wP95j9ou9cicfCfEk00'};
-const DEMO=true; // hasta que se lance, la app funciona en modo prueba
+const DEMO=/[?&]demo\b/.test(location.search); // con ?demo en la dirección, la app funciona con datos de ejemplo
+const SB_URL='https://komscqlkohrrzddmjsay.supabase.co',SB_KEY='sb_publishable_6bz97YHUr4a_O2dASeBoKQ_-0Mxy4TJ';
 /* ========================================================= */
 let MARCAS=null,sb,ME=null,PETS=[],CUR=null,SERV=[],STAFF=[],PROD=[],SUB=null,view='inicio',CART=[];
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -166,10 +167,42 @@ const ESTP={pendiente:['Recibido','w'],preparado:['Listo para recoger','g'],reco
 
 /* ---------- entrar ---------- */
 async function start(){
+  if(!DEMO){sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'doogsy-app-auth'}});
+    const {data:{session}}=await sb.auth.getSession();if(session&&await vincular())return;return loginEmail()}
   sb=await makeDemoDb();
   const id=sessionStorage.getItem('doogsy-cli');
   if(id){const {data}=await sb.from('clientes').select('*').eq('id',id).maybeSingle();if(data){ME=data;return enter()}}
   loginView();
+}
+// --- entrada real: código por email (Supabase Auth). El cliente queda unido a su ficha de Gestión por el email, o se le crea una.
+async function vincular(){const {data,error}=await sb.rpc('vincular_cliente');if(error||!data){toast('No hemos podido abrir tu ficha: '+(error?.message||''));await sb.auth.signOut();return false}
+  ME=data;if(!ME.nombre||!ME.tel){datosNuevos();return true}enter();return true}
+function loginEmail(){
+  $('login').style.display='flex';$('app').style.display='none';
+  $('login').innerHTML=`<div class="logo" style="width:70px;height:86px;margin:0 auto 8px"></div><h1 class="c">Doogsy</h1><p class="mu c" style="margin:6px 0 26px">Tu peluquería, tienda y veterinario,<br>en el bolsillo.</p>
+    <div id="lStep"><label>Tu email</label><input id="lMail" type="email" inputmode="email" placeholder="tu@email.com" autocomplete="email">
+    <button class="btn p w" id="lGo" style="margin-top:14px">Recibir código por email</button>
+    <p class="mu sm c" style="margin-top:10px">Si nos diste tu email en la tienda, usa ese y verás tus mascotas, citas y compras.</p></div>`;
+  $('lGo').onclick=async()=>{const em=$('lMail').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Escribe un email válido');return}
+    $('lGo').disabled=true;$('lGo').textContent='Enviando…';
+    const {error}=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});
+    if(error){$('lGo').disabled=false;$('lGo').textContent='Recibir código por email';toast(/rate|seconds/i.test(error.message)?'Espera un minuto antes de pedir otro código':'No se ha podido enviar: '+error.message);return}
+    $('lStep').innerHTML=`<label>Te hemos enviado un código a ${esc(em)}</label><input id="lCode" inputmode="numeric" maxlength="8" placeholder="Código" autocomplete="one-time-code" style="font-size:24px;letter-spacing:.3em;text-align:center"><button class="btn p w" id="lOk" style="margin-top:14px">Entrar</button>
+      <p class="mu sm c" style="margin-top:10px">Mira también en «Spam» o «Promociones». También puedes pulsar el enlace del email.</p><button class="btn w" onclick="loginEmail()">Usar otro email</button>`;
+    $('lCode').focus();$('lOk').onclick=async()=>{const t=$('lCode').value.replace(/\D/g,'');if(t.length<6){toast('Escribe el código del email');return}$('lOk').disabled=true;
+      const {error:e2}=await sb.auth.verifyOtp({email:em,token:t,type:'email'});if(e2){$('lOk').disabled=false;toast('Código incorrecto o caducado');return}await vincular()}};
+}
+// primera vez: nombre y móvil (los usa la tienda para las citas y los avisos por WhatsApp)
+function datosNuevos(){
+  $('login').style.display='flex';$('app').style.display='none';
+  $('login').innerHTML=`<div class="logo" style="width:60px;height:74px;margin:0 auto 8px"></div><h2 class="c">¡Bienvenido a Doogsy!</h2><p class="mu c" style="margin:6px 0 20px">Cuéntanos quién eres para poder darte cita y avisarte.</p>
+    <label>Nombre</label><input id="nN" value="${esc(ME.nombre||'')}" autocomplete="given-name"><label>Apellidos</label><input id="nA" value="${esc(ME.apellidos||'')}" autocomplete="family-name">
+    <label>Móvil</label><input id="nT" type="tel" inputmode="tel" value="${esc(ME.tel||'')}" placeholder="600 000 000" autocomplete="tel">
+    <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;margin-top:12px"><input type="checkbox" id="nW" style="width:auto" checked>Quiero recibir avisos por WhatsApp</label>
+    <button class="btn p w" id="nOk" style="margin-top:14px">Continuar</button>`;
+  $('nOk').onclick=async()=>{const o={nombre:$('nN').value.trim(),apellidos:$('nA').value.trim(),tel:$('nT').value.replace(/\D/g,'').slice(-9),whatsapp:$('nW').checked};
+    if(!o.nombre){toast('Escribe tu nombre');return}if(o.tel.length!==9){toast('Escribe tu móvil de 9 cifras');return}
+    const {error}=await sb.from('clientes').update(o).eq('id',ME.id);if(error){toast('No se ha podido guardar: '+error.message);return}Object.assign(ME,o);enter()};
 }
 async function loginView(){
   const {data:cs}=await sb.from('clientes').select('*').order('created_at');const star=(cs||[]).filter(c=>c.star_sub).slice(0,2),no=(cs||[]).filter(c=>!c.star_sub).slice(0,2);
@@ -193,7 +226,9 @@ async function enter(){
   go(location.hash.slice(1)||'inicio');
 }
 async function load(){
-  const [p,s,st,pr,e]=await Promise.all([sb.from('mascotas').select('*').eq('cliente_id',ME.id),sb.from('servicios').select('*').order('orden'),sb.from('staff').select('id,nombre,rol,agenda,activo,color'),sb.from('productos').select('*').eq('categoria','Pienso'),sb.from('empresa').select('tel,email').eq('id',1).maybeSingle()]);
+  const [p,s,st,pr,e]=await Promise.all([sb.from('mascotas').select('*').eq('cliente_id',ME.id),sb.from('servicios').select('*').order('orden'),
+    DEMO?sb.from('staff').select('id,nombre,rol,agenda,activo,color'):sb.rpc('staff_agenda'),DEMO?sb.from('productos').select('*').eq('categoria','Pienso'):sb.rpc('catalogo_pienso'),
+    DEMO?sb.from('empresa').select('tel,email').eq('id',1).maybeSingle():Promise.resolve({data:null})]);
   if(!MARCAS){try{const [a,b]=await Promise.all([fetch('marcas-datos.json').then(r=>r.json()),fetch('marcas-texto.json').then(r=>r.json())]);MARCAS={...a,txt:b}}catch(e){MARCAS={brands:[],tags:{},txt:{}}}}
   PETS=(p.data||[]).filter(x=>x.activo!==false);SERV=(s.data||[]).filter(x=>x.activo);STAFF=(st.data||[]).filter(x=>x.activo&&x.agenda);PROD=(pr.data||[]).filter(x=>x.activo&&+x.precio>0);
   if(!TIENDA.tel&&e.data?.tel)TIENDA.tel=e.data.tel;
@@ -351,7 +386,7 @@ function reservar(){
   let h=`<div class="row" style="margin:6px 0 4px"><button class="btn sm" id="rBack">‹</button><h1 style="margin-left:6px">Reservar</h1></div><div class="steps">${[0,1,2,3,4].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>`;
   if(st===0)h+=`<h3>¿Para quién?</h3><p></p>${PETS.map(x=>`<div class="opt ${x.id===RES.pet?'on':''}" data-pet="${x.id}"><div class="ic">${petIco(x)}</div><div><b>${esc(x.nombre)}</b><br><span class="sm mu">${esc([x.raza,x.peso?x.peso+' kg':''].filter(Boolean).join(' · '))}</span></div></div>`).join('')}`;
   if(st===1)h+=`<h3>¿Qué necesita ${esc(p.nombre)}?</h3><p></p>
-    <div class="opt" data-cat="peluqueria"><div class="ic">✂️</div><div><b>Peluquería</b><br><span class="sm mu">Baño, corte, deslanado, uñas…</span></div></div>
+    <div class="opt" data-cat="peluqueria"><div class="ic">✂️</div><div><b>Peluquería</b><br><span class="sm mu">Baños, cortes, stripping…</span></div></div>
     <div class="opt" data-cat="veterinaria"><div class="ic">🩺</div><div><b>Veterinario</b><br><span class="sm mu">Consulta, vacunas, revisión, desparasitación</span></div></div>`;
   if(st===2){const tm=tamano(p),inc=SUB&&RES.cat==='peluqueria'?starRest():null;
     const main=RES.cat==='peluqueria'?SERV.filter(s=>s.categoria==='peluqueria'&&/^Baño/.test(s.nombre)&&s.nombre.includes(tm)):SERV.filter(s=>s.categoria==='veterinaria');
@@ -384,7 +419,8 @@ function reservar(){
   if($('rOk'))$('rOk').onclick=confirmarReserva;
 }
 let CIT_ALL=null;
-async function preparaHuecos(){const {data}=await sb.from('citas').select('staff_id,inicio,fin,estado').gte('inicio',D0().toISOString()).lt('inicio',addD(D0(),TIENDA.diasReserva+1).toISOString());CIT_ALL=(data||[]).filter(c=>!['cancelada','no_vino'].includes(c.estado))}
+async function preparaHuecos(){const {data}=DEMO?await sb.from('citas').select('staff_id,inicio,fin,estado').gte('inicio',D0().toISOString()).lt('inicio',addD(D0(),TIENDA.diasReserva+1).toISOString())
+    :await sb.rpc('huecos_ocupados',{desde:D0().toISOString(),hasta:addD(D0(),TIENDA.diasReserva+1).toISOString()});CIT_ALL=(data||[]).filter(c=>!['cancelada','no_vino'].includes(c.estado))}
 const durRes=()=>RES.servs.reduce((a,id)=>a+(+SERV.find(s=>s.id===id)?.duracion||0),0)||30;
 function huecos(day,dur){const tr=TIENDA.horario[day.getDay()];if(!tr||!CIT_ALL)return [];
   const pros=STAFF.filter(s=>(RES.cat==='veterinaria'?s.rol==='veterinario':s.rol==='peluqueria')&&(!RES.staff||s.id===RES.staff));const out=[],lim=new Date(Date.now()+TIENDA.antelacionHoras*36e5);
@@ -523,7 +559,7 @@ function perfil(){
     <p class="c"><a href="../privacidad.html" style="color:var(--mu)" class="sm">Privacidad</a> · <a href="../condiciones.html" style="color:var(--mu)" class="sm">Condiciones</a></p>
     <button class="btn w" id="mOut">Cerrar sesión</button>`;
   $('mOk').onclick=async()=>{const o={email:$('mE').value.trim(),whatsapp:$('mW').checked};await sb.from('clientes').update(o).eq('id',ME.id);Object.assign(ME,o);toast('Guardado')};
-  $('mOut').onclick=()=>{sessionStorage.removeItem('doogsy-cli');ME=null;loginView()};
+  $('mOut').onclick=async()=>{sessionStorage.removeItem('doogsy-cli');ME=null;if(DEMO)return loginView();await sb.auth.signOut();loginEmail()};
   $('mAdd').onclick=()=>{modal('Nueva mascota',`<label style="margin-top:0">Nombre</label><input id="aN"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>Especie</label><select id="aS"><option value="perro">Perro</option><option value="gato">Gato</option><option value="otro">Otro</option></select></div><div><label>Peso (kg)</label><input id="aW" type="number" step="0.1" inputmode="decimal"></div></div><label>Raza</label><input id="aR"><label>Fecha de nacimiento</label><input id="aB" type="date"><button class="btn p w" id="aOk" style="margin-top:16px">Añadir</button>`);
     $('aOk').onclick=async()=>{if(!$('aN').value.trim()){toast('Pon su nombre');return}const {data}=await sb.from('mascotas').insert({cliente_id:ME.id,nombre:$('aN').value.trim(),especie:$('aS').value,peso:+$('aW').value||null,raza:$('aR').value.trim(),nacimiento:$('aB').value||null,activo:true,origen:'app'}).select().single();
       dlg.close();await load();CUR=PETS.find(p=>p.id===data.id)||CUR;toast('Mascota añadida');perfil()}};
@@ -584,7 +620,7 @@ function doggy(){
     $('chat').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('dgMore'))$('dgMore').onclick=()=>{SHOWSUG=true;draw()};window.scrollTo(0,CHAT.length<=1?0:document.body.scrollHeight)};
   draw();
   const send=async q=>{q=q.trim();if(!q)return;SHOWSUG=false;$('dgQ').value='';CHAT.push({r:'u',t:q});CHAT.push({r:'b',t:'…'});draw();
-    let ans;try{ans=DEMO?await respuestaDemo(q):await respuestaIA(q)}catch(e){ans={t:'Uy, ahora mismo no puedo contestar. Prueba en un rato o pregúntanos en la tienda.'}}
+    let ans;try{ans=DEMO?await respuestaDemo(q):await respuestaIA(q).catch(()=>respuestaDemo(q))}catch(e){ans={t:'Uy, ahora mismo no puedo contestar. Prueba en un rato o pregúntanos en la tienda.'}}
     await new Promise(r=>setTimeout(r,DEMO?700:0));CHAT[CHAT.length-1]={r:'b',t:ans.t,a:ans.a};try{sessionStorage.setItem(chatKey(),JSON.stringify(CHAT.slice(-40)))}catch(e){}if(view==='doggy')draw()};
   $('dgF').onsubmit=e=>{e.preventDefault();send($('dgQ').value)};
   if($('dgNew'))$('dgNew').onclick=()=>{CHAT=null;sessionStorage.removeItem(chatKey());doggy()};
