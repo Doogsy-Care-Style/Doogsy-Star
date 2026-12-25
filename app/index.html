@@ -168,7 +168,11 @@ const ESTP={pendiente:['Recibido','w'],preparado:['Listo para recoger','g'],reco
 /* ---------- entrar ---------- */
 async function start(){
   if(!DEMO){sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'doogsy-app-auth'}});
-    const {data:{session}}=await sb.auth.getSession();if(session&&await vincular())return;return loginEmail()}
+    const err=/error_description=([^&]+)/.exec(location.hash);
+    const {data:{session}}=await sb.auth.getSession();
+    // si se entró con el enlace del email, quitamos los datos de acceso de la dirección para que no se confundan con las pantallas
+    if(/access_token|error_description|[?&]code=/.test(location.hash+location.search))history.replaceState(null,'',location.pathname);
+    if(session&&await vincular())return;loginEmail();if(err)toast('El enlace ya no vale: '+decodeURIComponent(err[1].replace(/\+/g,' '))+'. Pide un código nuevo.');return}
   sb=await makeDemoDb();
   const id=sessionStorage.getItem('doogsy-cli');
   if(id){const {data}=await sb.from('clientes').select('*').eq('id',id).maybeSingle();if(data){ME=data;return enter()}}
