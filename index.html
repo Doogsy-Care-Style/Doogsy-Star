@@ -361,6 +361,7 @@ header .slogan{letter-spacing:.01em}
 .card{box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 2px 0 rgba(120,72,30,.03),0 30px 60px -34px rgba(120,72,30,.32)!important}
 .p{background:var(--goldg)!important}
 
+.pack{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line,#E8DCCB);border-radius:16px;padding:10px 12px;background:#fff}.pack>div{flex:1;text-align:center}.pack b{display:block;font-weight:600}.pack small{color:#86776A}.pk{width:44px;height:44px;border-radius:50%;border:1.5px solid #E8DCCB;background:#FFFBF5;font-size:22px;cursor:pointer;flex:none}.pk:disabled{opacity:.35}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -426,6 +427,7 @@ header .slogan{letter-spacing:.01em}
           <label class="l" style="margin-top:12px">Tamaño del saco</label>
           <div class="chips" id="bags"></div>
           <p class="hint" id="bagHint"></p>
+          <div id="packBox" hidden></div>
           <div id="dietBox" class="diet" hidden></div>
           <div id="freqBox"><label class="l" style="margin-top:14px">¿Cada cuánto quieres recibirlo?</label>
             <div class="chips" id="fqChips"></div>
@@ -608,7 +610,7 @@ header .slogan{letter-spacing:.01em}
 <script>
 {
 /* ---------- Catálogo: kcal/kg (EM) y sacos [kg, precio €] ---------- */
-const TIER={gosbi:[5,'Gama Exclusiva'],bravery:[5,'Gama Exclusiva'],primal:[4,'Gama Superior'],amity:[3,'Gama Premium']};
+const TIER={gosbi:[5,'Gama Exclusiva'],bravery:[5,'Gama Exclusiva'],primal:[4,'Gama Superior'],natsbi:[5,'Comida real'],amity:[3,'Gama Premium']};
 const BRANDS = [
  {id:'gosbi',name:'Gosbi Grain Free',sub:'Exclusive Grain Free · sin cereales',logo:'img/logo-gosbi.jpg',bg:'#010101',desc:'Receta mediterránea sin cereales con pescado, cordero y pato frescos. Con glucosamina y condroitina para las articulaciones y prebióticos para la digestión.',vars:[
   {id:'gb-puppy',name:'Puppy Medium Fish with Lamb',kcal:3962,st:'puppy',img:1,bags:[[0.5,6.6],[3,27.9],[12,79.9]]},
@@ -680,7 +682,13 @@ const BRANDS = [
   {id:'ps-sardine',name:'Iberian Sardine',kcal:3542,st:'adult',img:1,tab:[[2,52],[5,104],[10,175],[15,237],[20,294],[25,347],[30,398],[40,494],[60,670]],bags:[[1,4.6],[12,48.4]]},
   {id:'ps-pork',name:'Iberian Pork (Ham)',kcal:3532,st:'adult',img:1,tab:[[2,52],[5,104],[10,175],[15,237],[20,295],[25,348],[30,399],[40,495],[60,671]],bags:[[1,4.6],[12,null]]},
   {id:'ps-rebel',name:'65% Rebel Farm',kcal:3405,st:'adult',img:1,tab:[[2,54],[5,108],[10,182],[15,246],[20,306],[25,361],[30,414],[40,514],[60,697]],bags:[[1,5.8],[12,null]]},
-  {id:'ps-salmon',name:'Iberian Salmon',kcal:3537,st:'adult',img:1,tab:[[2,52],[5,104],[10,175],[15,237],[20,294],[25,348],[30,399],[40,495],[60,670]],bags:[[1,null],[12,null]]}]}
+  {id:'ps-salmon',name:'Iberian Salmon',kcal:3537,st:'adult',img:1,tab:[[2,52],[5,104],[10,175],[15,237],[20,294],[25,348],[30,399],[40,495],[60,670]],bags:[[1,null],[12,null]]}]},
+ {id:'natsbi',name:'Natsbi',sub:'Gosbi · comida real al vapor',logo:'img/logo-natsbi.jpg',bg:'#429ECD',desc:'Comida real cocinada al vapor, sin agua añadida, con un 85–90 % de carne o pescado frescos. Receta de Gosbi con el chef Paco Pérez (5 estrellas Michelin). Alimento completo, muy apetecible y en bolsitas que siempre están frescas.',vars:[
+  {id:'ns-fish',name:'Fish',kcal:2009,st:'adult',img:1,tabLow:[[7,250],[18,500],[31,750],[46,1000]],tab:[[7,300],[18,600],[31,1000],[46,1200]],bags:[[0.2,2.8],[0.5,5.5]]},
+  {id:'ns-duck',name:'Chicken & Duck',kcal:2055,st:'adult',img:1,tabLow:[[7,250],[18,500],[31,750],[46,1000]],tab:[[7,300],[18,600],[31,1000],[46,1200]],bags:[[0.2,2.5],[0.5,4.9]]},
+  {id:'ns-pork',name:'Iberian Pork & Turkey',kcal:2100,est:1,st:'adult',img:1,tabLow:[[7,250],[18,500],[31,750],[46,1000]],tab:[[7,300],[18,600],[31,1000],[46,1200]],bags:[[0.2,2.8],[0.5,5.5]]},
+  {id:'ns-lamb',name:'Chicken & Lamb',kcal:2170,st:'adult',img:1,tabLow:[[7,250],[18,500],[31,750],[46,1000]],tab:[[7,300],[18,600],[31,1000],[46,1200]],bags:[[0.2,2.5],[0.5,4.9]]},
+  {id:'ns-chicken',name:'Chicken',kcal:2009,st:'adult',img:1,tabLow:[[7,250],[18,500],[31,750],[46,1000]],tab:[[7,300],[18,600],[31,1000],[46,1200]],bags:[[0.2,2.5],[0.5,4.9]]}]}
 ];
 const ACT = [
  {id:'baja',name:'Tranquilo',hint:'Pasa casi todo el día sentado o tumbado.',adult:95/70,senior:95*0.85/70},
@@ -702,6 +710,11 @@ const INFO={
 'gb-maxi-light':{p:29,f:9,fi:8,sz:'ml',t:['gf','light','joint2','sens'],d:'Light sin cereales para perros grandes esterilizados o con tendencia a engordar. Pavo y pescado blanco.'},
 'br-sen-mini':{p:27,f:13,fi:6,sz:'mini',t:['gf','mono','fish','senior','joint2','sens'],d:'Arenque como única proteína para perros pequeños mayores. Extra de glucosamina para sus articulaciones.'},
 'br-sen-ml':{p:27,f:13,fi:6,sz:'ml',t:['gf','mono','fish','senior','joint2','sens'],d:'Arenque como única proteína para perros medianos y grandes mayores. Extra de glucosamina y omega 3.'},
+'ns-fish':{p:18,f:15,fi:1,sz:'all',t:['steam','gf','fish','sens'],d:'Cocinado al vapor con un 85 % de pescado fresco, patata, zanahoria, espinaca y manzana. Sin cereales, rico en omega 3.'},
+'ns-duck':{p:18,f:15,fi:1,sz:'all',t:['steam','lowgrain','sens'],d:'Cocinado al vapor con 60 % de muslo de pollo y 30 % de pato frescos, con arroz integral. Muy digestivo.'},
+'ns-pork':{p:null,f:null,fi:null,sz:'all',t:['steam','lowgrain','sens'],d:'Cocinado al vapor con pavo (46 %) y cerdo ibérico (42 %) frescos, arroz integral, calabaza y guisantes.'},
+'ns-lamb':{p:null,f:null,fi:null,sz:'all',t:['steam','gf','sens'],d:'Cocinado al vapor con 60 % de pollo y 30 % de cordero frescos. Sin cereales.'},
+'ns-chicken':{p:18,f:15,fi:1,sz:'all',t:['steam','gf','sens'],d:'Cocinado al vapor con un 90 % de pollo fresco y verduras. Sin cereales.'},
 'ps-salmon':{p:28.2,f:16.8,fi:2,sz:'all',t:['cold','fish','sens'],d:'Prensado en frío con cerdo ibérico y salmón frescos (70 %). Omega 3 y sin gluten.'},
 'am-lg-chicken':{p:null,f:null,fi:null,sz:'mini',t:['lowgrain','joint','sens'],d:'Low Grain con pollo y arroz integral, hipoalergénico, para perros pequeños.'},
 'am-lg-ad-chicken':{p:26,f:16,fi:2.5,sz:'all',t:['lowgrain','joint','sens'],d:'Low Grain con pollo y arroz integral, para perros adultos. Con glucosamina y omega 3.'},
@@ -759,7 +772,7 @@ const INFO={
 'ps-pork':{p:28.5,f:16.8,fi:2,sz:'all',t:['cold','mono','sens'],d:'Prensado en frío con 70 % cerdo ibérico fresco (con jamón) y arroz. Una sola proteína animal.'},
 'ps-rebel':{p:26,f:14,fi:2,sz:'all',t:['cold','sens'],d:'Prensado en frío con 45 % pollo y 20 % pescado frescos. Sin gluten.'}
 };
-const TAGL={gf:'Sin cereales',mono:'Una sola proteína',fish:'Omega 3',joint2:'Glucosamina extra',joint:'Glucosamina',sens:'Digestivo',light:'Light',senior:'Senior',lowgrain:'Bajo en cereales',cold:'Prensado en frío',wheat:'Con cereales'};
+const TAGL={gf:'Sin cereales',mono:'Una sola proteína',fish:'Omega 3',joint2:'Glucosamina extra',joint:'Glucosamina',sens:'Digestivo',light:'Light',senior:'Senior',lowgrain:'Bajo en cereales',cold:'Prensado en frío',steam:'Cocinado al vapor',wheat:'Con cereales'};
 const HEALTH=[{id:'peso',name:'Sobrepeso'},{id:'ester',name:'Esterilizado'},{id:'piel',name:'Piel o pelo delicado'},{id:'alergia',name:'Alergias o intolerancias'},{id:'digest',name:'Digestión delicada'},{id:'artic',name:'Articulaciones'},{id:'otra',name:'Otra enfermedad'}];
 function score(v){
   const d=dog(),I=INFO[v.id]||{t:[],sz:'all'},t=I.t,H=S.health,why=[];let s=0;
@@ -773,7 +786,7 @@ function score(v){
   if(H.includes('alergia')){if(t.includes('mono')){s+=3;why.push('Una sola proteína')}if(t.includes('gf')){s+=2;why.push('Sin cereales')}if(t.includes('wheat'))s-=6}
   if(H.includes('digest')){if(t.includes('sens')){s+=3;why.push('Fácil de digerir')}if(t.includes('wheat'))s-=2}
   if(H.includes('artic')){if(t.includes('joint2')){s+=4;why.push('Glucosamina y condroitina extra')}else if(t.includes('joint')){s+=2;why.push('Con glucosamina')}}
-  if(!v.est)s+=.3;
+  if(!v.est)s+=.3;if(/^ns-/.test(v.id))s-=1;
   return {s,why:[...new Set(why)]};
 }
 function topPicks(n=3){const all=[];BRANDS.forEach(b=>b.vars.filter(varAv).forEach(v=>{const r=score(v);all.push({...v,brandName:b.name,brandId:b.id,...r})}));all.sort((a,b)=>b.s-a.s);return all.slice(0,n)}
@@ -793,14 +806,19 @@ const ST_LABEL={puppy:'Cachorro',adult:'Adulto',senior:'Senior',light:'Light / c
 const DEF_P={bathsStar:4,bathsPlus:6,bathsPremium:9,cutsStar:0,cutsPlus:1,cutsPremium:2,cutPlanPct:50,minBagDays:21,feedDisc:10,bathPlanDisc:30,cutDisc:50,groomDisc:20,vetDisc:20,deworm:10,dewormYear:4,seresto:40,serestoMonths:8,gift:5,dewormPVP:20,dewormDisc:0,autoN:4,autoPVP:20,cutsYear:4,vacPVP:50,vacCuota:25,vacReal:35,avisoDias:5,pesoDias:21,actBaja:-15,actAlta:0,esterAdj:-10,seniorAdj:-10};
 const CUT_PVP=[30,35,40,45];const cutPrice=(kg,coat)=>CUT_PVP[sizeIdx(kg)]+(coat==='rizado'?5:0);
 const dwFree=()=>P('dewormDisc')>=100;
-const P_LABEL={minBagDays:'Saco más pequeño que se ofrece: que dure al menos estos días',cutsStar:'Star: baños con corte incluidos (pelo largo y rizado)',cutsPlus:'Star Plus: baños con corte incluidos (pelo largo y rizado)',cutsPremium:'Star Premium: baños con corte incluidos (pelo largo y rizado)',cutPlanPct:'Corte incluido en el plan: % de su precio que se suma a la cuota',vacCuota:'Vacuna de la rabia: lo que suma a la cuota (€ al año)',vacReal:'Vacuna de la rabia: precio normal (€)',actBaja:'Perro tranquilo: % sobre la «actividad normal» (si el saco no trae columna de baja actividad)',actAlta:'Perro activo: % sobre la «actividad normal»',esterAdj:'Ración esterilizado (%, salvo pienso light)',seniorAdj:'Ración senior con pienso de adulto (%)',pesoDias:'Dieta: pesaje cada (días)',bathsStar:'Baños al año · Star',cutsYear:'Ahorro estimado: cortes al año (pelo no corto)',vacPVP:'Ahorro estimado: precio de la vacuna anual',dewormDisc:'Desparasitación: % de descuento en la cuota',autoN:'Autoservicios de regalo al año',autoPVP:'Autoservicio: precio de venta (para el ahorro)',dewormPVP:'Desparasitación: precio de venta (para el ahorro)',avisoDias:'Avisos: días de antelación',bathsPlus:'Star Plus: baños incluidos al año',bathsPremium:'Star Premium: baños incluidos al año',feedDisc:'Descuento en pienso (%)',bathPlanDisc:'Descuento en los baños incluidos en la cuota (%)',cutDisc:'Descuento en cortes de pelo (%)',groomDisc:'Descuento en baños extra y otros servicios (%)',vetDisc:'Descuento en vacunas y consultas veterinarias (%)',deworm:'Desparasitación interna (€)',dewormYear:'Desparasitaciones al año',seresto:'Collar Seresto (€ cada uno)',serestoMonths:'Seresto: cambiar cada (meses)',gift:'Regalo con cada envío (€)'};
+const P_LABEL={minBagDays:'Cada envío de pienso dura al menos estos días (si los sacos son pequeños, se envían varios juntos)',cutsStar:'Star: baños con corte incluidos (pelo largo y rizado)',cutsPlus:'Star Plus: baños con corte incluidos (pelo largo y rizado)',cutsPremium:'Star Premium: baños con corte incluidos (pelo largo y rizado)',cutPlanPct:'Corte incluido en el plan: % de su precio que se suma a la cuota',vacCuota:'Vacuna de la rabia: lo que suma a la cuota (€ al año)',vacReal:'Vacuna de la rabia: precio normal (€)',actBaja:'Perro tranquilo: % sobre la «actividad normal» (si el saco no trae columna de baja actividad)',actAlta:'Perro activo: % sobre la «actividad normal»',esterAdj:'Ración esterilizado (%, salvo pienso light)',seniorAdj:'Ración senior con pienso de adulto (%)',pesoDias:'Dieta: pesaje cada (días)',bathsStar:'Baños al año · Star',cutsYear:'Ahorro estimado: cortes al año (pelo no corto)',vacPVP:'Ahorro estimado: precio de la vacuna anual',dewormDisc:'Desparasitación: % de descuento en la cuota',autoN:'Autoservicios de regalo al año',autoPVP:'Autoservicio: precio de venta (para el ahorro)',dewormPVP:'Desparasitación: precio de venta (para el ahorro)',avisoDias:'Avisos: días de antelación',bathsPlus:'Star Plus: baños incluidos al año',bathsPremium:'Star Premium: baños incluidos al año',feedDisc:'Descuento en pienso (%)',bathPlanDisc:'Descuento en los baños incluidos en la cuota (%)',cutDisc:'Descuento en cortes de pelo (%)',groomDisc:'Descuento en baños extra y otros servicios (%)',vetDisc:'Descuento en vacunas y consultas veterinarias (%)',deworm:'Desparasitación interna (€)',dewormYear:'Desparasitaciones al año',seresto:'Collar Seresto (€ cada uno)',serestoMonths:'Seresto: cambiar cada (meses)',gift:'Regalo con cada envío (€)'};
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const eur=n=>n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 const n1=x=>(Math.round(x*10)/10).toLocaleString('es-ES');
-const kgS=k=>String(k).replace('.',',')+' kg';
+const kgS=k=>+k>0&&+k<1?Math.round(k*1000)+' g':String(k).replace('.',',')+' kg';
+const nOf=s=>Math.max(1,Math.round(+s.n||1));
+const unitW=k=>+k<1?'bolsita':'saco',unitWs=k=>+k<1?'bolsitas':'sacos';
+const packTxt=s=>nOf(s)>1?`${nOf(s)} ${unitWs(s.bag)} de ${kgS(s.bag)}`:`${+s.bag<1?'una':'un'} ${unitW(s.bag)} de ${kgS(s.bag)}`;
+const packNew=s=>nOf(s)>1?`sus ${nOf(s)} ${unitWs(s.bag)} nuevos`:`su ${unitW(s.bag)} nuevo`;
+const MAXN=60;const autoN=(bag,g)=>g&&bag?Math.min(MAXN,Math.max(1,Math.ceil(P('minBagDays')*g/(bag*1000)))):1;
 const fmtD=d=>d.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});
 const fmtDL=d=>d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -871,17 +889,18 @@ function calc(planId){
   let grams=v&&d.kg>0?rationG(v,d.kg,d.st.cat,a,isSter()):0;
   const diet=v&&grams&&dietOn()?dietPlan(v,d.kg,S.goal,d.st.cat,a,isSter()):null;if(diet)grams=diet.avg;
   const bag=S.bag||(v?(bagsAv(v).length?bagsAv(v):v.bags).slice(-1)[0][0]:12), bagPrice=v?priceOf(v,bag):0;
-  const recDays=grams?Math.max(1,Math.floor(bag*1000/grams)):0,days=recDays&&S.freq?S.freq:recDays,recGrams=grams;
-  if(recDays&&S.freq)grams=Math.round(bag*1000/days/5)*5;
+  const nAuto=autoN(bag,grams),n=Math.max(nAuto,Math.min(MAXN,S.n||0)),sackDays=grams?Math.max(1,Math.floor(bag*1000/grams)):0;
+  const recDays=grams?Math.max(1,Math.floor(n*bag*1000/grams)):0,days=recDays&&S.freq?S.freq:recDays,recGrams=grams;
+  if(recDays&&S.freq)grams=Math.round(n*bag*1000/days/5)*5;
   const ships=days?365/days:0;
-  const feedFull=ships*bagPrice, feed=feedFull*(1-P('feedDisc')/100);
+  const feedFull=ships*n*bagPrice, feed=feedFull*(1-P('feedDisc')/100);
   const deworm=P('deworm')*P('dewormYear')*(1-P('dewormDisc')/100), seresto=P('seresto')*12/P('serestoMonths'), gifts=ships*P('gift');
   const plan=planOf(planId||S.plan),baths=plan.n(),bPrice=bathPrice(d.kg,S.coat),bathFull=baths*bPrice,bath=bathFull*(1-P('bathPlanDisc')/100);
   const cuts=planCuts(plan,S.coat),cutFull=cuts*cutPrice(d.kg,S.coat),cut=cutFull*P('cutPlanPct')/100;
   const vac=P('vacCuota'),annual=feed+deworm+seresto+gifts+bath+vac+cut;
   const cuota=Math.ceil(annual/12-0.9)+0.9;
   const suelto=feedFull+P('dewormPVP')*P('dewormYear')+P('autoN')*P('autoPVP')+seresto+gifts+bathFull+P('vacReal')+cutFull;
-  return {...d,a,factor,kcal,kk,diet,grams,recGrams,recDays,bag,bagPrice,days,ships,feedFull,feed,deworm,seresto,gifts,plan,baths,bPrice,bathFull,bath,cuts,cutFull,cut,annual,cuota,suelto,ahorro:suelto-cuota*12};
+  return {...d,a,factor,kcal,kk,diet,grams,recGrams,recDays,bag,bagPrice,n,nAuto,sackDays,days,ships,feedFull,feed,deworm,seresto,gifts,plan,baths,bPrice,bathFull,bath,cuts,cutFull,cut,annual,cuota,suelto,ahorro:suelto-cuota*12};
 }
 function nextShip(s){if(!hasFeed(s)){const ne=nextEvents(s).map(x=>x[1]).sort((a,b)=>a-b);return ne[0]||day0()}const t=day0();let d=new Date(s.start+'T12:00:00');d.setDate(d.getDate()+s.days-3);let g=0;while(d<t&&g++<500)d.setDate(d.getDate()+s.days);return d}
 
@@ -925,7 +944,7 @@ function renderReco(){
   const extra=S.health.includes('otra')?'<p class="warn" style="margin:0 0 10px">Por su enfermedad, consultad con su veterinario antes de elegir: puede necesitar una dieta veterinaria.</p>':'';
   $('reco').innerHTML=`<p class="eyebrow-s">Nuestra recomendación para ${name}</p>${extra}<div class="recos">${P3.map((v,i)=>`<button type="button" class="pick rc" data-reco="${v.brandId}|${v.id}" aria-pressed="${!!(S.v&&S.v.id===v.id)}"><span class="vth">${varImg(v)}</span><span>${i===0?'<span class="tag">Mejor opción</span>':''}<b>${esc(v.brandName)} ${esc(v.name)}</b><small>${esc((v.why.length?v.why:['Adecuado para su tamaño y edad']).slice(0,3).join(' · '))}</small></span></button>`).join('')}</div>`;
 }
-$('reco').addEventListener('click',e=>{const b=e.target.closest('[data-reco]');if(!b)return;const [bid,vid]=b.dataset.reco.split('|');const br=BRANDS.find(x=>x.id===bid);S.brand=bid;S.v={...br.vars.find(x=>x.id===vid),brandName:br.name,brandId:br.id};S.bag=null;renderReco();renderBrands();renderVars();$('selBox').scrollIntoView({behavior:'smooth',block:'center'})});
+$('reco').addEventListener('click',e=>{const b=e.target.closest('[data-reco]');if(!b)return;const [bid,vid]=b.dataset.reco.split('|');const br=BRANDS.find(x=>x.id===bid);S.brand=bid;S.v={...br.vars.find(x=>x.id===vid),brandName:br.name,brandId:br.id};S.bag=null;S.n=null;renderReco();renderBrands();renderVars();$('selBox').scrollIntoView({behavior:'smooth',block:'center'})});
 const topIds=()=>topPicks(3).map(x=>x.id);
 function renderVars(){
   const b=BRANDS.find(x=>x.id===S.brand);$('varBox').hidden=!b;if(!b)return;
@@ -948,22 +967,25 @@ function renderSel(){
   if(v.st==='puppy'&&cat!=='puppy')w='Este pienso es de cachorro y el perro ya es adulto.';
   else if(cat==='puppy'&&v.st!=='puppy')w='Es cachorro: mejor un pienso Puppy.';
   $('selWarn').hidden=!w;$('selWarn').textContent=w;
-  const BA0=bagsAv(v),gR=calc().recGrams,BAok=BA0.filter(([k])=>!gR||k*1000/gR>=P('minBagDays')),BA=BAok.length?BAok:BA0.slice(-1);if(!BA.some(x=>x[0]===S.bag))S.bag=BA.length?BA[BA.length-1][0]:v.bags[v.bags.length-1][0];
+  const BA0=bagsAv(v),BA=BA0.length?BA0:v.bags.slice(-1);if(!BA.some(x=>x[0]===S.bag))S.bag=BA.length?BA[BA.length-1][0]:v.bags[v.bags.length-1][0];
   $('bags').innerHTML=BA.map(([k])=>{const p=priceOf(v,k);return `<button type="button" class="pick" data-bag="${k}" aria-pressed="${S.bag===k}">${kgS(k)}<small>${eur(p)} · ${eur(p/k)}/kg</small></button>`}).join('');
   const r=calc();
-  $('bagHint').textContent=r.diet?'':r.recGrams?`Con ${r.recGrams} g al día, que es la ración recomendada, el saco de ${kgS(r.bag)} le dura ${r.recDays} días.`:'';
+  const uw=unitW(r.bag),uws=unitWs(r.bag);
+  $('bagHint').textContent=r.diet?'':r.recGrams?(r.n>1?`Con ${r.recGrams} g al día, cada ${uw} de ${kgS(r.bag)} le dura ${r.sackDays<2?'1 día':r.sackDays+' días'}: así siempre come de uno recién abierto.`:`Con ${r.recGrams} g al día, que es la ración recomendada, el ${uw} de ${kgS(r.bag)} le dura ${r.recDays} días.`):'';
+  $('packBox').hidden=!r.recGrams;if(r.recGrams)$('packBox').innerHTML=`<label class="l" style="margin-top:12px">${uws[0].toUpperCase()+uws.slice(1)} en cada envío</label><div class="pack"><button type="button" class="pk" data-pk="-1" ${r.n<=r.nAuto?'disabled':''} aria-label="Menos">−</button><div><b>${r.n} ${r.n>1?uws:uw} de ${kgS(r.bag)}</b><small>${kgS(Math.round(r.n*r.bag*10)/10)} por envío · le duran ${r.recDays} días</small></div><button type="button" class="pk" data-pk="1" ${r.n>=MAXN?'disabled':''} aria-label="Más">+</button></div><p class="hint">${r.nAuto>1?`Te los enviamos juntos para ahorrar viajes. Puedes pedir más ${uws} por envío para que te los llevemos menos veces.`:`Si quieres, pide más ${uws} por envío y te los llevamos menos veces. El precio por mes es el mismo.`}</p>`;
   $('dietBox').hidden=!r.diet;if(r.diet)$('dietBox').innerHTML=dietHTML(r.diet,r.name,r.bag,r.recDays);
   $('fqChips').innerHTML=`<button type="button" class="pick" data-fq="rec" aria-pressed="${!S.freq}">Lo recomendado<small>Cada ${r.recDays} días</small></button><button type="button" class="pick" data-fq="own" aria-pressed="${!!S.freq}">Lo elijo yo<small>${S.freq?`Cada ${S.freq} días · unos ${r.grams} g/día`:'Si le das otras comidas'}</small></button>`;
   $('fqCustom').hidden=!S.freq;if(S.freq&&document.activeElement!==$('fqDays'))$('fqDays').value=S.freq;
 }
 $('fqChips').addEventListener('click',e=>{const b=e.target.closest('[data-fq]');if(!b)return;if(b.dataset.fq==='rec')S.freq=null;else if(!S.freq){const r=calc();S.freq=Math.min(180,Math.round(r.recDays*1.5))}renderSel();if(S.freq)$('fqDays').focus()});
 $('fqDays').addEventListener('change',()=>{const v=Math.round(num($('fqDays').value));if(v>=7&&v<=180){S.freq=v}else{toast('Elige entre 7 y 180 días');$('fqDays').value=S.freq}renderSel()});
-$('brands').addEventListener('click',e=>{const b=e.target.closest('[data-brand]');if(!b)return;if(S.brand!==b.dataset.brand){S.brand=b.dataset.brand;S.v=null;S.bag=null}renderBrands();renderVars();$('varBox').scrollIntoView({behavior:'smooth',block:'start'})});
-$('vars').addEventListener('click',e=>{const b=e.target.closest('[data-var]');if(!b)return;S.freq=null;const br=BRANDS.find(x=>x.id===S.brand);S.v={...br.vars.find(x=>x.id===b.dataset.var),brandName:br.name,brandId:br.id};S.bag=null;renderVars();renderReco();$('selBox').scrollIntoView({behavior:'smooth',block:'nearest'})});
-$('bags').addEventListener('click',e=>{const b=e.target.closest('[data-bag]');if(!b)return;if(S.bag!==num(b.dataset.bag))S.freq=null;S.bag=num(b.dataset.bag);renderSel()});
+$('brands').addEventListener('click',e=>{const b=e.target.closest('[data-brand]');if(!b)return;if(S.brand!==b.dataset.brand){S.brand=b.dataset.brand;S.v=null;S.bag=null;S.n=null}renderBrands();renderVars();$('varBox').scrollIntoView({behavior:'smooth',block:'start'})});
+$('vars').addEventListener('click',e=>{const b=e.target.closest('[data-var]');if(!b)return;S.freq=null;const br=BRANDS.find(x=>x.id===S.brand);S.v={...br.vars.find(x=>x.id===b.dataset.var),brandName:br.name,brandId:br.id};S.bag=null;S.n=null;renderVars();renderReco();$('selBox').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('bags').addEventListener('click',e=>{const b=e.target.closest('[data-bag]');if(!b)return;if(S.bag!==num(b.dataset.bag)){S.freq=null;S.n=null}S.bag=num(b.dataset.bag);renderSel()});
+$('packBox').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;const r=calc();S.n=Math.max(r.nAuto,Math.min(MAXN,r.n+ +b.dataset.pk));S.freq=null;renderSel()});
 $('b2').addEventListener('click',()=>go(1));
 $('n2').addEventListener('click',()=>{if(S.feed===undefined){toast('Dinos si quieres añadir el pienso');return}if(S.feed&&!S.v){toast('Elige marca y variedad');return}go(4)});
-function renderFeedQ(){const d=dog(),pup=d.hasAge&&d.st.cat==='puppy';if(pup&&S.feed){S.feed=false;S.v=null;S.bag=null}const yb=document.querySelector('#feedQ [data-feed="1"]');yb.disabled=pup;yb.style.opacity=pup?.4:'';$('pupNote').hidden=!pup;$('fdisc').textContent=P('feedDisc');document.querySelectorAll('#feedQ [data-feed]').forEach(b=>b.setAttribute('aria-pressed',S.feed===(b.dataset.feed==='1')));$('feedBox').hidden=!S.feed}
+function renderFeedQ(){const d=dog(),pup=d.hasAge&&d.st.cat==='puppy';if(pup&&S.feed){S.feed=false;S.v=null;S.bag=null;S.n=null}const yb=document.querySelector('#feedQ [data-feed="1"]');yb.disabled=pup;yb.style.opacity=pup?.4:'';$('pupNote').hidden=!pup;$('fdisc').textContent=P('feedDisc');document.querySelectorAll('#feedQ [data-feed]').forEach(b=>b.setAttribute('aria-pressed',S.feed===(b.dataset.feed==='1')));$('feedBox').hidden=!S.feed}
 $('feedQ').addEventListener('click',e=>{const b=e.target.closest('[data-feed]');if(!b)return;S.feed=b.dataset.feed==='1';renderFeedQ();if(S.feed)$('feedBox').scrollIntoView({behavior:'smooth',block:'start'})});
 
 /* ---------- Cuota ---------- */
@@ -972,7 +994,7 @@ function renderQuote(){
   $('hTitle').textContent=`${r.name}, este es tu plan`;
   $('who').textContent=`${kgS(r.kg)} · ${r.st.name.toLowerCase()} · ${r.a.name.toLowerCase()}${r.diet?' · objetivo '+kgS(r.diet.goal):''}`;
   $('feedline').hidden=!(S.feed&&v);if(S.feed&&v){const src=varImgSrc(v)||brandLogo(BRANDS.find(b=>b.id===v.brandId)||{});
-  $('feedline').innerHTML=`<div class="ph">${src?`<img src="${esc(src)}" alt="">`:bagSvg(v.brandName)}</div><div><b>${esc(v.brandName)} ${esc(v.name)}</b><span>${r.diet?`Dieta: ${r.diet.gD} g al día hasta llegar a ${kgS(r.diet.goal)}, después ${r.diet.gM} g al día · un saco de ${kgS(r.bag)} cada ${r.days} días`:S.freq?`Un saco de ${kgS(r.bag)} cada ${r.days} días, como has elegido (unos ${r.grams} g al día)`:`${r.grams} g al día · un saco de ${kgS(r.bag)} cada ${r.days} días`}, en casa o en tienda</span></div>`;}
+  $('feedline').innerHTML=`<div class="ph">${src?`<img src="${esc(src)}" alt="">`:bagSvg(v.brandName)}</div><div><b>${esc(v.brandName)} ${esc(v.name)}</b><span>${r.diet?`Dieta: ${r.diet.gD} g al día hasta llegar a ${kgS(r.diet.goal)}, después ${r.diet.gM} g al día · ${packTxt(r)} cada ${r.days} días`:S.freq?`${packTxt(r)[0].toUpperCase()+packTxt(r).slice(1)} cada ${r.days} días, como has elegido (unos ${r.grams} g al día)`:`${r.grams} g al día · ${packTxt(r)} cada ${r.days} días`}, en casa o en tienda</span></div>`;}
   const D=[...(S.feed?[[P('feedDisc'),'En el pienso','En cada saco de tu suscripción']]:[]),...(hasCut(S.coat)?[[P('cutDisc'),'En cortes de pelo','Cada vez que le cortemos el pelo']]:[]),[P('groomDisc'),'En baños extra y peluquería','Baños fuera de tu plan y otros servicios'],[P('vetDisc'),'En otras vacunas y consultas','Para cuidar su salud todo el año']];
   $('disc').innerHTML=D.filter(d=>d[0]>0).map(([p,t,d])=>`<li><span class="k">−${p}%</span><div><b>${t}</b><span>${d}</span></div></li>`).join('');
   const n=Math.round(r.ships),ico=c=>`<span class="k"><img src="${iconURL(c,'#5C8982')}" alt=""></span>`;
@@ -1029,7 +1051,7 @@ $('save').addEventListener('click',async()=>{
   $('err4').hidden=true;
   const r=calc();
   const s={dog:r.name,kg:r.kg,years:r.years,act:r.a.name,
-    ...(S.feed&&S.v?{brand:S.v.brandName,varId:S.v.id,variety:S.v.name,kcalKg:r.kk,bag:r.bag,bagPrice:r.bagPrice,grams:r.grams,days:r.days,freqOwn:!!S.freq,recDays:r.recDays}:{brand:'',varId:'',variety:'',kcalKg:0,bag:0,bagPrice:0,grams:0,days:0}),feed:!!(S.feed&&S.v),
+    ...(S.feed&&S.v?{brand:S.v.brandName,varId:S.v.id,variety:S.v.name,kcalKg:r.kk,bag:r.bag,n:r.n,bagPrice:r.bagPrice,grams:r.grams,days:r.days,freqOwn:!!S.freq,recDays:r.recDays}:{brand:'',varId:'',variety:'',kcalKg:0,bag:0,bagPrice:0,grams:0,days:0}),feed:!!(S.feed&&S.v),
     ...(r.diet?{goal:r.diet.goal,diet:{goal:r.diet.goal,kg0:r.diet.kg0,gD:r.diet.gD,gM:r.diet.gM,weeks:r.diet.weeks,from:$('start').value||iso(day0())},weights:[{d:iso(day0()),kg:r.kg}]}:{}),
     vacInc:true,cutInc:true,cuts:r.cuts,plan:r.plan.id,planName:r.plan.name,baths:r.baths,coat:S.coat,bathPrice:r.bPrice,birthday:$('bday').value||'',cuota:r.cuota,annual:r.cuota*12,suelto:Math.round(r.suelto*100)/100,
     health:S.health.map(id=>HEALTH.find(x=>x.id===id).name),start:$('start').value||iso(day0()),lastDw:$('lastDw').value||'',serDate:$('serDate').value||iso(day0()),vacDate:$('vacDate').value||'',bathFreq:0,sent:{},pay:'pendiente',consent:{cobro:new Date().toISOString(),datos:new Date().toISOString(),condiciones:'v1-2026-12',condicionesAt:new Date().toISOString()},
@@ -1048,7 +1070,7 @@ ${s.dog} (${s.kg} kg, ${s.years} años)
 Cuota: ${eur(s.cuota)}/mes (${eur(s.annual)} al año)
 
 Incluye:
-${hasFeed(s)?`· Pienso ${s.brand} ${s.variety}, saco de ${s.bag} kg cada ${s.days} días (${s.diet?`dieta: ${s.diet.gD} g/día hasta ${s.diet.goal} kg, después ${s.diet.gM} g/día`:`${s.grams} g/día`})${P('feedDisc')>0?` con −${P('feedDisc')}%`:''}\n`:''}${+s.baths?`· ${s.baths} baños al año incluidos\n`:''}· Desparasitación interna${dwFree()?' de regalo':''} cada ${Math.round(12/P('dewormYear'))} meses${P('autoN')>0?` + ${P('autoN')} autoservicios de regalo al año`:''} + collar Seresto cada ${P('serestoMonths')} meses
+${hasFeed(s)?`· Pienso ${s.brand} ${s.variety}, ${packTxt(s)} cada ${s.days} días (${s.diet?`dieta: ${s.diet.gD} g/día hasta ${s.diet.goal} kg, después ${s.diet.gM} g/día`:`${s.grams} g/día`})${P('feedDisc')>0?` con −${P('feedDisc')}%`:''}\n`:''}${+s.baths?`· ${s.baths} baños al año incluidos\n`:''}· Desparasitación interna${dwFree()?' de regalo':''} cada ${Math.round(12/P('dewormYear'))} meses${P('autoN')>0?` + ${P('autoN')} autoservicios de regalo al año`:''} + collar Seresto cada ${P('serestoMonths')} meses
 ${hasFeed(s)?'· Regalo con cada envío de pienso\n':''}${hasCut(s.coat)?`· −${P('cutDisc')}% en cortes de pelo\n`:''}· −${P('groomDisc')}% en baños extra y peluquería
 ${s.vacInc?'· Vacuna de la rabia anual incluida\n':''}· −${P('vetDisc')}% en ${s.vacInc?'otras ':''}vacunas y consultas veterinarias
 
@@ -1113,7 +1135,7 @@ function renderWelcome(s){
 function clientText(s){return `★ ${s.dog} ya es CLIENTE STAR de Doogsy ★
 Plan: ${s.planName||'Star'}${+s.baths?` (${bathLine(+s.baths,s.cutInc?+s.cuts||0:0)} incluidos)`:''}
 Cuota mensual: ${eur(s.cuota)}
-${hasFeed(s)?`Pienso: un saco de ${s.bag} kg cada ${s.days} días\n`:''}
+${hasFeed(s)?`Pienso: ${packTxt(s)} cada ${s.days} días\n`:''}
 Incluye:
 ${benefits(s).map(([,,t,d])=>'· '+t+': '+d).join('\n')}
 
@@ -1234,7 +1256,7 @@ async function buildPdf(s){
   if(hasFeed(s)){const v=allVarsFlat().find(x=>x.id===s.varId),br=BRANDS.find(b=>b.name===s.brand),src=(v&&varImgSrc(v))||(br&&brandLogo(br))||'';
   if(src)doc.addImage(await photoJpg(src,200,240),'JPEG',M,y+3,13,15.6);
   doc.addImage(await txt([{t:`${s.brand} ${s.variety}`,font:`600 54px ${SERIF}`,col:'#1E2326'}],W-2*M-18,7),'JPEG',M+17,y+4,W-2*M-18,7);
-  doc.setFontSize(9.5);doc.setTextColor(...MU);doc.text(s.diet?`Dieta: ${s.diet.gD} g al día hasta ${String(s.diet.goal).replace('.',',')} kg, después ${s.diet.gM} g al día · un saco cada ${s.days} días`:`${s.grams} g al día · un saco de ${String(s.bag).replace('.',',')} kg cada ${s.days} días, en casa o listo en tienda`,M+17,y+15.5);}
+  doc.setFontSize(9.5);doc.setTextColor(...MU);doc.text(s.diet?`Dieta: ${s.diet.gD} g al día hasta ${String(s.diet.goal).replace('.',',')} kg, después ${s.diet.gM} g al día · ${packTxt(s)} cada ${s.days} días`:`${s.grams} g al día · ${packTxt(s)} cada ${s.days} días, en casa o listo en tienda`,M+17,y+15.5);}
   else{doc.addImage(await medal('scissors','gold'),'JPEG',M+1,y+4,12,12);
   doc.addImage(await txt([{t:`Plan ${s.planName||'Star'}`,font:`600 54px ${SERIF}`,col:'#1E2326'}],W-2*M-18,7),'JPEG',M+17,y+4,W-2*M-18,7);
   doc.setFontSize(9.5);doc.setTextColor(...MU);doc.text(`${bathLine(+s.baths||0,s.cutInc?+s.cuts||0:0)} (${bathEvery(+s.baths||0)}) + ${P('autoN')} autolavados de regalo`,M+17,y+15.5);}
@@ -1306,10 +1328,10 @@ const feedEp=s=>s.ep||0;
 function feedShift(s,k){return (s.post||[]).filter(x=>x.k<=k&&(x.ep||0)===feedEp(s)).reduce((a,x)=>a+(+x.d||0),0)}
 function feedDate(s,k){return addD(dt(s.start),k*s.days+feedShift(s,k))}
 function nextFeed(s,f){f=f||day0();for(let k=1;k<800;k++){const d=feedDate(s,k);const sent=(s.sent||{})['pienso_e'+feedEp(s)+'_'+k];if(d>=f&&!(sent&&sent.at))return {k,d}}return {k:1,d:feedDate(s,1)}}
-const feedUnit=s=>(+s.bagPrice||0)*(1-P('feedDisc')/100);
+const feedUnit=s=>(+s.bagPrice||0)*nOf(s)*(1-P('feedDisc')/100);
 function revDue(s){const from=s.revFrom?dt(s.revFrom):dt(s.start||iso(day0()));const due=addM(from,3);const ps=(s.post||[]).filter(x=>(x.ep||0)===feedEp(s));const pd=ps.reduce((a,x)=>a+(+x.d||0),0);return {due,pd,n:ps.length}}
-function revProposal(s){const v=varById(s.varId);const ps=(s.post||[]).filter(x=>(x.ep||0)===feedEp(s));const K=Math.max(1,...ps.map(x=>+x.k||1));const realDays=Math.round((feedDate(s,K)-dt(s.start))/864e5/K);const g=Math.max(5,Math.round((+s.bag||0)*1000/realDays/5)*5);
-  const r=calcFor({vacInc:s.vacInc,cutInc:s.cutInc,plan:s.plan,coat:s.coat,kg:+s.kg,years:+s.years,act:s.act,v,bag:+s.bag,gramsOv:g});return {g,days:r.days,cuota:r.cuota,annual:r.cuota*12,suelto:r.suelto}}
+function revProposal(s){const v=varById(s.varId);const ps=(s.post||[]).filter(x=>(x.ep||0)===feedEp(s));const K=Math.max(1,...ps.map(x=>+x.k||1));const realDays=Math.round((feedDate(s,K)-dt(s.start))/864e5/K);const g=Math.max(5,Math.round((+s.bag||0)*nOf(s)*1000/realDays/5)*5);
+  const r=calcFor({vacInc:s.vacInc,cutInc:s.cutInc,plan:s.plan,coat:s.coat,kg:+s.kg,years:+s.years,act:s.act,v,bag:+s.bag,n:nOf(s),gramsOv:g});return {g,days:r.days,cuota:r.cuota,annual:r.cuota*12,suelto:r.suelto}}
 function allEvents(s,from,to){
   if(isBaja(s))return [];
   const ev=[],st=dt(s.start);
@@ -1332,8 +1354,8 @@ function allEvents(s,from,to){
 const DEF_BDAY='un regalo sorpresa en su próxima visita';
 function msg(s,e){const o=s.owner||{},n=o.name||'',dg=s.dog,f=fmtDL(e.d);
   if(e.t==='pago'){const L=payLinkFor(s);return `¡Hola ${n}! Te damos la bienvenida a Cliente Star de Doogsy. Para activar el plan de ${dg} (${eur(+s.cuota||0)} al mes), añade tu tarjeta en este enlace seguro: ${L||'[pega aquí el enlace de pago]'} . Doogsy no ve ni guarda los datos de tu tarjeta. ¡Gracias!`}
-  if(e.t==='pienso'&&e.k===0)return `¡Hola ${n}! Somos Doogsy. El ${f} empieza el primer saco de ${dg} de su suscripción Cliente Star (${s.brand} ${s.variety}) y ya lo tenemos listo con su regalo. ¿Prefieres que te lo enviemos a casa o pasar a recogerlo por la tienda? Contéstanos CASA o TIENDA. ¡Gracias por ser Cliente Star!`;
-  if(e.t==='pienso')return `¡Hola ${n}! Somos Doogsy. Hacia el ${f} a ${dg} se le acaba el pienso ${s.brand} ${s.variety} y ya tenemos listo su saco nuevo con su regalo. ¿Prefieres que te lo enviemos a casa o pasar a recogerlo por la tienda? Contéstanos CASA o TIENDA. ¡Gracias por ser Cliente Star!`;
+  if(e.t==='pienso'&&e.k===0)return `¡Hola ${n}! Somos Doogsy. El ${f} empieza el primer pienso de ${dg} de su suscripción Cliente Star (${s.brand} ${s.variety}, ${packTxt(s)}) y ya lo tenemos listo con su regalo. ¿Prefieres que te lo enviemos a casa o pasar a recogerlo por la tienda? Contéstanos CASA o TIENDA. ¡Gracias por ser Cliente Star!`;
+  if(e.t==='pienso')return `¡Hola ${n}! Somos Doogsy. Hacia el ${f} a ${dg} se le acaba el pienso ${s.brand} ${s.variety} y ya tenemos listos ${packNew(s)} con su regalo. ¿Prefieres que te lo enviemos a casa o pasar a recogerlo por la tienda? Contéstanos CASA o TIENDA. ¡Gracias por ser Cliente Star!`;
   if(e.t==='desp')return `¡Hola ${n}! El ${f} le toca a ${dg} su desparasitación interna, ${dwFree()?'de regalo con':'incluida en'} su plan Cliente Star. Pásate por Doogsy cuando te venga bien esos días.`;
   if(e.t==='seresto')return `¡Hola ${n}! El ${f} a ${dg} le toca renovar su collar Seresto, incluido en su plan Cliente Star. Te lo tenemos preparado en la tienda.`;
   if(e.t==='revision'){const pr=revProposal(s),sal=+s.saldo||0,first=Math.max(0,pr.cuota-sal);return `¡Hola ${n}! Hemos revisado el consumo de ${dg}: cada saco le dura unos ${pr.days} días, más de lo que calculamos. Por eso su cuota Cliente Star baja de ${eur(+s.cuota)} a ${eur(pr.cuota)} al mes.${sal>0?` Además, tienes ${eur(sal)} de saldo a favor por el pienso que no ha consumido: te lo descontamos en el próximo cobro, que será de ${eur(first)}.`:''} ¡Gracias por ser Cliente Star!`}
@@ -1451,12 +1473,12 @@ function calcFor(o){
   const st=stageOf(o.years||0),a=ACT.find(x=>x.name===o.act||x.id===o.act)||ACT[1],v=o.v;
   const factor=merF(st.cat,a,!!o.ster);
   const kcal=RER(o.kg||0)*factor,kk=v?kcalOf(v):3800,base=factor,grams=v?(o.gramsOv||(o.kg>0?(o.goal>0&&o.goal<o.kg&&st.cat!=='puppy'?dietPlan(v,o.kg,o.goal,st.cat,a,!!o.ster).avg:rationG(v,o.kg,st.cat,a,!!o.ster)):0)):0;
-  const bag=o.bag||(v?v.bags[v.bags.length-1][0]:12),bagPrice=v?priceOf(v,bag):0,days=grams?(o.daysOv||Math.max(1,Math.floor(bag*1000/grams))):0,ships=days?365/days:0;
-  const feedFull=ships*bagPrice,feed=feedFull*(1-P('feedDisc')/100),deworm=P('deworm')*P('dewormYear')*(1-P('dewormDisc')/100),seresto=P('seresto')*12/P('serestoMonths'),gifts=ships*P('gift');
+  const bag=o.bag||(v?v.bags[v.bags.length-1][0]:12),bagPrice=v?priceOf(v,bag):0,n=Math.max(1,Math.round(o.n||autoN(bag,grams))),days=grams?(o.daysOv||Math.max(1,Math.floor(n*bag*1000/grams))):0,ships=days?365/days:0;
+  const feedFull=ships*n*bagPrice,feed=feedFull*(1-P('feedDisc')/100),deworm=P('deworm')*P('dewormYear')*(1-P('dewormDisc')/100),seresto=P('seresto')*12/P('serestoMonths'),gifts=ships*P('gift');
   const baths=planOf(o.plan).n(),bp=bathPrice(o.kg||0,o.coat),bathFull=baths*bp,bath=bathFull*(1-P('bathPlanDisc')/100);
   const cuts=o.cutInc?planCuts(planOf(o.plan),o.coat):0,cutFull=cuts*cutPrice(o.kg||0,o.coat),cut=cutFull*P('cutPlanPct')/100;
   const vac=o.vacInc?P('vacCuota'):0,cuota=Math.ceil((feed+deworm+seresto+gifts+bath+vac+cut)/12-0.9)+0.9;
-  return {kk,grams:o.daysOv&&grams?Math.round(bag*1000/days/5)*5:grams,bag,bagPrice,days,baths,cuts,bPrice:bp,cuota,suelto:Math.round((feedFull+P('dewormPVP')*P('dewormYear')+P('autoN')*P('autoPVP')+seresto+gifts+bathFull+cutFull+(o.vacInc?P('vacReal'):0))*100)/100}
+  return {kk,grams:o.daysOv&&grams?Math.round(n*bag*1000/days/5)*5:grams,bag,n,bagPrice,days,baths,cuts,bPrice:bp,cuota,suelto:Math.round((feedFull+P('dewormPVP')*P('dewormYear')+P('autoN')*P('autoPVP')+seresto+gifts+bathFull+cutFull+(o.vacInc?P('vacReal'):0))*100)/100}
 }
 const varById=id=>{for(const b of BRANDS){const v=b.vars.find(x=>x.id===id);if(v)return {...v,brandName:b.name,brandId:b.id}}return null};
 
@@ -1494,7 +1516,7 @@ function renderEditor(){
   E.innerHTML=`<h3>Editar cliente</h3><h2 style="margin:0 0 12px">${esc(s.dog)} · ${esc(o.name)} ${esc(o.last)}</h2>
   <h3>Mascota y pienso</h3><div class="ed3">${F('eDog','Nombre',s.dog)}${F('eKg','Peso (kg)',s.kg,'number')}${F('eYears','Edad (años)',s.years,'number')}</div>
   <div class="ed3"><div class="f"><label class="l" for="eAct">Actividad</label><select id="eAct">${ACT.map(a=>`<option ${a.name===s.act?'selected':''}>${a.name}</option>`).join('')}</select></div>
-  <div class="f"><label class="l" for="eVar">Pienso</label><select id="eVar"><option value="" ${s.varId?"":"selected"}>Sin pienso</option>${opts}</select></div><div class="f"><label class="l" for="eBag">Saco</label><select id="eBag"></select></div></div><div class="ed3"><div class="f"><label class="l" for="eFreq">Envío cada (días)</label><input id="eFreq" type="number" min="7" max="180" placeholder="Recomendado" value="${s.freqOwn?esc(s.days):""}"><p class="hint">Vacío = lo recomendado según su ración.</p></div></div>
+  <div class="f"><label class="l" for="eVar">Pienso</label><select id="eVar"><option value="" ${s.varId?"":"selected"}>Sin pienso</option>${opts}</select></div><div class="f"><label class="l" for="eBag">Saco</label><select id="eBag"></select></div><div class="f"><label class="l" for="eN">Sacos por envío</label><input id="eN" type="number" min="1" max="60" placeholder="Automático" value="${+s.n>1?esc(s.n):''}"></div></div><div class="ed3"><div class="f"><label class="l" for="eFreq">Envío cada (días)</label><input id="eFreq" type="number" min="7" max="180" placeholder="Recomendado" value="${s.freqOwn?esc(s.days):""}"><p class="hint">Vacío = lo recomendado según su ración.</p></div></div>
   <h3>Fechas</h3><div class="ed3">${F('eStart','Inicio del primer saco de la suscripción',s.start,'date')}${F('eDw','Última desparasitación',s.lastDw,'date')}${F('eSer','Collar Seresto',s.serDate,'date')}</div><div class="ed3">${F('eVac','Última vacuna anual',s.vacDate||'','date')}</div>
   <h3>Plan</h3><div class="ed3"><div class="f"><label class="l" for="ePlan">Plan</label><select id="ePlan">${PLANS.map(pl=>`<option value="${pl.id}" ${pl.id===(s.plan||'star')?'selected':''}>${pl.name}${pl.n()?' · '+pl.n()+' baños':''}</option>`).join('')}</select></div><div class="f"><label class="l" for="eCoat">Pelo</label><select id="eCoat">${COATS.map(c=>`<option value="${c.id}" ${c.id===(s.coat||'corto')?'selected':''}>${c.name}</option>`).join('')}</select></div>${F('eBday','Cumpleaños',s.birthday,'date')}</div>
   <h3>Cuota y pago</h3><div class="ed3">${F('eCuota','Cuota mensual (€)',s.cuota,'number')}<div class="f"><label class="l" for="ePay">Pago</label><select id="ePay"><option value="pendiente" ${s.pay!=='activo'?'selected':''}>Pendiente</option><option value="activo" ${s.pay==='activo'?'selected':''}>Activo</option><option value="impago" ${s.pay==='impago'?'selected':''}>Impago</option><option value="cancelada" ${s.pay==='cancelada'?'selected':''}>Cancelada</option></select></div><div class="f"><label class="l">&nbsp;</label><button class="s" id="eRecalc" type="button" style="width:100%">Recalcular cuota</button></div></div><div class="f"><label class="l" for="ePayLink">Enlace de pago de este cliente (Stripe)</label><input id="ePayLink" type="url" placeholder="https://buy.stripe.com/..." value="${esc(s.payLink||'')}"><small style="color:var(--muted)">Si lo dejas vacío se usa el enlace general de Ajustes.</small></div>${s.owner&&s.owner.tel?`<a class="s" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;text-decoration:none;margin-top:6px" target="_blank" rel="noopener" href="${esc(waLink(s.owner.tel,`¡Hola ${s.owner.name||''}! Desde este enlace puedes cambiar la tarjeta de tu suscripción Cliente Star y descargar tus recibos. Entra con tu email (${s.owner.mail||''}) y te llegará un código: ${portalURL()}`))}">Enviar por WhatsApp el enlace de tarjeta y recibos</a>`:''}
@@ -1510,7 +1532,7 @@ function renderEditor(){
   <div class="nav"><button class="s" id="eClose" type="button">Cerrar</button><button class="p" id="eSave" type="button">Guardar cambios</button></div>`;
   const fillBags=()=>{const v=varById($('eVar').value);$('eBag').innerHTML=(v?v.bags:[]).map(([k])=>`<option value="${k}" ${k==s.bag?'selected':''}>${kgS(k)} · ${eur(priceOf(v,k))}</option>`).join('')};
   fillBags();$('eVar').addEventListener('change',fillBags);
-  $('eRecalc').addEventListener('click',()=>{const r=edCalc();$('eCuota').value=r.cuota.toFixed(2);$('eInfo').textContent=`${r.grams} g/día · saco cada ${r.days} días · cuota recalculada ${eur(r.cuota)}`});
+  $('eRecalc').addEventListener('click',()=>{const r=edCalc();$('eCuota').value=r.cuota.toFixed(2);$('eInfo').textContent=`${r.grams} g/día · ${packTxt(r)} cada ${r.days} días · cuota recalculada ${eur(r.cuota)}`});
   $('eClose').addEventListener('click',()=>{editId=null;E.hidden=true});
   if(s.diet)$('eWAdd').addEventListener('click',()=>addWeight(s));
   E.querySelectorAll('[data-use]').forEach(b=>b.addEventListener('click',()=>addUse(s,b.dataset.use)));
@@ -1552,11 +1574,11 @@ async function addWeight(s){const kg=num($('eW').value);if(!(kg>0&&kg<=100)){toa
       else why='han pasado menos de 7 días desde el último pesaje: mantenemos la ración'}
     D.gNow=g;txt=`Ración: ${g} g al día${why?' · '+why:''}.`}
   try{await updSub(s,{weights:W,kg,diet:D});$('eWInfo').textContent=txt;toast('Pesaje guardado');if(typeof renderEditor==='function')renderEditor()}catch(e){toast('No se pudo guardar')}}
-const edCalc=()=>calcFor({vacInc:(subs.find(x=>x.id===editId)||{}).vacInc,cutInc:(subs.find(x=>x.id===editId)||{}).cutInc,plan:$('ePlan').value,coat:$('eCoat').value,kg:num($('eKg').value)||0,years:parseInt($('eYears').value)||0,act:$('eAct').value,v:varById($('eVar').value),bag:num($('eBag').value),goal:(()=>{const s=subs.find(x=>x.id===editId);return s&&s.diet&&!s.diet.reached?s.diet.goal:0})(),ster:(()=>{const s=subs.find(x=>x.id===editId);return !!(s&&(s.health||[]).some(h=>/esteriliz/i.test(h)))})(),daysOv:(n=>n>=7&&n<=180?n:0)(Math.round(num($('eFreq').value)||0))});
+const edCalc=()=>calcFor({vacInc:(subs.find(x=>x.id===editId)||{}).vacInc,cutInc:(subs.find(x=>x.id===editId)||{}).cutInc,plan:$('ePlan').value,coat:$('eCoat').value,kg:num($('eKg').value)||0,years:parseInt($('eYears').value)||0,act:$('eAct').value,v:varById($('eVar').value),bag:num($('eBag').value),n:(x=>x>=1&&x<=60?x:0)(Math.round(num($('eN').value)||0)),goal:(()=>{const s=subs.find(x=>x.id===editId);return s&&s.diet&&!s.diet.reached?s.diet.goal:0})(),ster:(()=>{const s=subs.find(x=>x.id===editId);return !!(s&&(s.health||[]).some(h=>/esteriliz/i.test(h)))})(),daysOv:(n=>n>=7&&n<=180?n:0)(Math.round(num($('eFreq').value)||0))});
 async function saveEditor(){
   const s=subs.find(x=>x.id===editId);if(!s)return;const v=varById($('eVar').value),r=edCalc();
   const up={dog:$('eDog').value.trim()||s.dog,kg:num($('eKg').value)||s.kg,years:parseInt($('eYears').value)||0,act:$('eAct').value,
-    ...(v?{brand:v.brandName,varId:v.id,variety:v.name,kcalKg:r.kk,bag:r.bag,bagPrice:r.bagPrice,grams:r.grams,days:r.days,freqOwn:!!(Math.round(num($('eFreq').value)||0)>=7)}:{brand:'',varId:'',variety:'',kcalKg:0,bag:0,bagPrice:0,grams:0,days:0}),feed:!!v,
+    ...(v?{brand:v.brandName,varId:v.id,variety:v.name,kcalKg:r.kk,bag:r.bag,n:r.n,bagPrice:r.bagPrice,grams:r.grams,days:r.days,freqOwn:!!(Math.round(num($('eFreq').value)||0)>=7)}:{brand:'',varId:'',variety:'',kcalKg:0,bag:0,bagPrice:0,grams:0,days:0}),feed:!!v,
     start:$('eStart').value||s.start,lastDw:$('eDw').value||'',serDate:$('eSer').value||s.serDate,vacDate:$('eVac').value||'',
     plan:$('ePlan').value,planName:planOf($('ePlan').value).name,baths:r.baths,coat:$('eCoat').value,bathPrice:r.bPrice,birthday:$('eBday').value||'',
     cuota:num($('eCuota').value)||s.cuota,saldo:Math.max(0,Math.round((num($('eSaldo').value)||0)*100)/100),pay:$('ePay').value,payLink:/^https:\/\//.test($('ePayLink').value.trim())?$('ePayLink').value.trim():'',
@@ -1595,9 +1617,9 @@ function renderSubs(){
 }
 $('q').addEventListener('input',renderSubs);$('qPay').addEventListener('change',renderSubs);
 let delArm=null,openBd=null;
-function breakdownRow(s){const ships=hasFeed(s)?365/(+s.days):0,bp=+s.bagPrice||0,fF=ships*bp,f=fF*(1-P('feedDisc')/100),dw=P('deworm')*P('dewormYear')*(1-P('dewormDisc')/100),se=P('seresto')*12/P('serestoMonths'),g=ships*P('gift'),cu=+s.cuota||0,nb=+s.baths||0,bf=nb*(+s.bathPrice||0),bn=bf*(1-P('bathPlanDisc')/100);
+function breakdownRow(s){const ships=hasFeed(s)?365/(+s.days):0,bp=+s.bagPrice||0,fF=ships*nOf(s)*bp,f=fF*(1-P('feedDisc')/100),dw=P('deworm')*P('dewormYear')*(1-P('dewormDisc')/100),se=P('seresto')*12/P('serestoMonths'),g=ships*P('gift'),cu=+s.cuota||0,nb=+s.baths||0,bf=nb*(+s.bathPrice||0),bn=bf*(1-P('bathPlanDisc')/100);
   const L=(t,a,b)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0"><span>${t}</span><span style="white-space:nowrap">${b!==undefined&&a!==b?`<s class="hint">${eur(a)}</s> `:''}<b>${eur(b===undefined?a:b)}</b></span></div>`;
-  return `<tr class="bdrow"><td colspan="8"><b>Desglose interno anual (solo Doogsy)</b>${L(`Pienso: ${n1(ships)} sacos de ${s.bag} kg a ${eur(bp)} ${P('feedDisc')>0?` · −${P('feedDisc')}%`:''}`,fF,f)}${L(`Desparasitación interna: ${P('dewormYear')} × ${eur(P('deworm'))}`,dw)}${L(`Seresto: ${n1(12/P('serestoMonths'))} × ${eur(P('seresto'))}`,se)}${L(`Regalos: ${n1(ships)} × ${eur(P('gift'))}`,g)}${nb?L(`Baños: ${nb} × ${eur(+s.bathPrice||0)} · −${P('bathPlanDisc')}%`,bf,bn):''}${L('Cuota × 12',cu*12)}${L('Precio suelto equivalente',+s.suelto||(fF+dw+se+g+bf))}</td></tr>`}
+  return `<tr class="bdrow"><td colspan="8"><b>Desglose interno anual (solo Doogsy)</b>${L(`Pienso: ${n1(ships)} envíos de ${packTxt(s)} a ${eur(bp)} ${P('feedDisc')>0?` · −${P('feedDisc')}%`:''}`,fF,f)}${L(`Desparasitación interna: ${P('dewormYear')} × ${eur(P('deworm'))}`,dw)}${L(`Seresto: ${n1(12/P('serestoMonths'))} × ${eur(P('seresto'))}`,se)}${L(`Regalos: ${n1(ships)} × ${eur(P('gift'))}`,g)}${nb?L(`Baños: ${nb} × ${eur(+s.bathPrice||0)} · −${P('bathPlanDisc')}%`,bf,bn):''}${L('Cuota × 12',cu*12)}${L('Precio suelto equivalente',+s.suelto||(fF+dw+se+g+bf))}</td></tr>`}
 $('subs').addEventListener('click',async e=>{
   const py=e.target.closest('[data-pay]');if(py){const s=subs.find(x=>x.id===py.dataset.pay);if(!s)return;const nv=s.pay==='activo'?'pendiente':'activo';
     try{if(db)await db.collection('subs').doc(s.id).update({pay:nv});else{s.pay=nv;ls.set('doogsy_star',subs);renderSubs()}toast(nv==='activo'?'Pago marcado como activo':'Pago marcado como pendiente')}catch(err){toast('No se pudo guardar')}return}
