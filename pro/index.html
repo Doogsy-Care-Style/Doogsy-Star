@@ -176,6 +176,8 @@ const H0=8,H1=21,SLOT=15,HS=18;
 const isAdmin=()=>ME&&ME.rol==='admin';
 const cliOf=id=>CLI.find(c=>c.id===id),petOf=id=>PET.find(p=>p.id===id),stOf=id=>STAFF.find(s=>s.id===id),servOf=id=>SERV.find(s=>s.id===id);
 const petsOf=cid=>PET.filter(p=>p.cliente_id===cid&&p.activo!==false);
+// suscripciones Star de un cliente: la principal (clientes.star_sub) y la de cada mascota (mascotas.star_sub), sin repetir
+const subsOf=c=>c?[...new Set([c.star_sub,...petsOf(c.id).map(p=>p.star_sub)].filter(Boolean))]:[];
 const cliName=c=>c?`${c.nombre} ${c.apellidos||''}`.trim():'';
 const dlg=$('dlg');
 function modal(title,body,foot,wide){$('dT').textContent=title;$('dB').innerHTML=body;$('dF').innerHTML=foot||'';dlg.style.width=wide?'min(860px,96vw)':'';if(!dlg.open)dlg.showModal();$('dB').scrollTop=0}
@@ -237,11 +239,11 @@ async function tareasDatos(){
   for(const r of vr){if(!r.proxima)continue;const d=SC.dt(r.proxima);if(d<SC.addD(t,-14)||SC.addD(d,-lead)>t)continue;
     if(vr.some(x=>x.id!==r.id&&x.mascota_id===r.mascota_id&&kind(x)===kind(r)&&norm(x.proxima_que)===norm(r.proxima_que)&&x.fecha>r.fecha))continue;
     const clave='vet:'+r.id,m=M[clave]||{};if(m.hecho_at||(m.avisado_at&&!hoy(m.avisado_at)))continue;const p=petOf(r.mascota_id),c=cliOf(p?.cliente_id);
-    O.avisar.push({t:kind(r)==='otro'?'vet':kind(r),clave,d,p,c,txt:r.proxima_que||'Revisión',msg:`¡Hola ${c?.nombre||''}! Hacia el ${SC.fmtDL(d)} le toca a ${p?.nombre||'tu peludito'}: ${r.proxima_que||'revisión'}. ¿Te damos cita en Doogsy? Contéstanos con el día que te venga mejor o reserva en la app de Doogsy.`,
+    O.avisar.push({t:kind(r)==='otro'?'vet':kind(r),clave,d,p,c,txt:r.proxima_que||'Revisión',msg:`¡Hola ${c?.nombre||''}! Hacia el ${SC.fmtDL(d)} le toca a ${p?.nombre||'tu peludito'}: ${r.proxima_que||'revisión'}. ¿Te damos cita en Doogsy? Contéstanos con el día que te venga mejor.`,
       ok:m.avisado_at?hecho(m.avisado_at,m.staff_id,'Avisado',{tab:'avisado_at'}):null})}
   // Cliente Star
   const EL={casa:' · a casa',tienda:' · recoge'};
-  for(const r of subs){const s=r.data||{};if(!s.start)continue;const c=CLI.find(x=>x.star_sub===r.id),p=c?petsOf(c.id).find(x=>norm(x.nombre)===norm(s.dog))||petsOf(c.id)[0]:null;
+  for(const r of subs){const s=r.data||{};if(!s.start)continue;const pm=PET.find(x=>x.star_sub===r.id),c=(pm&&cliOf(pm.cliente_id))||CLI.find(x=>x.star_sub===r.id),p=pm||(c?petsOf(c.id).find(x=>norm(x.nombre)===norm(s.dog))||petsOf(c.id)[0]:null);
     const ks=kindsCli[c?.id]||new Set(),o={nombre:c?.nombre||(s.owner||{}).name,mascota:p?.nombre,portal:SC.cfg().portal,regalo:SC.cfg().bday};
     for(const e of SC.events(s,SC.addD(t,-14),SC.addD(t,lead+2))){if((e.t==='desp'||e.t==='vacuna')&&ks.has(e.t))continue;
       const clave='star:'+r.id+':'+e.key,m=M[clave]||{},lg=(s.sent||{})[e.key]||{},ld=(s.done||{})[e.key]||{};
@@ -361,7 +363,7 @@ function citaForm(c,pre={}){
     <label>Notas</label><textarea id="cN">${esc(c.notas||'')}</textarea>
     ${c.factura_id?'<p class="tag green" style="margin-top:10px">✓ Cobrada en caja</p>':''}`,
     `${isNew?'':`<button class="btn d" id="cDel" type="button">Borrar</button><button class="btn" id="cWa" type="button">Recordatorio WhatsApp</button>${c.factura_id||!(MENU[ME.rol]||[]).includes('caja')?'':'<button class="btn c" id="cCob" type="button">Cobrar</button>'}`}<button class="btn" type="button" onclick="dlg.close()">Cancelar</button><button class="btn p" id="cOk" type="button">Guardar</button>`);
-  const setWho=(p,cc)=>{curPet=p;curCli=cc;$('who').innerHTML=p?whoHTML(p,cc):'';$('whoSearch').style.display=p?'none':'';$('starRow').style.display=(cc?.star_sub||$('cStar').checked)?'':'none';
+  const setWho=(p,cc)=>{curPet=p;curCli=cc;$('who').innerHTML=p?whoHTML(p,cc):'';$('whoSearch').style.display=p?'none':'';$('starRow').style.display=(cc?.star_sub||p?.star_sub||$('cStar').checked)?'':'none';
     const ch=$('who').querySelector('[data-ch]');if(ch)ch.onclick=()=>{setWho(null,null);$('q').focus()}};
   setWho(curPet,curCli);
   $('q').oninput=()=>{const q=norm($('q').value);if(q.length<2){$('sug').style.display='none';return}
@@ -496,7 +498,7 @@ function applyStar(){const si=CART.si,L=CART.lineas;
   return cart}
 function drawTicket(){
   if((CART.cliente_id||null)!==(CART.siFor||null)){const id=CART.cliente_id||null;CART.siFor=id;CART.si=null;
-    if(id){const c=cliOf(id);if(c?.star_sub)starInfo(c).then(si=>{if(CART.siFor===id){CART.si=si;if($('ticket'))drawTicket()}})}}
+    if(id){const c=cliOf(id),sid=subsOf(c)[0];if(sid)starInfo({...c,star_sub:sid}).then(si=>{if(CART.siFor===id){CART.si=si;if($('ticket'))drawTicket()}})}}
   const cartStar=applyStar();
   const L=CART.lineas,tot=r2(sumBy(L,lineImp)),cl=cliOf(CART.cliente_id),dis=L.length?'':'disabled';
   $('ticket').innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">Ticket</h2>${L.length?'<button class="btn sm" id="tClr" type="button">Vaciar</button>':''}</div>
@@ -618,7 +620,7 @@ function clientes(){
     ${isAdmin()?'<button class="btn" id="impStar">Importar clientes Star</button>':''}<button class="btn p" id="addCli">+ Cliente</button></div>
     <div class="card"><input class="srch" id="cq" placeholder="Buscar por nombre, mascota o teléfono"><div id="cl" style="margin-top:10px;overflow:auto"></div></div>`;
   const draw=()=>{const q=norm($('cq').value);const rows=CLI.filter(c=>!q||norm(`${cliName(c)} ${c.tel} ${c.email} ${petsOf(c.id).map(p=>p.nombre).join(' ')}`).includes(q)).slice(0,300);
-    $('cl').innerHTML=rows.length?`<table><tr><th>Cliente</th><th>Teléfono</th><th>Mascotas</th><th></th></tr>${rows.map(c=>`<tr class="ck" data-id="${c.id}"><td><b>${esc(cliName(c))}</b></td><td>${esc(c.tel)}</td><td>${esc(petsOf(c.id).map(p=>p.nombre).join(', '))}</td><td>${c.star_sub?'<span class="tag star">★ Star</span>':''}</td></tr>`).join('')}</table>`:'<div class="empty">No hay clientes que coincidan.</div>';
+    $('cl').innerHTML=rows.length?`<table><tr><th>Cliente</th><th>Teléfono</th><th>Mascotas</th><th></th></tr>${rows.map(c=>`<tr class="ck" data-id="${c.id}"><td><b>${esc(cliName(c))}</b></td><td>${esc(c.tel)}</td><td>${esc(petsOf(c.id).map(p=>p.nombre).join(', '))}</td><td>${c.star_sub||PET.some(p=>p.cliente_id===c.id&&p.star_sub)?'<span class="tag star">★ Star</span>':''}</td></tr>`).join('')}</table>`:'<div class="empty">No hay clientes que coincidan.</div>';
     $('cl').querySelectorAll('tr.ck').forEach(tr=>tr.onclick=()=>go('clientes/'+tr.dataset.id))};
   $('cq').oninput=draw;draw();
   $('addCli').onclick=()=>quickClient(r=>{dlg.close();go('clientes/'+r.cli.id)});
@@ -627,19 +629,21 @@ function clientes(){
 async function importStar(){
   const {data,error}=await sb.from('subs').select('id,data');if(error){toast(error.message);return}let nc=0,np=0;
   for(const r of data||[]){const s=r.data||{},o=s.owner||{};if(!o.tel&&!o.mail)continue;const t9=String(o.tel||'').replace(/\D/g,'').slice(-9);
-    let cli=CLI.find(c=>c.star_sub===r.id)||CLI.find(c=>t9&&String(c.tel||'').replace(/\D/g,'').slice(-9)===t9);
+    let cli=CLI.find(c=>c.star_sub===r.id)||cliOf(PET.find(p=>p.star_sub===r.id)?.cliente_id)||CLI.find(c=>t9&&String(c.tel||'').replace(/\D/g,'').slice(-9)===t9);
     if(!cli){const ins=await sb.from('clientes').insert({nombre:o.name||'',apellidos:o.last||'',tel:o.tel||'',email:o.mail||'',direccion:o.addr||'',cp:o.cp||'',ciudad:o.city||'',star_sub:r.id,origen:'star'}).select().single();if(ins.error)continue;cli=ins.data;CLI.push(cli);nc++}
     else if(!cli.star_sub){await sb.from('clientes').update({star_sub:r.id}).eq('id',cli.id);cli.star_sub=r.id}
-    if(s.dog&&!petsOf(cli.id).some(p=>norm(p.nombre)===norm(s.dog))){const ip=await sb.from('mascotas').insert({cliente_id:cli.id,nombre:s.dog,raza:s.breed||'',peso:+s.kg||null,pelo:s.coat||'',nacimiento:s.birthday||null}).select().single();if(!ip.error){PET.push(ip.data);np++}}}
+    if(s.dog){const pm=petsOf(cli.id).find(p=>norm(p.nombre)===norm(s.dog));
+      if(!pm){const ip=await sb.from('mascotas').insert({cliente_id:cli.id,nombre:s.dog,especie:'perro',raza:s.breed||'',peso:+s.kg||null,pelo:s.coat||'',nacimiento:s.birthday||null,star_sub:r.id,origen:'star'}).select().single();if(!ip.error){PET.push(ip.data);np++}}
+      else if(pm.star_sub!==r.id){await sb.from('mascotas').update({star_sub:r.id}).eq('id',pm.id);pm.star_sub=r.id}}}
   toast(`Importados ${nc} clientes y ${np} mascotas de Star`);clientes()}
 async function ficha(id){
   const c=cliOf(id);if(!c){$('main').innerHTML='<div class="empty">Cliente no encontrado.</div>';return}
   const pets=petsOf(id);const [{data:cs},{data:fs}]=await Promise.all([sb.from('citas').select('*').eq('cliente_id',id).order('inicio',{ascending:false}).limit(100),sb.from('facturas').select('*').eq('cliente_id',id).order('fecha',{ascending:false}).limit(100)]);
-  let star='';if(c.star_sub){const {data:s}=await sb.from('subs').select('data').eq('id',c.star_sub).maybeSingle();const d=s?.data||{};const si=d.status==='baja'?null:await starInfo(c);
-    star=`<div class="card" style="margin-top:14px;background:var(--warmbg)"><b>★ Cliente Star</b> · ${esc(d.planName||'')} · ${eur(d.cuota)}/mes · pago: <b>${esc(d.pay||'')}</b>${d.status==='baja'?' · <span style="color:var(--red)">de baja</span>':''}${d.brand?` · pienso ${esc(d.brand)} ${esc(d.variety||'')}`:''}
+  let star='';for(const sid of subsOf(c)){const {data:s}=await sb.from('subs').select('data').eq('id',sid).maybeSingle();if(!s)continue;const d=s.data||{};const si=d.status==='baja'?null:await starInfo({...c,star_sub:sid});
+    star+=`<div class="card" style="margin-top:14px;background:var(--warmbg)"><b>★ Cliente Star${d.dog?' · '+esc(d.dog):''}</b> · ${esc(d.planName||'')} · ${eur(d.cuota)}/mes · pago: <b>${esc(d.pay||'')}</b>${d.status==='baja'?' · <span style="color:var(--red)">de baja</span>':''}${d.brand?` · pienso ${esc(d.brand)} ${esc(d.variety||'')}${d.bag?' '+esc(d.bag)+' kg':''}`:''}
       ${si?`<div class="mu sm" style="margin-top:6px">Gastado en su año de plan (${fdate(si.desde)} – ${fdate(new Date(si.hasta-864e5))}):</div>${starBars(si)}`:''}</div>`}
   const gasto=sumBy(fs||[],f=>f.total),ult=(cs||[]).find(x=>new Date(x.inicio)<new Date()&&x.estado==='terminada');
-  $('main').innerHTML=`<div class="top"><button class="btn sm" onclick="go('clientes')">‹ Clientes</button><h1>${esc(cliName(c))}</h1>${c.star_sub?'<span class="tag star">★ Star</span>':''}<span class="sp"></span>
+  $('main').innerHTML=`<div class="top"><button class="btn sm" onclick="go('clientes')">‹ Clientes</button><h1>${esc(cliName(c))}</h1>${subsOf(c).length?'<span class="tag star">★ Star</span>':''}<span class="sp"></span>
       ${c.tel?`<a class="btn" href="${waLink(c.tel,`¡Hola ${c.nombre}! Te escribimos de Doogsy.`)}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="btn p" id="fCita">+ Cita</button></div>
     <div class="grid4" style="margin-bottom:14px"><div class="kpi"><small>Cliente desde</small><b style="font-size:20px">${c.created_at?fdate(c.created_at):'—'}</b></div><div class="kpi"><small>Citas</small><b>${(cs||[]).length}</b></div><div class="kpi"><small>Gastado</small><b>${eur(gasto)}</b></div><div class="kpi"><small>Última visita</small><b style="font-size:20px">${ult?fdate(ult.inicio):'—'}</b></div></div>
     <div class="card"><div class="grid3"><div><label>Nombre</label><input id="fN" value="${esc(c.nombre)}"></div><div><label>Apellidos</label><input id="fA" value="${esc(c.apellidos)}"></div><div><label>Teléfono</label><input id="fT" value="${esc(c.tel)}"></div>
@@ -890,8 +894,7 @@ const ajTabs=k=>`<div class="tabs" style="margin-bottom:14px">${AJ.map(([v,l])=>
 function ajustes(){
   const e=EMP;
   $('main').innerHTML=`${ajTabs('')}<div class="top"><h1>Ajustes</h1></div><div class="card" style="margin-bottom:14px"><h2>Enlaces de Doogsy</h2>
-      <div class="list" style="margin-top:6px"><div>📱 <b>App de clientes:</b> <a href="https://doogsy-care-style.github.io/Doogsy-Star/app/" target="_blank" rel="noopener">https://doogsy-care-style.github.io/Doogsy-Star/app/</a> <button type="button" class="btn sm" onclick="navigator.clipboard.writeText('https://doogsy-care-style.github.io/Doogsy-Star/app/').then(()=>toast('Enlace copiado'))">Copiar</button> <a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('¡Ya tienes la app de Doogsy! Entra con tu email para ver las citas de tu mascota, pedir pienso y reservar: https://doogsy-care-style.github.io/Doogsy-Star/app/')}">Enviar por WhatsApp</a><div class="mu sm">Los clientes entran con su email. Si su email está en su ficha, verán sus mascotas, citas y compras.</div></div>
-      <div>★ <b>Altas Cliente Star</b> (calculadora, contrato y cobro con Stripe): <a href="https://doogsy-care-style.github.io/Doogsy-Star/" target="_blank" rel="noopener">abrir</a><div class="mu sm">Hasta que las altas pasen a Gestión.</div></div></div></div>
+      <div class="list" style="margin-top:6px"><div>★ <b>Altas Cliente Star</b> (calculadora, contrato y cobro con Stripe): <a href="https://doogsy-care-style.github.io/Doogsy-Star/" target="_blank" rel="noopener">abrir</a><div class="mu sm">Hasta que las altas pasen a Gestión.</div></div></div></div>
     <div class="card"><h2>Datos de la empresa</h2><p class="mu sm">Salen en los tickets y facturas. Sin razón social y NIF la caja no deja cobrar.</p>
       <div class="grid2"><div><label>Razón social</label><input id="jR" value="${esc(e.razon)}"></div><div><label>NIF</label><input id="jN" value="${esc(e.nif)}"></div></div>
       <label>Dirección</label><input id="jD" value="${esc(e.direccion)}"><div class="grid3"><div><label>Código postal</label><input id="jC" value="${esc(e.cp)}"></div><div><label>Ciudad</label><input id="jCi" value="${esc(e.ciudad)}"></div><div><label>Teléfono</label><input id="jT" value="${esc(e.tel)}"></div></div>
