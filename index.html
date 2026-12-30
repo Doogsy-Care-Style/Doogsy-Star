@@ -773,7 +773,7 @@ const INFO={
 'ps-rebel':{p:26,f:14,fi:2,sz:'all',t:['cold','sens'],d:'Prensado en frío con 45 % pollo y 20 % pescado frescos. Sin gluten.'}
 };
 const TAGL={gf:'Sin cereales',mono:'Una sola proteína',fish:'Omega 3',joint2:'Glucosamina extra',joint:'Glucosamina',sens:'Digestivo',light:'Light',senior:'Senior',lowgrain:'Bajo en cereales',cold:'Prensado en frío',steam:'Cocinado al vapor',wheat:'Con cereales'};
-const HEALTH=[{id:'peso',name:'Sobrepeso'},{id:'ester',name:'Esterilizado'},{id:'piel',name:'Piel o pelo delicado'},{id:'alergia',name:'Alergias o intolerancias'},{id:'digest',name:'Digestión delicada'},{id:'artic',name:'Articulaciones'},{id:'otra',name:'Otra enfermedad'}];
+const HEALTH=[{id:'peso',name:'Sobrepeso'},{id:'ester',name:'Esterilizado'},{id:'piel',name:'Piel o pelo delicado'},{id:'alergia',name:'Alergias o intolerancias'},{id:'digest',name:'Digestión delicada'},{id:'artic',name:'Articulaciones'},{id:'leish',name:'Leishmania'},{id:'otra',name:'Otra enfermedad'}];
 function score(v){
   const d=dog(),I=INFO[v.id]||{t:[],sz:'all'},t=I.t,H=S.health,why=[];let s=0;
   const want=d.kg<=5?['toy','mini']:d.kg<=10?['mini','toy']:['med','ml'];
@@ -786,6 +786,12 @@ function score(v){
   if(H.includes('alergia')){if(t.includes('mono')){s+=3;why.push('Una sola proteína')}if(t.includes('gf')){s+=2;why.push('Sin cereales')}if(t.includes('wheat'))s-=6}
   if(H.includes('digest')){if(t.includes('sens')){s+=3;why.push('Fácil de digerir')}if(t.includes('wheat'))s-=2}
   if(H.includes('artic')){if(t.includes('joint2')){s+=4;why.push('Glucosamina y condroitina extra')}else if(t.includes('joint')){s+=2;why.push('Con glucosamina')}}
+  if(H.includes('leish')){const pr=+I.p||0;
+    if(t.includes('fish')||/sardin|herring|arenque|anchov|salmon|salmón|ocean|wild ?waters|wilderness/i.test(v.name))s-=5;
+    if(/^ns-/.test(v.id))s-=4;
+    if(pr>=30)s-=3;else if(pr&&pr<=26){s+=3;why.push('Proteína moderada')}
+    if(t.includes('sens')){s+=1;why.push('Fácil de digerir')}
+    if(!t.includes('fish')&&pr&&pr<30)why.push('Sin pescado azul')}
   if(!v.est)s+=.3;if(/^ns-/.test(v.id))s-=1;
   return {s,why:[...new Set(why)]};
 }
@@ -908,8 +914,8 @@ function nextShip(s){if(!hasFeed(s)){const ne=nextEvents(s).map(x=>x[1]).sort((a
 function renderCoat(){$('coat1').innerHTML=COATS.map(c=>`<button type="button" class="pick" data-coat="${c.id}" aria-pressed="${S.coat===c.id}"><b>${c.name}</b><small>${c.hint}</small></button>`).join('')}
 $('coat1').addEventListener('click',e=>{const b=e.target.closest('[data-coat]');if(!b)return;S.coat=b.dataset.coat;renderCoat()});
 function renderHealth(){$('health').innerHTML=[{id:'',name:'Está sano'},...HEALTH].map(x=>`<button type="button" class="pick" data-h="${x.id}" aria-pressed="${x.id?S.health.includes(x.id):!S.health.length}">${x.name}</button>`).join('');
-  $('healthHint').textContent=S.health.includes('otra')?'Si tiene una enfermedad de riñón, hígado, corazón, diabetes o problemas urinarios, necesita una dieta veterinaria: consultadlo con su veterinario antes de elegir pienso.':'Marca todo lo que tenga, o nada si está sano. Así te recomendamos el pienso que mejor le va.';
-  $('healthHint').classList.toggle('warn',S.health.includes('otra'));renderGoal()}
+  $('healthHint').textContent=S.health.includes('leish')?'Con leishmania es importante cuidar los riñones y, si toma alopurinol, evitar los alimentos ricos en purinas (pescado azul, vísceras, mucha carne). Os recomendamos piensos con proteína moderada y sin pescado, pero su veterinario debe confirmarlo: si toma alopurinol o tiene el riñón afectado, puede necesitar una dieta veterinaria baja en purinas o renal.':S.health.includes('otra')?'Si tiene una enfermedad de riñón, hígado, corazón, diabetes o problemas urinarios, necesita una dieta veterinaria: consultadlo con su veterinario antes de elegir pienso.':'Marca todo lo que tenga, o nada si está sano. Así te recomendamos el pienso que mejor le va.';
+  $('healthHint').classList.toggle('warn',S.health.includes('otra')||S.health.includes('leish'));renderGoal()}
 function goalCheck(){const d=dog(),g=S.goal;if(!S.health.includes('peso'))return {ok:true};if(d.hasAge&&d.st.cat==='puppy')return {ok:true,puppy:true};if(!(g>0))return {ok:false,m:'Escribe el peso al que queréis que llegue.'};if(d.kg>0&&g>=d.kg)return {ok:false,m:'El peso objetivo tiene que ser menor que su peso actual ('+kgS(d.kg)+').'};if(d.kg>0&&g<d.kg*0.75)return {ok:false,m:'Es bajar más del 25 % de su peso. Para eso, consultadlo antes con su veterinario.'};return {ok:true,big:d.kg>0&&g<d.kg*0.85}}
 function renderGoal(){const on=S.health.includes('peso'),c=goalCheck();$('goalBox').hidden=!on;if(!on)return;const h=$('goalHint');h.classList.remove('warn');
   if(c.puppy){h.textContent='Es cachorro: está creciendo y no debe hacer dieta sin que lo vea su veterinario.';h.classList.add('warn');return}
@@ -941,7 +947,7 @@ function renderBrands(){
 }
 function renderReco(){
   const d=dog(),P3=topPicks(3),name=esc(d.name||'tu perro');
-  const extra=S.health.includes('otra')?'<p class="warn" style="margin:0 0 10px">Por su enfermedad, consultad con su veterinario antes de elegir: puede necesitar una dieta veterinaria.</p>':'';
+  const extra=S.health.includes('leish')?'<p class="warn" style="margin:0 0 10px">Leishmania: os mostramos primero los piensos con proteína moderada y sin pescado azul. Si toma alopurinol o tiene el riñón afectado, consultad con su veterinario: puede necesitar una dieta veterinaria baja en purinas o renal.</p>':S.health.includes('otra')?'<p class="warn" style="margin:0 0 10px">Por su enfermedad, consultad con su veterinario antes de elegir: puede necesitar una dieta veterinaria.</p>':'';
   $('reco').innerHTML=`<p class="eyebrow-s">Nuestra recomendación para ${name}</p>${extra}<div class="recos">${P3.map((v,i)=>`<button type="button" class="pick rc" data-reco="${v.brandId}|${v.id}" aria-pressed="${!!(S.v&&S.v.id===v.id)}"><span class="vth">${varImg(v)}</span><span>${i===0?'<span class="tag">Mejor opción</span>':''}<b>${esc(v.brandName)} ${esc(v.name)}</b><small>${esc((v.why.length?v.why:['Adecuado para su tamaño y edad']).slice(0,3).join(' · '))}</small></span></button>`).join('')}</div>`;
 }
 $('reco').addEventListener('click',e=>{const b=e.target.closest('[data-reco]');if(!b)return;const [bid,vid]=b.dataset.reco.split('|');const br=BRANDS.find(x=>x.id===bid);S.brand=bid;S.v={...br.vars.find(x=>x.id===vid),brandName:br.name,brandId:br.id};S.bag=null;S.n=null;renderReco();renderBrands();renderVars();$('selBox').scrollIntoView({behavior:'smooth',block:'center'})});
